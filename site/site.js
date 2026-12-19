@@ -1,15 +1,4 @@
-// Set this once the code is public. Until then the setup prompt can't be copied
-// and the page says the code isn't out yet.
-const REPO_URL = '';
-
 const $ = (id) => document.getElementById(id);
-
-if (REPO_URL) {
-  $('repo').textContent = REPO_URL;
-  $('licence-tense').textContent = 'is';
-  for (const el of document.querySelectorAll('.not-public')) el.hidden = true;
-  $('copy-prompt').disabled = false;
-}
 
 // The example record. Nothing is stored: reloading the page starts it again.
 for (const el of document.querySelectorAll('.needs-js')) el.hidden = false;
