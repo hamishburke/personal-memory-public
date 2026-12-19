@@ -74,7 +74,7 @@ The alternative, many users in one stack, means rewriting every place the code a
 7. ~~Which currency?~~ **Decided 19/12/2026: US dollars.** The fund, the fee and the public page are in US dollars, the same as AWS bills, so the ledger matches the bills with no exchange rate in between. The page can show a rough NZ dollar figure beside it, labelled as approximate.
 8. **What's the fee,** during and after the funded months, and how is it charged once someone pays it themselves? This needs a way to take payments and probably a business structure, which is a separate decision.
 9. **When, and how, to accept donations.** Only once the fund page exists and money can be received properly. See risks.
-10. **What happens if you stop running the hosted plan?** Users need a written promise: how much notice, and that they can take their account or data.
+10. ~~What happens if you stop running the hosted plan?~~ **Decided 19/12/2026: at least 6 months' notice.** In that time each user can take their AWS account over, move to self-hosting, or export everything and have their copy deleted. Funded months already promised are still paid from the pool. This promise goes on the website before anyone is approved.
 
 ## Risks and things I think are a bad idea
 
