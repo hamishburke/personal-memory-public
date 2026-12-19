@@ -11,6 +11,7 @@ A personal memory store in one person's own AWS account (ap-southeast-6, Aucklan
 | Local server on 127.0.0.1:8787 | `npm run dev` |
 | Owner CLI | `npm run pm -- <command>`; add `--aws` to act on the deployed stack |
 | Review page (owner scope) | `npm run pm -- tokens new <label> --scope owner --save`, then open the `ReviewUrl` output |
+| Build the ready-made install file | `npm run build:release`, then see `docs/install-file.md` |
 | Deploy | `npm run deploy`, then `npm run live-check` |
 
 Run `npm run check` before every commit. A change isn't done until it passes.
@@ -50,7 +51,7 @@ src/http/     Request → Response apps for MCP, ingest and the owner review pag
 src/aws/      S3 and DynamoDB adapters, Lambda entrypoints, S3 events
 src/monitor/  freshness check (daily Lambda and `pm freshness`)
 src/local/    dev server (emulates presigned PUTs and S3 events), stdio server
-infra/        CDK stack
+infra/        CDK stack, and the installer that ships in the ready-made template
 docs/         decisions and guides
 site/         the public website: plain HTML, CSS and JavaScript, no build step
 site-infra/   hosting for that website only; separate from the memory stacks

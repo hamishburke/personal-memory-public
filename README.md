@@ -307,6 +307,7 @@ docs/          guides, decisions and the roadmap
 - [docs/iphone-shortcuts.md](docs/iphone-shortcuts.md): build the free Apple Health Shortcut.
 - [docs/decisions.md](docs/decisions.md): where and why this departs from the design doc.
 - [docs/mcp-on-lambda.md](docs/mcp-on-lambda.md): MCP Streamable HTTP on Lambda, what was tested.
+- [docs/install-file.md](docs/install-file.md): the ready-made install file, for setting up without Node or CDK. Not released yet.
 - [docs/web-access.md](docs/web-access.md): the hosted dashboard, and connecting Claude and ChatGPT with OAuth.
 
 ## Licence

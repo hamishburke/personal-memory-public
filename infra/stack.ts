@@ -20,6 +20,7 @@ import * as sns from 'aws-cdk-lib/aws-sns';
 import * as subs from 'aws-cdk-lib/aws-sns-subscriptions';
 import type { Construct } from 'constructs';
 import type { DeployConfig } from '../src/local/config.ts';
+import { FUNCTIONS, installRelease, type FunctionName, type Release } from './release.ts';
 
 const src = (file: string) => fileURLToPath(new URL(`../src/${file}`, import.meta.url));
 
@@ -30,8 +31,10 @@ const src = (file: string) => fileURLToPath(new URL(`../src/${file}`, import.met
  * Data resources are RETAIN: deleting the stack never deletes your data.
  */
 export class PersonalMemoryStack extends cdk.Stack {
-  constructor(scope: Construct, id: string, config: DeployConfig, props?: cdk.StackProps) {
+  constructor(scope: Construct, id: string, settings: DeployConfig, props?: cdk.StackProps, release?: Release) {
     super(scope, id, props);
+    const installed = release && installRelease(this, release);
+    const config = { ...settings, ...installed?.settings };
 
     // ---- Keys and storage -------------------------------------------------
 
@@ -71,10 +74,16 @@ export class PersonalMemoryStack extends cdk.Stack {
     const facts = new dynamodb.TableV2(this, 'Facts', {
       partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
       billing: dynamodb.Billing.onDemand(),
-      encryption: dynamodb.TableEncryptionV2.customerManagedKey(key),
+      // The construct can't render this key without a fixed region; a release sets it just below.
+      encryption: installed ? undefined : dynamodb.TableEncryptionV2.customerManagedKey(key),
       // A view folded from facts/log/ in S3: `pm facts rebuild --aws` restores it.
       removalPolicy: cdk.RemovalPolicy.RETAIN,
     });
+    if (installed) {
+      const table = facts.node.defaultChild as dynamodb.CfnGlobalTable;
+      table.addPropertyOverride('SSESpecification', { SSEEnabled: true, SSEType: 'KMS' });
+      table.addPropertyOverride('Replicas.0.SSESpecification', { KMSMasterKeyId: key.keyArn });
+    }
 
     /**
      * The owner review surface gets its own API: a different hostname from the
@@ -120,8 +129,14 @@ export class PersonalMemoryStack extends cdk.Stack {
       },
     };
 
-    const mcpFn = new nodejs.NodejsFunction(this, 'McpFunction', {
-      ...common,
+    /** Bundled from source, or taken from the published release the installer fetched. */
+    const fn = (name: FunctionName, props: nodejs.NodejsFunctionProps): lambda.Function => {
+      if (!installed) return new nodejs.NodejsFunction(this, FUNCTIONS[name], { ...common, ...props });
+      const { entry, bundling, depsLockFilePath, ...rest } = { ...common, ...props };
+      return new lambda.Function(this, FUNCTIONS[name], { ...rest, runtime: common.runtime!, handler: 'index.handler', code: installed.code(name) });
+    };
+
+    const mcpFn = fn('mcp', {
       description: 'personal-memory MCP server (Streamable HTTP, stateless)',
       entry: src('aws/mcp-lambda.ts'),
       logGroup: new logs.LogGroup(this, 'McpLogs', { retention: logs.RetentionDays.ONE_MONTH, removalPolicy: cdk.RemovalPolicy.DESTROY }),
@@ -132,8 +147,7 @@ export class PersonalMemoryStack extends cdk.Stack {
       },
     });
 
-    const ingestFn = new nodejs.NodejsFunction(this, 'IngestFunction', {
-      ...common,
+    const ingestFn = fn('ingest', {
       description: 'personal-memory ingest: Apple Health pushes, transcript and large-upload URLs, upload processing',
       entry: src('aws/ingest-lambda.ts'),
       memorySize: 1024, // large Health Auto Export payloads
@@ -146,8 +160,7 @@ export class PersonalMemoryStack extends cdk.Stack {
      * is reachable only with a token from the owner scope, which no agent is
      * given. Its grants are deliberately narrower than the MCP function's.
      */
-    const reviewFn = new nodejs.NodejsFunction(this, 'ReviewFunction', {
-      ...common,
+    const reviewFn = fn('review', {
       description: 'personal-memory owner review page: approve or reject proposed facts',
       entry: src('aws/review-lambda.ts'),
       logGroup: new logs.LogGroup(this, 'ReviewLogs', { retention: logs.RetentionDays.ONE_MONTH, removalPolicy: cdk.RemovalPolicy.DESTROY }),
@@ -187,8 +200,7 @@ export class PersonalMemoryStack extends cdk.Stack {
     const alerts = new sns.Topic(this, 'AlertTopic', { displayName: 'personal-memory alerts', enforceSSL: true });
     if (config.alertEmail) alerts.addSubscription(new subs.EmailSubscription(config.alertEmail));
 
-    const freshnessFn = new nodejs.NodejsFunction(this, 'FreshnessFunction', {
-      ...common,
+    const freshnessFn = fn('freshness', {
       description: 'personal-memory daily freshness check: emails when a source stops sending',
       entry: src('aws/freshness-lambda.ts'),
       timeout: cdk.Duration.seconds(60),
@@ -458,6 +470,10 @@ export class PersonalMemoryStack extends cdk.Stack {
     out('GlueDatabaseName', 'personal_memory');
     out('AlertTopicArn', alerts.topicArn);
     out('FreshnessFunctionName', freshnessFn.functionName);
+    if (installed) {
+      out('Version', release!.version);
+      out('TokenPath', installed.tokenPath);
+    }
 
     cdk.Tags.of(this).add('project', 'personal-memory');
   }
