@@ -88,14 +88,14 @@
     <li>
       <h3>1. Give your coding assistant this prompt</h3>
       <div>
-        <p id="prompt" class="paper">Set up Personal Memory, my own memory vault, in my AWS account. Clone <span id="repo">[repository link]</span> and follow its README. Check that I have Node 22 or newer and that I’m signed in to the AWS CLI as an admin user, not root. Show me what you’re about to create and wait for my OK, then deploy it with CDK and run the live check. When it’s done, connect yourself to its MCP server and tell me the address so I can add it to my other apps.</p>
+        <p id="prompt" class="paper">Set up Personal Memory, my own memory vault, in my AWS account. Clone <span id="repo">[repository link]</span> and follow its README. Check that I have Node 22 or newer and that I’m signed in to the AWS CLI as an admin user, not root. Show me what you’re about to create and wait for my OK, then create the tokens with --save so they never appear in this chat, deploy it with CDK and run the live check. When it’s done, tell me the MCP address and how to connect my apps myself.</p>
         <div class="actions"><button id="copy-prompt" class="btn" type="button" disabled>Copy prompt</button><span class="not-public">You can copy this once the code is public.</span></div>
       </div>
     </li>
     <li>
       <h3>2. Connect the apps you use</h3>
       <div>
-        <p>In Claude or ChatGPT, add your address as a connector and sign in with Google. In Claude Code, run this with your own address and token:</p>
+        <p>In Claude Code, run this in your own terminal with your address and token. Claude and ChatGPT on the web sign in with Google instead, which takes a one-time setup that the guide walks through.</p>
         <pre id="command" class="paper">claude mcp add --transport http personal-memory [your address] --header "Authorization: Bearer [your token]"</pre>
       </div>
     </li>

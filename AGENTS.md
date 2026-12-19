@@ -10,7 +10,7 @@ A personal memory store in one person's own AWS account (ap-southeast-6, Aucklan
 | Tests only | `npm test`, or `npx vitest run test/<file>.test.ts` |
 | Local server on 127.0.0.1:8787 | `npm run dev` |
 | Owner CLI | `npm run pm -- <command>`; add `--aws` to act on the deployed stack |
-| Review page (owner scope) | `npm run pm -- tokens new <label> --scope owner`, then open the `ReviewUrl` output |
+| Review page (owner scope) | `npm run pm -- tokens new <label> --scope owner --save`, then open the `ReviewUrl` output |
 | Deploy | `npm run deploy`, then `npm run live-check` |
 
 Run `npm run check` before every commit. A change isn't done until it passes.
@@ -34,7 +34,7 @@ Run `npm run check` before every commit. A change isn't done until it passes.
 
 ## Secrets and the live stack
 
-- **Tokens.** Never print a token, and never put one in a file in the repo, a commit, a log or a chat. Tokens live in `~/.config/personal-memory/tokens.json` (mode 600). `deploy.config.json` holds only SHA-256 hashes and is git-ignored. Scripts read tokens from the file themselves.
+- **Tokens.** Create them with `pm tokens new … --save`, which never prints them. Never print a token, and never put one in a file in the repo, a commit, a log or a chat. Tokens live in `~/.config/personal-memory/tokens.json` (mode 600). `deploy.config.json` holds only SHA-256 hashes and is git-ignored. Scripts read tokens from the file themselves.
 - **Writes to the live stack are permanent**, because raw data can't be deleted. Use `?dryRun=1` on `/ingest/shortcuts`, and the metric `pm_deploy_check` for any test write, so it's labelled. `npm run live-check` is read-only; `--write` adds labelled records.
 - **Deploy and AWS changes need the owner's go-ahead.** Run `aws sts get-caller-identity` first: deploy as the IAM user `admin`, never as root.
 - **Transcripts.** The SessionEnd hook uploads every Claude Code session transcript to the store, including this one, so don't paste secrets into sessions.
