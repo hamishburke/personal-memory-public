@@ -1,0 +1,48 @@
+name: Owner dashboard report
+on:
+  schedule:
+    - cron: '17 18 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+  vulnerability-alerts: read
+  id-token: write
+jobs:
+  report:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private && vars.PM_WEB_ORIGIN != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd
+        env:
+          ORIGIN: ${{ vars.PM_WEB_ORIGIN }}
+          ENABLED: ${{ vars.BACKUP_ENABLED }}
+        with:
+          script: |
+            const repo=context.repo;
+            // Read just the lockfile. Do not run checked-out project code in an OIDC job.
+            const {data}=await github.rest.repos.getContent({...repo,path:'package-lock.json',ref:context.sha});
+            const fs=require('node:fs');
+            fs.writeFileSync('package-lock.json',Buffer.from(data.content,'base64'));
+            fs.writeFileSync('package.json','{"private":true}');
+            const audit=require('node:child_process').spawnSync('npm',['audit','--ignore-scripts','--json'],{encoding:'utf8',timeout:60000});
+            const result=JSON.parse(audit.stdout||'{}');
+            const vulnerabilities=Object.entries(result.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,via:v.via.map(x=>typeof x==='string'?x:x.title||x.name),fixAvailable:!v.fixAvailable?'no':v.fixAvailable===true?'yes':`${v.fixAvailable.name}@${v.fixAvailable.version}`}));
+            let enabled=true,alerts=[];
+            try {
+              const rows=await github.paginate('GET /repos/{owner}/{repo}/dependabot/alerts',{...repo,state:'open',per_page:100});
+              alerts=rows.map(x=>({severity:x.security_advisory.severity,pkg:x.dependency.package.name,summary:x.security_advisory.summary,url:x.html_url,fixedIn:x.security_vulnerability?.first_patched_version?.identifier??null}));
+            } catch (err) {
+              enabled=false;
+              core.warning(`Dependabot alerts fetch failed (${err.status ?? 'unknown'}): ${err.message}`);
+            }
+            core.info(`Dependabot alerts: enabled=${enabled}, count=${alerts.length}`);
+            const prs=(await github.paginate(github.rest.pulls.list,{...repo,state:'open'})).filter(p=>p.user.login==='dependabot[bot]').map(p=>({number:p.number,url:p.html_url,title:p.title}));
+            core.info(`Dependabot PRs: count=${prs.length}`);
+            const report={count:alerts.length,prs,prsAvailable:true,dependabot:{enabled,alerts},npm:{summary:result.metadata?.vulnerabilities??null,vulnerabilities}};
+            const endpoint=process.env.ORIGIN+'/reports/security';
+            const jwt=await core.getIDToken(endpoint);
+            const response=await fetch(endpoint,{method:'POST',redirect:'error',headers:{Authorization:`Bearer ${jwt}`,'Content-Type':'application/json'},body:JSON.stringify(report)});
+            if(!response.ok) core.setFailed(`Report not accepted: ${response.status}`);

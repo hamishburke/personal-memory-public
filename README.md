@@ -1,0 +1,246 @@
+# personal-memory
+
+[Returning after a long break? Open the dashboard and check the archive.](docs/return.md)
+
+A portable personal memory: one store you own, in your own AWS account, that any agent harness can read over MCP. It keeps the raw record of your life (health data, agent transcripts, notes) forever, and builds a small set of facts about you on top of it that you approve.
+
+**Status:** a working proof of concept, built for one person per deployment. You run it in your own AWS account, and AWS bills you directly. See [what's verified](#whats-verified).
+
+![Architecture: an iPhone Shortcut, a Claude Code hook and MCP clients call an API Gateway in your AWS account, which routes to an ingest Lambda and an MCP Lambda backed by S3, DynamoDB and Athena](docs/architecture.svg)
+
+## How it works
+
+- **Data in.** Sources post to the ingest Lambda. Every payload is stored raw first, gzipped and write-once, and only then interpreted. A better interpreter can re-read the raw data later (`pm series rebuild`).
+- **Data out.** Agents connect to the MCP Lambda with a bearer token and get [eight tools](#mcp-tools): your facts, search, and daily health summaries.
+- **Facts need your approval.** Agents can only propose facts. Each one records who proposed it, from what evidence, with which model. It stays pending until you approve it — from the owner CLI, or from the review page on your phone.
+- **Nothing is deleted.** Raw data and the fact event log are append-only. Everything else (the DynamoDB facts table, the Parquet health series, search) is a view that can be rebuilt from them.
+- **One codebase, two places.** The same handlers run locally against a folder and in AWS against S3 and DynamoDB.
+
+## Storage layers
+
+| Layer | Where | Rebuildable? |
+|---|---|---|
+| Raw inputs: health payloads, transcripts, notes | `raw/<source>/YYYY/MM/DD/<ULID>.*.gz` in S3. Write-once, versioned, Glacier Instant Retrieval after 90 days | No: kept forever |
+| Fact log: every proposal, approval, rejection, retraction | `facts/log/YYYY/MM/<ULID>.json`, one object per event | No: the source of truth for facts |
+| Current facts | DynamoDB in the cloud, folded from the log locally | Yes: `pm facts rebuild` |
+| Health series | Parquet at `series/apple-health/{metrics,workouts}/day=YYYY-MM-DD/`, queryable with Athena | Yes: `pm series rebuild` |
+| Search | Keyword scoring over active facts | Yes: it's a function |
+
+Every fact carries provenance: `assertedBy` (taken from the caller's token label, never self-declared), `source`, `rawRefs`, `model`, `prompt`, `evidence`, `validFrom` and `supersedes`.
+
+Every fact also carries its lifecycle: `expiresAt` (the date it stops holding, if it has one), `confidence` (`low`, `medium` or `high`, default `medium`) and `scope` (`permanent`, `temporary` or `seasonal`, default `permanent`). Facts written before these existed read back with the defaults.
+
+## MCP tools
+
+| Tool | What it does |
+|---|---|
+| `get_context` | Effective facts by category. Prefer `objective`, `categories` and `max_facts` for [task context](docs/recall.md). |
+| `search_memory` | Keyword search over facts. |
+| `propose_fact` | Propose a fact with evidence. It stays pending until you approve it. Identical proposals are de-duplicated, and one that repeats an existing fact in other words is refused. Use `supersedes` to correct a fact that is still pending. |
+| `list_proposals` | Pending proposals, so agents don't propose the same thing twice. |
+| `list_health_metrics` | Which Apple Health metrics have recent data. |
+| `query_health` | One metric over a date range: count, sum, avg, min and max per day in your time zone. For `sleep_analysis`, one entry per night instead, with time asleep and hours per stage. |
+| `query_workouts` | Workouts from Apple Health, including ones Hevy writes there. |
+| `log_session_summary` | Save a session summary verbatim. For hosted agents that have no hooks. |
+
+Per-sample health data is off in the cloud (`allowRawHealth: false`), so only summaries leave AWS. Local mode allows raw samples.
+
+## Sources
+
+| Source | How | Guide |
+|---|---|---|
+| Apple Health (free) | An iPhone Shortcut posts samples to `/ingest/shortcuts` every morning. `?dryRun=1` checks a Shortcut without storing anything. Bodies over 5 MB go through `/ingest/shortcuts/upload`, a presigned S3 link. | [docs/iphone-shortcuts.md](docs/iphone-shortcuts.md) |
+| Apple Health (paid) | Health Auto Export's REST API automation posts to `/ingest/apple-health`. | [below](#health-auto-export) |
+| Claude Code transcripts | A SessionEnd hook uploads each transcript through a presigned S3 link. | [below](#claude-code-hook) |
+| Any other harness | `node hooks/push-transcript.mjs --harness <name> --session-id <id> --file <path>` | |
+| Notes from hosted agents | The `log_session_summary` tool. | |
+
+## Run it locally
+
+Requires Node 22 or later. No AWS needed.
+
+```bash
+npm install
+```
+
+```bash
+npm run check
+```
+
+`npm run check` type-checks, synthesizes the CDK stack, and runs the tests. They include an end-to-end run of the official MCP client against the Lambda handlers and an offline boot of the bundled Lambda.
+
+Create tokens, then start the dev server. Each token is printed once; only its SHA-256 hash is written to the git-ignored `deploy.config.json`. Data lands in `.data/store/`.
+
+```bash
+npm run pm -- tokens new claude-code --scope mcp
+```
+
+```bash
+npm run pm -- tokens new iphone --scope ingest
+```
+
+```bash
+npm run dev
+```
+
+Connect Claude Code to it, over HTTP or stdio:
+
+```bash
+claude mcp add --transport http memory http://127.0.0.1:8787/mcp --header "Authorization: Bearer <mcp token>"
+```
+
+```bash
+claude mcp add memory -- npx tsx /absolute/path/to/repo/src/local/stdio.ts
+```
+
+## Deploy to AWS
+
+1. Sign in as an admin user, not the root user.
+2. Copy `deploy.config.example.json` to `deploy.config.json`, set `region`, `timeZone` and `alertEmail` to your own, and create the tokens you need with `pm tokens new`.
+3. Bootstrap CDK once, deploy, and print the URLs. The spending alert lives in us-east-1, so bootstrap both regions:
+
+```bash
+npx cdk bootstrap aws://<account-id>/<region> aws://<account-id>/us-east-1
+```
+
+```bash
+npm run deploy
+```
+
+```bash
+npm run pm -- outputs
+```
+
+```bash
+npm run live-check
+```
+
+`live-check` runs the checks against the deployed stack; add `-- --write` for the checks that write labelled test records. Re-run `npm run deploy` after adding or rotating tokens. Deleting the stack keeps the bucket, the table and the KMS key, so `cdk destroy` never deletes your data.
+
+The default region is ap-southeast-6 (Auckland), the only one it has been deployed to. Lambda Function URLs aren't available there, which is why the stack uses an API Gateway HTTP API; see [docs/mcp-on-lambda.md](docs/mcp-on-lambda.md).
+
+### Alerts
+
+Set `alertEmail` in `deploy.config.json` and deploy; SNS sends one email asking you to confirm the subscription. After that you get an email when:
+
+- **A source goes quiet.** A check runs daily at 12:00 local time and emails only if something is stale:
+
+  | Check | Stale after | Usually means |
+  |---|---|---|
+  | `shortcuts-push` | 28 h with no push | The 07:00 Shortcut didn't run |
+  | `steps` | 36 h since the newest sample | Pushes arrive without steps |
+  | `sleep` | 48 h | Two nights without the watch, or the Sleep block broke |
+  | `transcripts` | 72 h | No Claude Code session saved |
+
+- **A fact proposal is waiting.** The same daily check counts pending proposals and emails you the review URL. The count only: no proposal text ever reaches an email.
+
+- **Something fails.** Any Lambda throws (in an hour), the API returns 5 or more 5xx in 5 minutes, or 200+ 4xx in an hour (probing, or a revoked token still in use).
+- **The check itself stops.** The freshness Lambda hasn't run for two days.
+- **Spending passes your limit.** An AWS Budget for the deployment's region (`monthlyBudgetUsd`, default US$5) emails at 80% and 100% of actual spend, and when the month's forecast passes 100%. It lives in a small `PersonalMemoryBudget` stack in us-east-1, because CloudFormation can't create budgets in ap-southeast-6. `npm run deploy` deploys both stacks.
+
+`npm run pm -- freshness --aws` prints the same report on demand. To test the email, invoke the function with `{"notify": "always"}`.
+
+### Owner CLI
+
+Add `--aws` to any command to act on the deployed stack instead of the local folder.
+
+```bash
+npm run pm -- facts pending
+npm run pm -- facts approve <id>
+npm run pm -- facts approve --all --dry-run   # every pending proposal, one at a time
+npm run pm -- facts pending --json            # machine-readable, for scripts
+npm run pm -- facts add training "Trains Tue/Thu/Sat."
+npm run pm -- facts export --out facts.jsonl
+npm run pm -- series rebuild
+```
+
+### Review from your phone
+
+The owner approves facts on a small web page, on the phone, in a browser. It is not an MCP tool and no agent token opens it: it has its own token scope, its own API, and its own throttle.
+
+```bash
+npm run pm -- tokens new phone --scope owner
+```
+
+That prints the token once. Put it in your password manager, then deploy — the stack reads only the token's hash, and it warns at deploy time if there is no owner token.
+
+Open the `ReviewUrl` output (`npm run pm -- outputs`) on the phone, paste the token once, and the browser keeps a signed session cookie for seven days. **Add to Home Screen** in Safari makes it one tap from then on. The page lists every pending proposal with its evidence and an Approve and a Reject button; the page has no JavaScript, no external assets and a strict content-security policy, and every proposal is HTML-escaped before it is shown.
+
+The daily check emails you when proposals are waiting, with the review URL in the message. You can also approve from the CLI (`npm run pm -- facts approve --all`), and `npm run pm -- facts approve --all --dry-run` shows what it would do first.
+
+The page is the only place a proposal becomes a fact, and the approver is always recorded as `user` — never as the agent that proposed it, whatever the request says.
+
+### Health Auto Export
+
+Automations → new REST API automation:
+
+- URL: the `HealthIngestUrl` output
+- Format JSON, export version 2
+- Header `Authorization` = `Bearer <ingest token>`
+- Turn on Batch Requests for big backfills: each request must stay under about 5 MB, because the whole Lambda event is capped at 6 MB and quotes in JSON count double.
+
+Overlapping date ranges are fine: readers keep the newest copy of each sample. Background sync needs Health Auto Export Premium.
+
+### Claude Code hook
+
+Put the API URL and an ingest token in `~/.config/personal-memory/hook.json`, and run `chmod 600` on it:
+
+```json
+{ "url": "https://<api-id>.execute-api.ap-southeast-6.amazonaws.com", "token": "pm_ingest_…", "skip": ["~/work"] }
+```
+
+`skip` lists folders whose sessions are never uploaded, such as employer or client work. If you'd rather list what *is* uploaded, use `"only": [...]` instead; with neither, every session goes up.
+
+Then add the hook to `~/.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "node /absolute/path/to/repo/hooks/push-transcript.mjs --hook claude-code" }] }
+    ]
+  }
+}
+```
+
+The hook never fails a session; errors go to stderr. It queues each session in `~/.config/personal-memory/pending.json` before uploading, so one that fails (offline, or too slow for the 30-second hook limit) goes up at the next session end. `push-transcript.mjs --status` lists the queue and `--retry` flushes it.
+
+## What's verified
+
+- **Offline, in the tests:** the MCP SDK client against the Lambda handlers, the bundled Lambda booting, Health Auto Export and Shortcuts payloads round-tripping from raw to Parquet to daily and nightly summaries, and fact rebuilds reproducing the index exactly.
+- **On the deployed stack:** auth and scopes, JSON responses with no session, about 1.5 s cold and under 250 ms warm, KMS-encrypted writes, presigned transcript uploads, fact propose and reject, and Athena over the Parquet tables.
+- **With real data:** Claude Code connects to the deployed server, the SessionEnd hook uploads real transcripts, and the iPhone Shortcut's steps and sleep match the Health app (steps exactly; sleep within 2 minutes).
+- **Not yet:** a Health Auto Export push, a tool call made by Claude Code itself in a session, and other harnesses' header support.
+
+## Repo layout
+
+```
+src/core/      domain: types, fact state machine, fact service, search, sleep nights, auth, time
+src/storage/   BlobStore seam (folder | S3), raw store, fact log and index, Parquet series
+src/ingest/    Health Auto Export and Shortcuts normalisers, health pipeline, transcripts, notes
+src/mcp/       MCP server and tools
+src/http/      web-standard Request → Response apps (MCP, ingest)
+src/aws/       S3 and DynamoDB adapters, Lambda entrypoints, API Gateway event adapter
+src/local/     dev server, stdio server, local config
+src/monitor/   freshness check
+src/cli/pm.ts  owner CLI
+site/          the public website (static, no build step)
+hooks/         dependency-free transcript push script
+infra/         CDK stack
+scripts/       live checks against the deployed stack
+test/          vitest: unit, AWS adapters (mocked), end to end, CDK assertions, bundle smoke test
+docs/          guides, decisions and the roadmap
+```
+
+## Docs
+
+- [docs/iphone-shortcuts.md](docs/iphone-shortcuts.md): build the free Apple Health Shortcut.
+- [docs/decisions.md](docs/decisions.md): where and why this departs from the design doc.
+- [docs/mcp-on-lambda.md](docs/mcp-on-lambda.md): MCP Streamable HTTP on Lambda, what was tested.
+- [docs/web-access.md](docs/web-access.md): the hosted dashboard, and connecting Claude and ChatGPT with OAuth.
+
+## Licence
+
+Copyright (C) 2026 Hamish Burke
+
+Licensed under the [GNU Affero General Public License, version 3](LICENSE) only (`AGPL-3.0-only`). You can use, change and share it. If you share a modified version, or let other people use one over a network, you have to offer them its source code under the same licence. It comes with no warranty.

@@ -1,0 +1,48 @@
+import * as cdk from 'aws-cdk-lib';
+import { Template } from 'aws-cdk-lib/assertions';
+import { expect, it } from 'vitest';
+import { PersonalMemoryStack } from '../infra/stack.ts';
+import { DEFAULTS } from '../src/local/config.ts';
+
+it('exposes only the gateway; hosted UI is private and cannot read raw objects or delete anything', () => {
+  const stack = new PersonalMemoryStack(
+    new cdk.App(),
+    'HostedTest',
+    { ...DEFAULTS, webOwner: 'owner@example.com' },
+    { env: { account: '111111111111', region: 'ap-southeast-6' } },
+  );
+  const t = Template.fromStack(stack);
+  t.resourceCountIs('AWS::ApiGatewayV2::Api', 3);
+  const functions = t.findResources('AWS::Lambda::Function');
+  const find = (prefix: string) => Object.keys(functions).find((k) => k.startsWith(prefix))!;
+  const ui = find('HostedDashboard'),
+    gate = find('GoogleProxy');
+  expect(ui).toBeTruthy();
+  expect(gate).toBeTruthy();
+  const integrations = JSON.stringify(t.findResources('AWS::ApiGatewayV2::Integration'));
+  expect(integrations).toContain(gate);
+  expect(integrations).not.toContain(ui);
+  const policy = (id: string) =>
+    JSON.stringify(
+      Object.values(t.findResources('AWS::IAM::Policy')).filter((p) =>
+        JSON.stringify(p.Properties.Roles).includes(functions[id]!.Properties.Role['Fn::GetAtt'][0]),
+      ),
+    );
+  const mcp=find('McpFunction');
+  expect(policy(mcp)).toContain('review-request:*');
+  expect(policy(mcp)).toContain('review-grant:*');
+  const role = functions[mcp]!.Properties.Role['Fn::GetAtt'][0];
+  const sessionRules=Object.values(t.findResources('AWS::IAM::Policy')).filter(p=>JSON.stringify(p.Properties.Roles).includes(role))
+    .flatMap(p=>p.Properties.PolicyDocument.Statement).filter(rule=>JSON.stringify(rule.Resource).includes('WebSessions'));
+  expect(sessionRules).toHaveLength(2);
+  for (const rule of sessionRules) {
+    const key=rule.Condition['ForAllValues:StringLike']['dynamodb:LeadingKeys'];
+    expect([rule.Action].flat()).toEqual([JSON.stringify(key).includes('review-grant:') ? 'dynamodb:GetItem' : 'dynamodb:PutItem']);
+  }
+  expect(policy(gate)).toContain('lambda:InvokeFunction');
+  expect(policy(gate)).not.toMatch(/s3:|athena:|PM_MCP_TOKENS/);
+  expect(policy(ui)).toContain('athena:StartQueryExecution');
+  expect(policy(ui)).not.toMatch(/s3:Delete|\/raw\/|lambda:InvokeFunction/);
+  expect(JSON.stringify(functions[ui]!.Properties.Environment)).not.toContain('_TOKENS');
+  expect(JSON.stringify(functions[gate]!.Properties.Environment)).not.toContain('_TOKENS');
+}, 120000);

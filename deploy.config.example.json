@@ -1,0 +1,9 @@
+{
+  "region": "ap-southeast-6",
+  "timeZone": "Pacific/Auckland",
+  "allowRawHealth": false,
+  "stackName": "PersonalMemory",
+  "mcpTokens": [],
+  "ingestTokens": [],
+  "alertEmail": "you@example.com"
+}

@@ -1,0 +1,10 @@
+node_modules/
+cdk.out/
+dist/
+.data/
+deploy.config.json
+*.tokens.json
+.env
+.claude/settings.local.json
+
+dashboard/dist/

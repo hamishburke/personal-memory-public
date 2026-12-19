@@ -1,0 +1,65 @@
+{
+  "name": "personal-memory",
+  "version": "0.1.0",
+  "description": "Portable personal memory on your own AWS: append-only raw store, provenance-tagged facts, MCP access.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run synth && REQUIRE_BUNDLE=1 npm test",
+    "dev": "tsx src/local/dev-server.ts",
+    "standalone": "node scripts/standalone.mjs",
+    "dashboard": "vite build --config dashboard/vite.config.ts && tsx dashboard/server.ts",
+    "stdio": "tsx src/local/stdio.ts",
+    "pm": "tsx src/cli/pm.ts",
+    "synth": "cdk synth --quiet",
+    "deploy": "cdk deploy --all",
+    "live-check": "tsx scripts/live-check.ts"
+  },
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "dependencies": {
+    "@aws-sdk/client-athena": "^3.1193.0",
+    "@aws-sdk/client-cloudformation": "^3.1192.0",
+    "@aws-sdk/client-cloudwatch": "^3.1193.0",
+    "@aws-sdk/client-cloudwatch-logs": "^3.1193.0",
+    "@aws-sdk/client-dynamodb": "^3.1192.0",
+    "@aws-sdk/client-lambda": "^3.1193.0",
+    "@aws-sdk/client-s3": "^3.1192.0",
+    "@aws-sdk/client-sns": "^3.1192.0",
+    "@aws-sdk/lib-dynamodb": "^3.1192.0",
+    "@aws-sdk/s3-request-presigner": "^3.1192.0",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/public-sans": "^5.3.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "hyparquet": "^1.35.2",
+    "hyparquet-writer": "^0.18.10",
+    "jose": "6.3.1",
+    "ulid": "^3.0.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@smithy/util-stream": "^4.8.2",
+    "@sveltejs/ts-content-mapper": "^0.2.1",
+    "@sveltejs/vite-plugin-svelte": "^5.1.1",
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^26.6.12",
+    "aws-cdk": "^2.1151.0",
+    "aws-cdk-lib": "^2.279.0",
+    "aws-sdk-client-mock": "^4.1.0",
+    "constructs": "^10.8.1",
+    "esbuild": "^0.28.2",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "allowScripts": {
+    "esbuild": true
+  }
+}

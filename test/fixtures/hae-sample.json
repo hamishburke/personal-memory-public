@@ -1,0 +1,66 @@
+{
+  "data": {
+    "metrics": [
+      {
+        "name": "step_count",
+        "units": "count",
+        "data": [
+          { "date": "2026-12-16 09:00:00 +1300", "qty": 1200, "source": "Apple Watch" },
+          { "date": "2026-12-16 10:00:00 +1300", "qty": 800, "source": "Apple Watch" },
+          { "date": "2026-12-17 08:00:00 +1300", "qty": 500, "source": "Apple Watch" }
+        ]
+      },
+      {
+        "name": "heart_rate",
+        "units": "count/min",
+        "data": [
+          { "date": "2026-12-16 09:00:00 +1300", "Min": 58, "Avg": 64, "Max": 71, "source": "Apple Watch" },
+          { "date": "2026-12-16 9:05:00 PM +1300", "Min": 60, "Avg": 70, "Max": 90, "source": "Apple Watch" }
+        ]
+      },
+      {
+        "name": "sleep_analysis",
+        "units": "hr",
+        "data": [
+          {
+            "date": "2026-12-16 00:00:00 +1300",
+            "totalSleep": 7.25, "asleep": 0, "core": 4.1, "deep": 1.2, "rem": 1.95, "awake": 0.3,
+            "sleepStart": "2026-12-15 23:10:00 +1300", "sleepEnd": "2026-12-16 06:45:00 +1300",
+            "inBed": 0, "source": "Apple Watch"
+          }
+        ]
+      },
+      {
+        "name": "blood_pressure",
+        "units": "mmHg",
+        "data": [{ "date": "2026-12-16 07:30:00 +1300", "systolic": 118, "diastolic": 76, "source": "Omron" }]
+      },
+      {
+        "name": "step_count_bad",
+        "units": "count",
+        "data": [{ "date": "16/12/2026 09:00", "qty": 1 }]
+      }
+    ],
+    "workouts": [
+      {
+        "id": "8B1C-WORKOUT-1",
+        "name": "Traditional Strength Training",
+        "start": "2026-12-16 18:00:00 +1300",
+        "end": "2026-12-16 19:05:00 +1300",
+        "duration": 3900,
+        "activeEnergyBurned": { "qty": 1464.4, "units": "kJ" },
+        "heartRate": { "min": { "qty": 80, "units": "bpm" }, "avg": { "qty": 121, "units": "bpm" }, "max": { "qty": 160, "units": "bpm" } },
+        "heartRateData": [{ "date": "2026-12-16 18:01:00 +1300", "Min": 90, "Avg": 95, "Max": 100, "units": "bpm", "source": "Apple Watch" }],
+        "activeEnergy": [{ "date": "2026-12-16 18:01:00 +1300", "qty": 2.1, "units": "kcal" }],
+        "source": { "name": "Hevy", "identifier": "com.hevy" }
+      },
+      {
+        "name": "Cycling",
+        "start": "2026-12-17 07:00:00 +1300",
+        "end": "2026-12-17 07:40:00 +1300",
+        "activeEnergy": { "qty": 350, "units": "kcal" },
+        "distance": { "qty": 9.32, "units": "mi" }
+      }
+    ]
+  }
+}

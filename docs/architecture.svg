@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="630" viewBox="0 0 680 630" role="img">
+<title>Personal memory system architecture</title>
+<desc>An iPhone Shortcut, a Claude Code session-end hook and MCP clients call an API Gateway HTTP API in your AWS account (ap-southeast-6). It routes to an ingest Lambda and an MCP Lambda, which use an S3 bucket, a DynamoDB facts view and Athena over Parquet, all KMS encrypted. The owner CLI manages the store directly; a second copy outside the account is planned.</desc>
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .th { font-size: 14px; font-weight: 600; } .ts { font-size: 12px; }
+  .ext rect { fill: #EFEFEF; stroke: #5E5E5E; } .ext .th { fill: #2C2C2C; } .ext .ts { fill: #5E5E5E; }
+  .cmp rect { fill: #EEEDFE; stroke: #534AB7; } .cmp .th { fill: #26215C; } .cmp .ts { fill: #534AB7; }
+  .sto rect { fill: #E1F5EE; stroke: #0F6E56; } .sto .th { fill: #04342C; } .sto .ts { fill: #0F6E56; }
+  .frame { fill: none; stroke: #878787; stroke-dasharray: 5 4; }
+  .lbl { fill: #5E5E5E; } .ghost .th { fill: #444444; } .ghost .ts { fill: #5E5E5E; }
+  .bg { fill: #FFFFFF; }
+  .arr { stroke: #5E5E5E; stroke-width: 1.5; fill: none; } .head { stroke: #5E5E5E; }
+  @media (prefers-color-scheme: dark) {
+    .ext rect { fill: #444444; stroke: #B3B3B3; } .ext .th { fill: #EFEFEF; } .ext .ts { fill: #D1D1D1; }
+    .cmp rect { fill: #3C3489; stroke: #AFA9EC; } .cmp .th { fill: #EEEDFE; } .cmp .ts { fill: #CECBF6; }
+    .sto rect { fill: #085041; stroke: #5DCAA5; } .sto .th { fill: #E1F5EE; } .sto .ts { fill: #9FE1CB; }
+    .frame { stroke: #B3B3B3; } .lbl, .ghost .ts { fill: #B3B3B3; } .ghost .th { fill: #EFEFEF; }
+    .arr, .head { stroke: #B3B3B3; } .bg { fill: #0D1117; }
+  }
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="head" d="M2 1L8 5L2 9" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect class="bg" width="680" height="630"/>
+<g class="ext"><rect x="40" y="40" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="130" y="63" text-anchor="middle">iPhone Shortcut</text><text class="ts" x="130" y="83" text-anchor="middle">Health, daily at 7 am</text></g>
+<g class="ext"><rect x="250" y="40" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="63" text-anchor="middle">Session-end hook</text><text class="ts" x="340" y="83" text-anchor="middle">Claude Code transcripts</text></g>
+<g class="ext"><rect x="460" y="40" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550" y="63" text-anchor="middle">MCP clients</text><text class="ts" x="550" y="83" text-anchor="middle">Claude Code, other agents</text></g>
+<line class="arr" x1="130" y1="96" x2="130" y2="168" marker-end="url(#a)"/>
+<line class="arr" x1="340" y1="96" x2="340" y2="168" marker-end="url(#a)"/>
+<line class="arr" x1="550" y1="96" x2="550" y2="168" marker-end="url(#a)"/>
+<rect class="frame" x="40" y="124" width="600" height="370" rx="16" stroke-width="0.5"/>
+<text class="ts lbl" x="56" y="482">Your AWS account, ap-southeast-6 (Auckland)</text>
+<g class="cmp"><rect x="70" y="170" width="540" height="44" rx="8" stroke-width="0.5"/><text class="th" x="340" y="197" text-anchor="middle">API Gateway HTTP API, bearer tokens</text></g>
+<line class="arr" x1="195" y1="214" x2="195" y2="250" marker-end="url(#a)"/>
+<line class="arr" x1="485" y1="214" x2="485" y2="250" marker-end="url(#a)"/>
+<g class="cmp"><rect x="70" y="252" width="250" height="56" rx="8" stroke-width="0.5"/><text class="th" x="195" y="275" text-anchor="middle">Ingest Lambda</text><text class="ts" x="195" y="295" text-anchor="middle">Health and transcript routes</text></g>
+<g class="cmp"><rect x="360" y="252" width="250" height="56" rx="8" stroke-width="0.5"/><text class="th" x="485" y="275" text-anchor="middle">MCP Lambda</text><text class="ts" x="485" y="295" text-anchor="middle">8 tools, stateless</text></g>
+<line class="arr" x1="195" y1="308" x2="195" y2="336" marker-end="url(#a)"/>
+<line class="arr" x1="485" y1="308" x2="485" y2="336" marker-end="url(#a)"/>
+<rect class="frame" x="70" y="338" width="540" height="122" rx="12" stroke-width="0.5"/>
+<text class="ts lbl" x="86" y="360">Storage, KMS encrypted</text>
+<g class="sto"><rect x="86" y="376" width="160" height="56" rx="8" stroke-width="0.5"/><text class="th" x="166" y="399" text-anchor="middle">S3 bucket</text><text class="ts" x="166" y="419" text-anchor="middle">Raw, series, facts</text></g>
+<g class="sto"><rect x="260" y="376" width="160" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="399" text-anchor="middle">DynamoDB</text><text class="ts" x="340" y="419" text-anchor="middle">Facts view</text></g>
+<g class="sto"><rect x="434" y="376" width="160" height="56" rx="8" stroke-width="0.5"/><text class="th" x="514" y="399" text-anchor="middle">Athena and Glue</text><text class="ts" x="514" y="419" text-anchor="middle">SQL over Parquet</text></g>
+<line class="arr" x1="185" y1="534" x2="185" y2="498" marker-end="url(#a)"/>
+<line class="arr" x1="495" y1="494" x2="495" y2="530" stroke-dasharray="4 3" marker-end="url(#a)"/>
+<g class="ext"><rect x="40" y="534" width="290" height="56" rx="8" stroke-width="0.5"/><text class="th" x="185" y="557" text-anchor="middle">Owner CLI (pm)</text><text class="ts" x="185" y="577" text-anchor="middle">Approve facts, rebuild series</text></g>
+<g class="ghost"><rect class="frame" x="350" y="534" width="290" height="56" rx="8" stroke-width="0.5"/><text class="th" x="495" y="557" text-anchor="middle">Second copy (planned)</text><text class="ts" x="495" y="577" text-anchor="middle">Outside this account</text></g>
+</svg>
