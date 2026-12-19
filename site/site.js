@@ -1,55 +1,45 @@
-// Set this once the code is public. Until then the setup prompt can't be copied.
+// Set this once the code is public. Until then the setup prompt can't be copied
+// and the page says the code isn't out yet.
 const REPO_URL = '';
 
 const $ = (id) => document.getElementById(id);
 
-function showPlan() {
-  const plan = document.querySelector('input[name=plan]:checked').value;
-  for (const id of ['self', 'aws', 'hosted']) $(`panel-${id}`).hidden = id !== plan;
-}
-for (const input of document.querySelectorAll('input[name=plan]')) input.addEventListener('change', showPlan);
-showPlan();
-
 if (REPO_URL) {
   $('repo').textContent = REPO_URL;
-  $('not-public').hidden = true;
+  $('licence-tense').textContent = 'is';
+  for (const el of document.querySelectorAll('.not-public')) el.hidden = true;
   $('copy-prompt').disabled = false;
 }
 
-function showStep(n) {
-  $('step-1').hidden = n !== 1;
-  $('step-2').hidden = n !== 2;
-  $(`step-${n}-title`).focus();
-}
-$('to-step-2').addEventListener('click', () => showStep(2));
-$('back').addEventListener('click', () => showStep(1));
-
-function copyButton(button, source) {
-  const label = button.textContent;
-  button.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText($(source).textContent);
-      button.textContent = 'Copied';
-    } catch {
-      getSelection().selectAllChildren($(source));
-      button.textContent = 'Selected: press copy';
-    }
-    setTimeout(() => { button.textContent = label; }, 2000);
+// The example record. Nothing is stored: reloading the page starts it again.
+for (const el of document.querySelectorAll('.needs-js')) el.hidden = false;
+for (const button of document.querySelectorAll('[data-decide]')) {
+  button.addEventListener('click', () => {
+    const row = button.closest('li');
+    const fact = row.querySelector('.fact');
+    const approved = button.dataset.decide === 'approve';
+    fact.classList.toggle('pencil', !approved);
+    fact.classList.add(approved ? 'ink' : 'struck');
+    row.querySelector('.note').textContent = approved
+      ? 'Approved by you'
+      : 'Rejected by you. Apps won’t see it as a fact.';
+    row.removeAttribute('data-open');
+    // Move focus before the pressed button goes, so keyboard users keep their place.
+    fact.focus({ preventScroll: true });
+    row.querySelector('.decide').hidden = true;
+    const left = document.querySelectorAll('[data-open]').length;
+    $('waiting').textContent = left ? `${left} waiting for you` : 'Nothing waiting';
   });
 }
-copyButton($('copy-prompt'), 'prompt');
-copyButton($('copy-command'), 'command');
 
-// The address goes into a shell command, so only accept plain https URLs.
-function vaultUrl(value) {
-  const text = value.trim();
-  return /^https:\/\/[a-z0-9.-]+(:\d+)?(\/[\w./-]*)?$/i.test(text) ? text : null;
-}
-$('vault-url').addEventListener('input', ({ target }) => {
-  const url = vaultUrl(target.value);
-  $('command-url').textContent = url ?? '<your MCP address>';
-  $('copy-command').disabled = !url;
-  const bad = target.value.trim() !== '' && !url;
-  $('url-error').hidden = !bad;
-  target.setAttribute('aria-invalid', String(bad));
+$('copy-prompt').addEventListener('click', async ({ currentTarget: button }) => {
+  const label = 'Copy prompt';
+  try {
+    await navigator.clipboard.writeText($('prompt').textContent);
+    button.textContent = 'Copied';
+  } catch {
+    getSelection().selectAllChildren($('prompt'));
+    button.textContent = 'Selected: press copy';
+  }
+  setTimeout(() => { button.textContent = label; }, 2000);
 });
