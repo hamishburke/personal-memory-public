@@ -1,6 +1,6 @@
 # Hosted plan and community fund
 
-**Status:** a proposal. Nothing here is decided, built or deployed. It sits beside the "Fully hosted (planned)" column on the website and says how that column could work, what's missing, and what has to be decided first.
+**Status:** a proposal. Several choices below were decided on 19/12/2026 and are marked as such. Nothing is built or deployed. Still open: what a hosted user costs (decision 2), the fee and how it's charged (decision 8), and how donations are received (decision 9). It sits beside the "Fully hosted (planned)" column on the website and says how that column could work, what's missing, and what has to be decided first.
 
 ## The idea
 
@@ -73,7 +73,7 @@ The alternative, many users in one stack, means rewriting every place the code a
    - advice on privacy law before approving anyone outside New Zealand (see risks).
 7. ~~Which currency?~~ **Decided 19/12/2026: US dollars.** The fund, the fee and the public page are in US dollars, the same as AWS bills, so the ledger matches the bills with no exchange rate in between. The page can show a rough NZ dollar figure beside it, labelled as approximate.
 8. **What's the fee,** during and after the funded months, and how is it charged once someone pays it themselves? This needs a way to take payments and probably a business structure, which is a separate decision.
-9. **When, and how, to accept donations.** Only once the fund page exists and money can be received properly. See risks.
+9. ~~When to accept donations?~~ **Decided 19/12/2026: only once the public fund page is live**, with a proper way to receive and account for money, and with the page saying plainly that part of each gift pays Hamish's fee. Until then the fund is Hamish's US$200 alone. How money is received is still open.
 10. ~~What happens if you stop running the hosted plan?~~ **Decided 19/12/2026: at least 6 months' notice.** In that time each user can take their AWS account over, move to self-hosting, or export everything and have their copy deleted. Funded months already promised are still paid from the pool. This promise goes on the website before anyone is approved.
 
 ## Risks and things I think are a bad idea
