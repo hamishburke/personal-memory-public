@@ -65,3 +65,14 @@ describe.skipIf(!mcpBundle)('bundled MCP Lambda', () => {
 it('bundle test has a bundle to load (run npm run synth first)', () => {
   if (process.env.REQUIRE_BUNDLE) expect(mcpBundle).toBeDefined();
 });
+
+const dashboardBundle = findBundle('pm-time-zone');
+describe.skipIf(!dashboardBundle)('bundled dashboard', () => {
+  it('tells the page the time zone it was deployed with', async () => {
+    Object.assign(process.env, { PM_HOSTED: '1', PM_REGION: 'eu-west-1', PM_TIME_ZONE: 'Europe/London' });
+    const { handler } = (await import(pathToFileURL(dashboardBundle!).href)) as { handler: (e: object) => Promise<{ statusCode: number; body: string }> };
+    const page = await handler({ path: '/', method: 'GET' });
+    expect(page.statusCode).toBe(200);
+    expect(page.body).toContain('<meta name="pm-time-zone" content="Europe/London">');
+  });
+});

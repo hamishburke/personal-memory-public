@@ -14,7 +14,7 @@ let t: Template;
 let json: string;
 beforeAll(() => {
   const { context } = JSON.parse(readFileSync(new URL('../cdk.json', import.meta.url), 'utf8'));
-  const files = { mcp: 'a'.repeat(64), ingest: 'b'.repeat(64), review: 'c'.repeat(64), freshness: 'd'.repeat(64) };
+  const files = { mcp: 'a'.repeat(64), ingest: 'b'.repeat(64), review: 'c'.repeat(64), freshness: 'd'.repeat(64), dashboard: 'e'.repeat(64), google: 'f'.repeat(64) };
   const stack = new PersonalMemoryStack(new cdk.App({ context }), 'Release', DEFAULTS, { synthesizer: new cdk.BootstraplessSynthesizer() }, { version: '1.2.3', baseUrl: 'https://example.com/v1.2.3', files });
   t = Template.fromStack(stack);
   json = JSON.stringify(t.toJSON());
@@ -34,7 +34,7 @@ describe('ready-made template', () => {
 
   it('takes every function from the checked release, and its tokens from the installer', () => {
     const shipped = functions().filter(([, f]) => f.Properties.Code.S3Key);
-    expect(shipped).toHaveLength(4);
+    expect(shipped).toHaveLength(6);
     for (const [, f] of shipped) expect(JSON.stringify(f.Properties.Code.S3Key)).toContain('Fn::GetAtt');
     const owner = shipped.filter(([, f]) => f.Properties.Environment.Variables.PM_OWNER_TOKENS);
     expect(owner).toHaveLength(1);
@@ -49,7 +49,7 @@ describe('ready-made template', () => {
 
   it('the installer can write code and manage its own tokens, and cannot reach records', () => {
     const statements = policyOf('Installer');
-    expect(statements.flatMap((s) => [s.Action].flat()).sort()).toEqual(['s3:PutObject', 'ssm:DeleteParameter', 'ssm:GetParameter', 'ssm:PutParameter']);
+    expect(statements.flatMap((s) => [s.Action].flat()).sort()).toEqual(['budgets:ModifyBudget', 's3:PutObject', 'ssm:DeleteParameter', 'ssm:GetParameter', 'ssm:PutParameter']);
     const resources = JSON.stringify(statements.map((s) => s.Resource));
     expect(resources).toContain('personal-memory/');
     expect(resources).not.toMatch(/"Data[0-9A-F]{8}"|Facts|DataKey/);
@@ -61,8 +61,9 @@ describe('ready-made template', () => {
     }
   });
 
-  it('asks only for a time zone and an email, and outputs no token', () => {
-    expect(Object.keys(t.toJSON().Parameters).sort()).toEqual(['AlertEmail', 'TimeZone']);
+  it('needs only a time zone, and outputs no token', () => {
+    const parameters = t.toJSON().Parameters as Record<string, { Default?: unknown }>;
+    expect(Object.keys(parameters).filter((p) => parameters[p]!.Default === undefined)).toEqual(['TimeZone']);
     expect(JSON.stringify(t.toJSON().Outputs)).not.toMatch(/"(mcp|ingest|owner)"/);
   });
 
@@ -99,7 +100,7 @@ describe('ready-made template', () => {
       const ssm = { SSMClient: class {}, GetParameterCommand: Command, PutParameterCommand: Command, DeleteParameterCommand: Command };
       const real = createRequire(import.meta.url);
       const mod = { exports: {} as { handler: (e: object, c: object) => Promise<void> } };
-      new Function('require', 'module', 'exports', inline)((id: string) => (id.endsWith('client-s3') ? s3 : id.endsWith('client-ssm') ? ssm : real(id)), mod, mod.exports);
+      new Function('require', 'module', 'exports', inline)((id: string) => (id.endsWith('client-budgets') ? { BudgetsClient: class {} } : id.endsWith('client-s3') ? s3 : id.endsWith('client-ssm') ? ssm : real(id)), mod, mod.exports);
       const event = (hash: string) => ({
         RequestType: 'Create', ResponseURL: `${base}/answer`, StackId: 's', RequestId: 'r', LogicalResourceId: 'Release',
         ResourceProperties: { Kind: 'release', Version: '1', BaseUrl: base, Files: { mcp: hash } },
@@ -115,4 +116,72 @@ describe('ready-made template', () => {
       server.close();
     }
   });
+
+  it('leaves out everything for Google unless an owner address is given', () => {
+    const { Resources, Outputs } = t.toJSON() as Record<string, Record<string, { Type: string; Condition?: string; DependsOn?: string[]; Properties?: unknown }>>;
+    const optional = Object.keys(Resources!).filter((k) => Resources![k]!.Condition === 'HasGoogle');
+    expect(Object.keys(Resources!).filter((k) => /Hosted|Google|^Web|Dashboard/.test(k) && !optional.includes(k))).toEqual([]);
+    expect(optional.filter((k) => Resources![k]!.Type === 'AWS::ApiGatewayV2::Api')).toHaveLength(1);
+    // Anything always present may mention an optional resource only inside Fn::If.
+    const mentions = (v: unknown): string[] =>
+      Array.isArray(v) ? v.flatMap(mentions)
+      : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => (k === 'Fn::If' ? [] : k === 'Ref' ? [x as string] : k === 'Fn::GetAtt' ? [(x as string[])[0]!] : mentions(x)))
+      : [];
+    for (const [k, r] of Object.entries(Resources!)) {
+      if (r.Condition === 'HasGoogle') continue;
+      expect([k, ...mentions(r.Properties), ...[r.DependsOn ?? []].flat()].filter((m) => optional.includes(m))).toEqual([]);
+    }
+    for (const k of ['WebOrigin', 'HostedMcpUrl', 'WebSessionTable']) expect(Outputs![k]!.Condition).toBe('HasGoogle');
+  });
+
+  it('can take over a store made by npm run deploy: every resource keeps its id, and the data resources are identical', () => {
+    const { context } = JSON.parse(readFileSync(new URL('../cdk.json', import.meta.url), 'utf8'));
+    const deployed = Template.fromStack(
+      new PersonalMemoryStack(new cdk.App({ context }), 'Release', { ...DEFAULTS, stackName: 'Release', webOwner: 'owner@example.com', alertEmail: 'owner@example.com' }, { env: { account: '111111111111', region: 'ap-southeast-6' } }),
+    ).toJSON().Resources as Record<string, { Type: string; Properties: unknown; DeletionPolicy?: string }>;
+    const released = t.toJSON().Resources as typeof deployed;
+    const pseudo: Record<string, string> = { 'AWS::Region': 'ap-southeast-6', 'AWS::AccountId': '111111111111', 'AWS::Partition': 'aws', 'AWS::StackName': 'Release', 'AWS::URLSuffix': 'amazonaws.com', TimeZone: 'Pacific/Auckland' };
+    const settle = (v: unknown): unknown => {
+      if (Array.isArray(v)) return v.map(settle);
+      if (!v || typeof v !== 'object') return v;
+      const o = v as Record<string, unknown>;
+      if (typeof o.Ref === 'string' && pseudo[o.Ref]) return pseudo[o.Ref];
+      if (o['Fn::Join']) {
+        const parts = (settle((o['Fn::Join'] as [string, unknown[]])[1]) as unknown[]).reduce<unknown[]>((all, p) => {
+          if (typeof p === 'string' && typeof all.at(-1) === 'string') all.push((all.pop() as string) + p);
+          else all.push(p);
+          return all;
+        }, []);
+        return parts.length === 1 ? parts[0] : { 'Fn::Join': ['', parts] };
+      }
+      return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, settle(x)]));
+    };
+    const missing = Object.keys(deployed).filter((k) => !released[k]);
+    // The alert email is the one thing that has to be added again, which the guide covers.
+    expect(missing.map((k) => deployed[k]!.Type).filter((type) => type !== 'AWS::CDK::Metadata')).toEqual(['AWS::SNS::Subscription']);
+    const changed = new Set<string>();
+    for (const [k, r] of Object.entries(deployed)) {
+      if (!released[k]) continue;
+      expect(released[k]!.Type).toBe(r.Type);
+      expect(released[k]!.DeletionPolicy).toBe(r.DeletionPolicy);
+      if (JSON.stringify(settle(r.Properties)) !== JSON.stringify(settle(released[k]!.Properties))) changed.add(r.Type);
+    }
+    // Only code, settings and where a grant is written may differ; none of these replaces a resource.
+    expect([...changed].sort()).toEqual(['AWS::IAM::Policy', 'AWS::Lambda::Function']);
+
+    // Each role may do exactly what it could before.
+    const grants = (resources: typeof deployed) => {
+      const byRole: Record<string, string[]> = {};
+      for (const r of Object.values(resources)) {
+        if (r.Type !== 'AWS::IAM::Policy') continue;
+        const p = r.Properties as { Roles: { Ref: string }[]; PolicyDocument: { Statement: unknown[] } };
+        for (const role of p.Roles) (byRole[role.Ref] ??= []).push(...p.PolicyDocument.Statement.map((st) => JSON.stringify(settle(st))));
+      }
+      for (const list of Object.values(byRole)) list.sort();
+      return byRole;
+    };
+    const { [Object.keys(released).find((k) => k.startsWith('InstallerServiceRole'))!]: installer, ...rest } = grants(released);
+    expect(installer).toHaveLength(3);
+    expect(rest).toEqual(grants(deployed));
+  }, 120_000);
 });

@@ -53,6 +53,10 @@ export const DEFAULTS: DeployConfig = {
 };
 
 export function loadConfig(path = CONFIG_PATH): DeployConfig {
+  // The hosted dashboard has no config file: the stack tells it where it is.
+  const { PM_HOSTED, PM_REGION, PM_STACK, PM_TIME_ZONE } = process.env;
+  if (PM_HOSTED === '1')
+    return { ...DEFAULTS, region: PM_REGION ?? DEFAULTS.region, stackName: PM_STACK ?? DEFAULTS.stackName, timeZone: PM_TIME_ZONE ?? DEFAULTS.timeZone };
   try {
     return { ...DEFAULTS, ...(JSON.parse(readFileSync(path, 'utf8')) as Partial<DeployConfig>) };
   } catch (err) {

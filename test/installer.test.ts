@@ -44,9 +44,9 @@ describe('installer: release', () => {
 });
 
 describe('installer: tokens', () => {
-  const event = (RequestType: string) => ({
+  const event = (RequestType: string, extra = {}) => ({
     RequestType,
-    ResourceProperties: { Kind: 'tokens', Labels: { mcp: ['claude-code'], ingest: ['claude-code-hook', 'iphone'], owner: ['phone'] } },
+    ResourceProperties: { Kind: 'tokens', Labels: { mcp: ['claude-code'], ingest: ['claude-code-hook', 'iphone'], owner: ['phone'] }, ...extra },
   });
   const deps = (store: Map<string, string>): Deps => ({
     getToken: async (id: string) => store.get(id),
@@ -69,5 +69,63 @@ describe('installer: tokens', () => {
     expect(await run(event('Update'), deps(store))).toEqual(first);
     await run(event('Delete'), deps(store));
     expect(store.size).toBe(0);
+  });
+
+  it('keeps tokens from an existing store working, and lists every label without a hash', async () => {
+    const store = new Map<string, string>();
+    const old = sha256Hex('old phone token');
+    const out = await run(event('Create', { Keep: { mcp: '', ingest: '', owner: `old-phone:${old}` } }), deps(store));
+    expect(authenticate(parseTokenTable(out.owner), 'Bearer old phone token')).toBeNull(); // spaces are not a token
+    expect(parseTokenTable(out.owner).map((t) => t.label)).toEqual(['phone', 'old-phone']);
+    expect(JSON.parse(out.labels!)).toContainEqual({ scope: 'owner', label: 'old-phone' });
+    expect(out.labels).not.toContain(old);
+  });
+
+  it('refuses a kept token that is not a label and hash, without repeating it', async () => {
+    const failed = run(event('Create', { Keep: { owner: 'phone:pm_owner_pasted_by_mistake' } }), deps(new Map()));
+    await expect(failed).rejects.toThrow(/label:sha256/);
+    await expect(failed).rejects.not.toThrow(/pasted_by_mistake/);
+  });
+});
+
+describe('installer: spending alert', () => {
+  const event = (RequestType: string, extra = {}) => ({
+    RequestType,
+    ResourceProperties: { Kind: 'budget', Email: 'owner@example.com', Limit: '5', Region: 'ap-southeast-6', ...extra },
+  });
+  const budget = (fail?: string) => {
+    const calls: unknown[] = [];
+    return {
+      calls,
+      deps: {
+        deleteBudget: async () => void calls.push('delete'),
+        createBudget: async (b: unknown) => {
+          if (fail) throw new Error(fail);
+          calls.push(b);
+        },
+      } as Deps,
+    };
+  };
+
+  it('sets the same limits as the normal deploy', async () => {
+    const { calls, deps } = budget();
+    expect((await run(event('Create'), deps)).status).toBe('On: $5 a month');
+    expect(calls[1]).toMatchObject({
+      Budget: { BudgetLimit: { Amount: '5', Unit: 'USD' }, CostFilters: { Region: ['ap-southeast-6'] }, TimeUnit: 'MONTHLY', BudgetType: 'COST' },
+    });
+    const notes = (calls[1] as { NotificationsWithSubscribers: { Notification: { NotificationType: string; Threshold: number } }[] }).NotificationsWithSubscribers;
+    expect(notes.map((n) => [n.Notification.NotificationType, n.Notification.Threshold])).toEqual([['ACTUAL', 80], ['ACTUAL', 100], ['FORECASTED', 100]]);
+  });
+
+  it('is off without an email or with a limit of 0, and goes with the stack', async () => {
+    for (const e of [event('Update', { Email: '' }), event('Update', { Limit: '0' }), event('Delete')]) {
+      const { calls, deps } = budget();
+      await run(e, deps);
+      expect(calls).toEqual(['delete']);
+    }
+  });
+
+  it('says so, and still installs, if the account is not allowed to create one', async () => {
+    expect((await run(event('Create'), budget('not allowed').deps)).status).toBe('Not set up: not allowed');
   });
 });
