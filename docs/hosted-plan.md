@@ -64,7 +64,7 @@ The alternative, many users in one stack, means rewriting every place the code a
    - **A test hosted account.** Once there's an Organization, create one member account, deploy the normal stack, run the daily Shortcut and a few sessions for a month, and read that account's line on the bill. This also tests the account set-up and hand-over.
    Record the AWS cost per user per month, and the busiest day, in this doc.
 3. ~~What does the fund cover?~~ **Decided 19/12/2026: AWS costs plus Hamish's fee.** The ledger shows the two separately, and the fee needs a fixed published amount (decision 8).
-4. **How big is each allowance?** **Decided 19/12/2026: set the number of funded months once decision 2 has a measured cost.** The allowance is then (AWS cost + fee) × months, set aside from the pool when someone joins, with a dollar cap per person so one heavy user can't take more than their share.
+4. ~~How big is each allowance?~~ **Decided 19/12/2026: set the number of funded months once decision 2 has a measured cost.** The allowance is then (AWS cost + fee) × months, set aside from the pool when someone joins, with a dollar cap per person so one heavy user can't take more than their share.
 5. ~~Who gets in first?~~ **Decided 19/12/2026: open sign-up, with each person approved by Hamish.** Applications queue until he says yes; the pool's allowance is set aside only at approval. If the pool can't cover another allowance, approvals pause and the queue says so.
 6. ~~Is health data in the first version?~~ **Decided 19/12/2026: Apple Health is in from the start.** Because of that, hosted v1 also needs:
    - per-sample health data kept off (`allowRawHealth: false`), as it is for self-hosting, so connected apps get daily summaries only;
