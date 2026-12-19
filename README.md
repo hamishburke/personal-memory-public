@@ -309,6 +309,7 @@ docs/          guides, decisions and the roadmap
 - [docs/mcp-on-lambda.md](docs/mcp-on-lambda.md): MCP Streamable HTTP on Lambda, what was tested.
 - [docs/install-file.md](docs/install-file.md): the ready-made install file, for setting up without Node or CDK, and how to move an existing store to it. Not released yet.
 - [docs/web-access.md](docs/web-access.md): the hosted dashboard, and connecting Claude and ChatGPT with OAuth.
+- [docs/hosted-plan.md](docs/hosted-plan.md): a proposal for a hosted plan and a community fund. Nothing in it is built.
 
 ## Licence
 
