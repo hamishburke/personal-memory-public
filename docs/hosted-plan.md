@@ -8,7 +8,7 @@ Today you run Personal Memory in your own AWS account, and AWS bills you. That s
 
 The hosted plan is for people who don't want an AWS account. Hamish runs the infrastructure for them, and they pay a small fee once they're on their feet.
 
-The first months are paid for by a **community fund**: a pot of money, seeded with about US$200 by Hamish, that anyone can see. Each new hosted user draws their first months from it, so early users get set up for free, on him. Later, people who like the project can add to the fund, and hosted users who stay can pay it forward for the next person.
+The first months are paid for by a **community fund**: a pot of money, seeded with about US$200 by Hamish, that anyone can see. It is one shared pool, not a credit for each person. Each new hosted user draws their first months from it, so early users get set up for free, on him. Later, people who like the project can add to the fund, and hosted users who stay can pay it forward for the next person.
 
 The feeling to aim for is "someone did this for me", not "free trial, card required".
 
@@ -56,7 +56,7 @@ The alternative, many users in one stack, means rewriting every place the code a
 
 ## Decisions to make, in order
 
-1. **Is US$200 a shared pool, or a credit for each user?** I read your message as one shared pool. That changes everything after it.
+1. ~~Is US$200 a shared pool, or a credit for each user?~~ **Decided 19/12/2026: one shared pool.** Every hosted user draws from the same US$200, and their allowance is set aside from it when they join.
 2. **What does a hosted user cost per month?** This is a measurement, not a guess: run a test hosted account for a month and read its bill. It decides how many people US$200 helps. I haven't verified a figure.
 3. **What does the fund cover?** Only AWS costs (my suggestion, because it's easy to show honestly), or AWS plus your fee.
 4. **How big is each allowance?** A number of months, a dollar cap, or both.
