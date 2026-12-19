@@ -71,7 +71,7 @@ The alternative, many users in one stack, means rewriting every place the code a
    - the existing rule that health data stays out of logs, checked for anything new the hosted plan adds (the application queue, the fund ledger, operator tooling);
    - a written plan for a breach: who you tell, how fast, and what you'd say;
    - advice on privacy law before approving anyone outside New Zealand (see risks).
-7. **Which currency?** AWS bills in US dollars; your users and you may think in NZ dollars.
+7. ~~Which currency?~~ **Decided 19/12/2026: US dollars.** The fund, the fee and the public page are in US dollars, the same as AWS bills, so the ledger matches the bills with no exchange rate in between. The page can show a rough NZ dollar figure beside it, labelled as approximate.
 8. **What's the fee,** during and after the funded months, and how is it charged once someone pays it themselves? This needs a way to take payments and probably a business structure, which is a separate decision.
 9. **When, and how, to accept donations.** Only once the fund page exists and money can be received properly. See risks.
 10. **What happens if you stop running the hosted plan?** Users need a written promise: how much notice, and that they can take their account or data.
