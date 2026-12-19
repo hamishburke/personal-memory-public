@@ -87,7 +87,7 @@
     <li>
       <h3>1. Give your coding assistant this prompt</h3>
       <div>
-        <p id="prompt" class="paper">Set up Personal Memory, my own memory vault, in my AWS account. Clone https://github.com/hamishburke/personal-memory-public and follow its README. Check that I have Node 22 or newer and that I’m signed in to the AWS CLI as an admin user, not root. Show me what you’re about to create and wait for my OK, then create the tokens with --save so they never appear in this chat, deploy it with CDK and run the live check. When it’s done, tell me the MCP address and how to connect my apps myself.</p>
+        <p id="prompt" class="paper">Set up Personal Memory, my own memory vault, in my AWS account. Clone https://github.com/hamishburke/personal-memory-public and follow its README. Check that I have Node 22 or newer and that I’m signed in to the AWS CLI with admin access, not as root. Show me what you’re about to create and wait for my OK, then create the tokens with --save so they never appear in this chat, deploy it with CDK and run the live check. When it’s done, tell me the MCP address and how to connect my apps myself.</p>
         <div class="actions"><button id="copy-prompt" class="btn needs-js" type="button" hidden>Copy prompt</button></div>
       </div>
     </li>
@@ -124,7 +124,7 @@
   <div class="wrap section questions">
     <h2 id="questions-h">Questions</h2>
     <div class="answers">
-      <details open><summary>What will AWS cost me?</summary><p>It depends how much you use it. AWS can email you as spending nears a monthly limit, which is US$5 unless you change it. The email is a warning and doesn’t stop the spending.</p></details>
+      <details open><summary>What will AWS cost me?</summary><p>It depends how much you use it. AWS can email you as spending nears a monthly limit, which is US$5 unless you change it. The email is a warning and doesn’t stop the spending. If you’re on AWS’s Free plan, your account closes after six months or when the credits run out, so move to the paid plan before you rely on it.</p></details>
       <details><summary>How do I get my data out?</summary><p>It’s already in your account. Facts export as JSON Lines, and the originals are compressed files you can read without this software.</p></details>
       <details><summary>What if you stop developing it?</summary><p>Yours keeps working. It runs in your account and doesn’t depend on any server of ours.</p></details>
       <details><summary>What is MCP?</summary><p>Model Context Protocol, an open standard for connecting AI apps to outside data. Claude and ChatGPT both support it.</p></details>
