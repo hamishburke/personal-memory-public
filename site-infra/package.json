@@ -1,0 +1,23 @@
+{
+  "name": "personal-memory-site-infra",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "Hosting for the project's own website. Not needed to run a memory store.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "diff": "cdk diff",
+    "deploy": "cdk deploy --all"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.279.0",
+    "constructs": "^10.8.1",
+    "hosting-infra": "github:hamishburke/hosting-infra#07ace7b8fde434533ebd15d46377b5fd020dd062"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "aws-cdk": "^2.1151.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

@@ -53,6 +53,7 @@ src/local/    dev server (emulates presigned PUTs and S3 events), stdio server
 infra/        CDK stack
 docs/         decisions and guides
 site/         the public website: plain HTML, CSS and JavaScript, no build step
+site-infra/   hosting for that website only; separate from the memory stacks
 ```
 
 Never commit personal data: no real names, places, account ids, live URLs or records, including in test fixtures.
