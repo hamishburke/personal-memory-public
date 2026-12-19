@@ -17,7 +17,7 @@ The feeling to aim for is "someone did this for me", not "free trial, card requi
 1. **Self-hosting stays free and first-class.** The hosted plan runs the same code as everyone else. No feature is hosted-only, and the README keeps leading with self-hosting.
 2. **Honest about access.** On the hosted plan, Hamish could see your data. The website already says so ("We could, and every access would show in your log"). Every word about privacy on the hosted plan has to stay that plain.
 3. **Leaving is easy.** A hosted user can export everything, or move to running it themselves, at any time, and their data is never held back because a fund ran out or a payment failed.
-4. **The fund is visible.** Anyone can see what went in, what was spent, what is set aside for people already signed up, and what's left. Only totals are shown, never anything about one person.
+4. **The fund is visible.** Anyone can see what went in, what was spent, what is set aside for people already signed up, and what's left. Spending is split into AWS costs and Hamish's fee, so nobody has to guess how much of the fund pays him. Only totals are shown, never anything about one person.
 5. **Small and personal first.** The first hosted users are a handful of people, invited, not an open sign-up.
 
 ## How it fits the repo today
@@ -48,8 +48,9 @@ The alternative, many users in one stack, means rewriting every place the code a
 **The fund as a ledger with reservations.**
 
 - When someone joins, the fund sets aside their whole allowance straight away (for example "AWS costs for your first N months, up to US$X"), so a later sign-up can never spend money promised to an earlier one.
-- The fund pays actual AWS costs from that allowance each month. Unused money goes back to the pool when the allowance ends.
-- The public page shows: put in by Hamish, given by others, spent, set aside, available, and how many people it has helped.
+- The fund pays each user's actual AWS costs plus Hamish's fee from that allowance each month. Unused money goes back to the pool when the allowance ends.
+- The fee is a fixed, published amount per user per month, so the ledger can show it as its own line.
+- The public page shows: put in by Hamish, given by others, spent on AWS, paid to Hamish as fees, set aside, available, and how many people it has helped.
 - When the available balance can't cover a full allowance, new hosted sign-ups pause or join a waitlist. Self-hosting is always open.
 
 **When someone's funded months end,** they get notice ahead of time and three choices: start paying, move to running it themselves, or export everything and have their copy deleted. Doing nothing never deletes data straight away.
@@ -58,12 +59,12 @@ The alternative, many users in one stack, means rewriting every place the code a
 
 1. ~~Is US$200 a shared pool, or a credit for each user?~~ **Decided 19/12/2026: one shared pool.** Every hosted user draws from the same US$200, and their allowance is set aside from it when they join.
 2. **What does a hosted user cost per month?** This is a measurement, not a guess: run a test hosted account for a month and read its bill. It decides how many people US$200 helps. I haven't verified a figure.
-3. **What does the fund cover?** Only AWS costs (my suggestion, because it's easy to show honestly), or AWS plus your fee.
+3. ~~What does the fund cover?~~ **Decided 19/12/2026: AWS costs plus Hamish's fee.** The ledger shows the two separately, and the fee needs a fixed published amount (decision 8).
 4. **How big is each allowance?** A number of months, a dollar cap, or both.
 5. **Who gets in first?** Invite-only for a first cohort (my suggestion: people you know, under ten), or open with a waitlist.
 6. **Is health data in the first version?** Leaving Apple Health out of hosted v1 (facts and notes only) cuts the biggest risk while you learn. Keeping it is closer to the point of the product.
 7. **Which currency?** AWS bills in US dollars; your users and you may think in NZ dollars.
-8. **What's the fee after the funded months,** and how is it charged? This needs a way to take payments and probably a business structure, which is a separate decision.
+8. **What's the fee,** during and after the funded months, and how is it charged once someone pays it themselves? This needs a way to take payments and probably a business structure, which is a separate decision.
 9. **When, and how, to accept donations.** Only once the fund page exists and money can be received properly. See risks.
 10. **What happens if you stop running the hosted plan?** Users need a written promise: how much notice, and that they can take their account or data.
 
@@ -74,6 +75,7 @@ The alternative, many users in one stack, means rewriting every place the code a
 - **Free credit attracts people who want free compute.** Each hosted account needs a hard cap (an AWS budget that stops spending, not just a warning email) and the existing throttles. Invite-only for the first cohort makes this mostly go away.
 - **Promising "free for your first months" when the fund can run out.** Reserving each allowance up front fixes this. Without it, the 15th person could find the money gone.
 - **The hosted plan quietly becoming the main product.** If it does, self-hosters lose the reason they trust this. The principles above, and keeping the README self-host first, guard against it.
+- **Fund money paying your own fee needs saying up front.** Once other people give to the fund, some of their money becomes your income. That's fine if the fund page says so plainly before anyone gives, and shows the fee as its own line. Hiding it inside "running costs" would be the thing that damages trust.
 - **Calling it a "donation" or implying it's tax-deductible.** It isn't, unless a registered charity or fiscal host is involved. Words like "chip in" or "pay it forward" avoid promising something that isn't true.
 
 ## Not in this proposal
