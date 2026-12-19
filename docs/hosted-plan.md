@@ -66,7 +66,11 @@ The alternative, many users in one stack, means rewriting every place the code a
 3. ~~What does the fund cover?~~ **Decided 19/12/2026: AWS costs plus Hamish's fee.** The ledger shows the two separately, and the fee needs a fixed published amount (decision 8).
 4. **How big is each allowance?** **Decided 19/12/2026: set the number of funded months once decision 2 has a measured cost.** The allowance is then (AWS cost + fee) × months, set aside from the pool when someone joins, with a dollar cap per person so one heavy user can't take more than their share.
 5. ~~Who gets in first?~~ **Decided 19/12/2026: open sign-up, with each person approved by Hamish.** Applications queue until he says yes; the pool's allowance is set aside only at approval. If the pool can't cover another allowance, approvals pause and the queue says so.
-6. **Is health data in the first version?** Leaving Apple Health out of hosted v1 (facts and notes only) cuts the biggest risk while you learn. Keeping it is closer to the point of the product.
+6. ~~Is health data in the first version?~~ **Decided 19/12/2026: Apple Health is in from the start.** Because of that, hosted v1 also needs:
+   - per-sample health data kept off (`allowRawHealth: false`), as it is for self-hosting, so connected apps get daily summaries only;
+   - the existing rule that health data stays out of logs, checked for anything new the hosted plan adds (the application queue, the fund ledger, operator tooling);
+   - a written plan for a breach: who you tell, how fast, and what you'd say;
+   - advice on privacy law before approving anyone outside New Zealand (see risks).
 7. **Which currency?** AWS bills in US dollars; your users and you may think in NZ dollars.
 8. **What's the fee,** during and after the funded months, and how is it charged once someone pays it themselves? This needs a way to take payments and probably a business structure, which is a separate decision.
 9. **When, and how, to accept donations.** Only once the fund page exists and money can be received properly. See risks.
