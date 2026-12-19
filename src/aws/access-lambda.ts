@@ -93,7 +93,7 @@ export const handler = lambdaHandler(async (req) => {
     const config = await db.send(
       new GetCommand({ TableName, Key: { pk: 'config:google' }, ConsistentRead: true }),
     );
-    const googleId: string = config.Item?.clientId ?? '';
+    const googleId: string = process.env.PM_GOOGLE_CLIENT_ID || (config.Item?.clientId ?? '');
     if (
       !googleId &&
       !['/', '/mcp', '/authorize'].includes(new URL(req.url).pathname) &&

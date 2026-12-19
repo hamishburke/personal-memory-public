@@ -24,6 +24,9 @@ const { values } = parseArgs({ options: { 'base-url': { type: 'string' } } });
 const baseUrl = values['base-url'] ?? `https://github.com/hamishburke/personal-memory-public/releases/download/v${version}`;
 const { context } = JSON.parse(readFileSync(join(REPO_ROOT, 'cdk.json'), 'utf8')) as { context: Record<string, unknown> };
 
+// The dashboard's build reads deploy.config.json. A release must never carry the builder's own settings.
+process.env.PM_CONFIG = '/nonexistent/deploy.config.json';
+
 const out = resolve(REPO_ROOT, 'dist/release');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
@@ -31,7 +34,7 @@ const work = mkdtempSync(join(tmpdir(), 'pm-release-'));
 
 const synth = (outdir: string, props: cdk.StackProps, release?: Release) => {
   const app = new cdk.App({ context, outdir, analyticsReporting: false });
-  new PersonalMemoryStack(app, 'PersonalMemory', DEFAULTS, { description: 'Personal Memory: your own record, in your own AWS account', ...props }, release);
+  new PersonalMemoryStack(app, 'PersonalMemory', { ...DEFAULTS, webOwner: 'owner@example.com' }, { description: 'Personal Memory: your own record, in your own AWS account', ...props }, release);
   app.synth();
   return JSON.parse(readFileSync(join(outdir, 'PersonalMemory.template.json'), 'utf8')) as {
     Resources: Record<string, { Type: string; Properties: { Code?: { S3Key?: string } } }>;
@@ -46,7 +49,7 @@ try {
     const dir = join(work, 'source', `asset.${found[0]?.[1].Properties.Code?.S3Key?.replace('.zip', '')}`);
     if (found.length !== 1 || !existsSync(join(dir, 'index.mjs'))) throw new Error(`No single bundle found for ${id}`);
     const zip = join(out, `${name}.zip`);
-    execFileSync('zip', ['-q', '-X', zip, 'index.mjs', 'index.mjs.map'], { cwd: dir });
+    execFileSync('zip', ['-q', '-X', '-r', zip, '.'], { cwd: dir });
     files[name] = createHash('sha256').update(readFileSync(zip)).digest('hex');
   }
 

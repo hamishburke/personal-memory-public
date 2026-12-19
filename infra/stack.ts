@@ -199,6 +199,9 @@ export class PersonalMemoryStack extends cdk.Stack {
     // CloudWatch could publish to a KMS topic only if it were allowed to use that key.
     const alerts = new sns.Topic(this, 'AlertTopic', { displayName: 'personal-memory alerts', enforceSSL: true });
     if (config.alertEmail) alerts.addSubscription(new subs.EmailSubscription(config.alertEmail));
+    if (installed) {
+      for (const c of alerts.node.findAll()) if (c instanceof sns.CfnSubscription) c.cfnOptions.condition = installed.hasAlertEmail;
+    }
 
     const freshnessFn = fn('freshness', {
       description: 'personal-memory daily freshness check: emails when a source stops sending',
@@ -398,6 +401,9 @@ export class PersonalMemoryStack extends cdk.Stack {
 
     const out = (id: string, value: string) => new cdk.CfnOutput(this, id, { value });
     if (config.webOwner) {
+      const before = new Set(this.node.findAll());
+      const ifHosted = (value: string) => installed ? cdk.Fn.conditionIf(installed.hasGoogle.logicalId, value, cdk.Aws.NO_VALUE).toString() : value;
+      const mcpPolicy = installed && new iam.Policy(this,'HostedReviewPolicy',{roles:[mcpFn.role!]});
       // Only the proxy has a public integration. Its role can never read the archive.
       const site = new apigw.HttpApi(this,'WebApi',{createDefaultStage:false,description:'Personal memory Google login and hosted MCP'});
       new apigw.HttpStage(this,'WebStage',{httpApi:site,stageName:'$default',autoDeploy:true,throttle:{rateLimit:8,burstLimit:24}});
@@ -407,22 +413,24 @@ export class PersonalMemoryStack extends cdk.Stack {
       });
       // Hosted MCP can create review requests and check grants. Only the owner
       // gateway may issue grants. Neither prefix includes login/session credentials.
-      mcpFn.addEnvironment('PM_REVIEW_TABLE',sessions.tableName);
-      mcpFn.addEnvironment('PM_REVIEW_ORIGIN',site.apiEndpoint);
+      mcpFn.addEnvironment('PM_REVIEW_TABLE',ifHosted(sessions.tableName));
+      mcpFn.addEnvironment('PM_REVIEW_ORIGIN',ifHosted(site.apiEndpoint));
       for (const [action,prefix] of [['PutItem','review-request:*'],['GetItem','review-grant:*']] as const) {
-        mcpFn.addToRolePolicy(new iam.PolicyStatement({
+        const rule = new iam.PolicyStatement({
           actions:['dynamodb:'+action],resources:[sessions.tableArn],conditions:{
             'ForAllValues:StringLike':{'dynamodb:LeadingKeys':[prefix]},
             Null:{'dynamodb:LeadingKeys':'false'},
           },
-        }));
+        });
+        if (mcpPolicy) mcpPolicy.addStatements(rule);
+        else mcpFn.addToRolePolicy(rule);
       }
       const labels=['mcpTokens','ingestTokens','ownerTokens'].flatMap(k=>
         config[k as 'mcpTokens'|'ingestTokens'|'ownerTokens'].map(s=>({scope:k.replace('Tokens',''),label:s.split(':')[0]})));
-      const ui=new nodejs.NodejsFunction(this,'HostedDashboard',{
-        ...common, entry:src('../dashboard/server.ts'), memorySize:1024,
+      const ui=fn('dashboard',{
+        entry:src('../dashboard/server.ts'), memorySize:1024,
         logGroup:new logs.LogGroup(this,'DashboardLogs',{retention:logs.RetentionDays.ONE_MONTH}),
-        environment:{PM_HOSTED:'1',PM_REGION:config.region, PM_STACK:config.stackName, PM_LABELS:JSON.stringify(labels)},
+        environment:{PM_HOSTED:'1',PM_REGION:config.region, PM_STACK:config.stackName, PM_LABELS:installed?.labels??JSON.stringify(labels), PM_TIME_ZONE:config.timeZone},
         bundling:{...common.bundling,define:{PM_PACKAGED:'true'},sourceMap:false,
           commandHooks:{beforeBundling:()=>[],beforeInstall:()=>[],afterBundling:(_input,output)=>[`node scripts/package-web.mjs "${output}"`]}},
       });
@@ -440,11 +448,12 @@ export class PersonalMemoryStack extends cdk.Stack {
         [this.formatArn({service:'athena',resource:'workgroup',resourceName:workgroup.name})]);
       grant(['glue:GetDatabase','glue:GetTable','glue:GetTables','glue:GetPartition','glue:GetPartitions','glue:BatchGetPartition'],
         ['catalog','database/personal_memory','table/personal_memory/*'].map(resource=>this.formatArn({service:'glue',resource})));
-      const gate = new nodejs.NodejsFunction(this,'GoogleProxy',{
-        ...common,entry:src('aws/access-lambda.ts'),
+      const gate = fn('google',{
+        entry:src('aws/access-lambda.ts'),
         logGroup:new logs.LogGroup(this,'GoogleProxyLogs',{retention:logs.RetentionDays.ONE_MONTH}),
         environment:{ PM_ORIGIN:site.apiEndpoint,PM_SESSIONS:sessions.tableName,PM_OWNER:config.webOwner,
           PM_UI_FN:ui.functionName,PM_MCP_FN:mcpFn.functionName,
+          ...(installed?{PM_GOOGLE_CLIENT_ID:installed.googleClientId}:{}),
           ...(config.githubRepo&&config.githubRepoId?{PM_GITHUB_REPO:config.githubRepo,PM_GITHUB_REPO_ID:config.githubRepoId}:{}),
           ...(config.backupRepo&&config.backupRepoId?{PM_BACKUP_REPO:config.backupRepo,PM_BACKUP_REPO_ID:config.backupRepoId}:{}) },
       });
@@ -457,6 +466,12 @@ export class PersonalMemoryStack extends cdk.Stack {
       out('WebOrigin',site.apiEndpoint);
       out('HostedMcpUrl',`${site.apiEndpoint}/mcp`);
       out('WebSessionTable',sessions.tableName);
+      // The ready-made template leaves all of this out unless an owner address is given.
+      for (const c of installed ? this.node.findAll() : []) {
+        if (before.has(c)) continue;
+        if (c instanceof cdk.CfnResource) c.cfnOptions.condition = installed!.hasGoogle;
+        if (c instanceof cdk.CfnOutput) c.condition = installed!.hasGoogle;
+      }
     }
     out('ApiUrl', api.apiEndpoint);
     out('McpUrl', `${api.apiEndpoint}/mcp`);
@@ -473,6 +488,7 @@ export class PersonalMemoryStack extends cdk.Stack {
     if (installed) {
       out('Version', release!.version);
       out('TokenPath', installed.tokenPath);
+      out('SpendingAlert', installed.spendingAlert);
     }
 
     cdk.Tags.of(this).add('project', 'personal-memory');

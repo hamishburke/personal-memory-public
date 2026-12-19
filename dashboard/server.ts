@@ -406,7 +406,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', `http://${HOST}:${PORT}`);
   try {
     if (url.pathname === '/' || url.pathname === '/index.html') {
-      const html = await readFile(join(here, 'dist', 'index.html'), 'utf8');
+      const page = await readFile(join(here, 'dist', 'index.html'), 'utf8');
+      // One published build serves every time zone, so the page is told at run time.
+      const zone = config.timeZone.replace(/[^\w/+-]/g, '');
+      const html = page.replace('<head>', `<head><meta name="pm-time-zone" content="${zone}">`);
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       res.end(html);
       return;

@@ -16,6 +16,7 @@ import { RawStore } from '../storage/raw.ts';
 import { SeriesStore } from '../storage/series.ts';
 import { CONFIG_PATH, LOCAL_DATA_DIR, TOKENS_PATH, loadConfig, saveConfig, saveToken } from '../local/config.ts';
 import { localDeps } from '../local/deps.ts';
+import { movePlan } from './move.ts';
 import { checkFreshness, formatReport } from '../monitor/freshness.ts';
 
 const HELP = `pm: owner tools for personal memory. Local folder by default; add --aws for the deployed stack.
@@ -36,6 +37,8 @@ const HELP = `pm: owner tools for personal memory. Local folder by default; add 
   pm facts export [--out file.jsonl]         The whole fact log as JSONL
 
   pm series rebuild                          Re-derive Parquet series from raw Apple Health payloads
+
+  pm move-plan                               Settings for moving this store to the ready-made install file (changes nothing)
 
   pm freshness                               When each source last sent data; exits 1 if any is stale
 
@@ -226,6 +229,15 @@ async function main(): Promise<void> {
     const res = await rebuildHealthSeries({ raw: s.raw, series: s.series, blobs: s.blobs });
     console.log(`Re-derived ${res.rows} rows from ${res.files} raw payloads; removed ${res.removed.length} stale series files.`);
     for (const f of res.failed) console.log(`  failed ${f}`);
+    return;
+  }
+
+  if (group === 'move-plan') {
+    const cfg = loadConfig();
+    const { parameters, warnings } = movePlan(cfg);
+    console.log(`Nothing has been changed. For the stack ${cfg.stackName} in ${cfg.region}, follow "Move an existing store" in docs/install-file.md with these values:\n`);
+    for (const [name, value] of Object.entries(parameters)) console.log(`${name}: ${value || '(leave empty)'}`);
+    for (const w of warnings) console.log(`\nBefore you decide: ${w}`);
     return;
   }
 
