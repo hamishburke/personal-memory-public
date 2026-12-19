@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Remove this line at launch so search engines can list the site. -->
-<meta name="robots" content="noindex">
 <title>Personal Memory: a record of your life that you own</title>
 <meta name="description" content="Facts, notes and health data, kept in your own AWS account. Apps can suggest additions. Nothing becomes a fact until you approve it.">
 <meta name="theme-color" content="#DCE7DA">
@@ -82,14 +81,14 @@
 <section id="setup" class="wrap section" aria-labelledby="setup-h">
   <div class="setup-head">
     <h2 id="setup-h">Set it up in your own AWS account</h2>
-    <p class="lede">The software is free and AWS bills you directly. A coding assistant does the work, and asks before it creates anything.<span class="not-public"> The code isn’t public yet, so you can’t run this today.</span></p>
+    <p class="lede">The software is free and AWS bills you directly. A coding assistant does the work, and asks before it creates anything. <a href="https://github.com/hamishburke/personal-memory-public">Read the code on GitHub</a> first if you like.</p>
   </div>
   <ol class="steps">
     <li>
       <h3>1. Give your coding assistant this prompt</h3>
       <div>
-        <p id="prompt" class="paper">Set up Personal Memory, my own memory vault, in my AWS account. Clone <span id="repo">[repository link]</span> and follow its README. Check that I have Node 22 or newer and that I’m signed in to the AWS CLI as an admin user, not root. Show me what you’re about to create and wait for my OK, then create the tokens with --save so they never appear in this chat, deploy it with CDK and run the live check. When it’s done, tell me the MCP address and how to connect my apps myself.</p>
-        <div class="actions"><button id="copy-prompt" class="btn" type="button" disabled>Copy prompt</button><span class="not-public">You can copy this once the code is public.</span></div>
+        <p id="prompt" class="paper">Set up Personal Memory, my own memory vault, in my AWS account. Clone https://github.com/hamishburke/personal-memory-public and follow its README. Check that I have Node 22 or newer and that I’m signed in to the AWS CLI as an admin user, not root. Show me what you’re about to create and wait for my OK, then create the tokens with --save so they never appear in this chat, deploy it with CDK and run the live check. When it’s done, tell me the MCP address and how to connect my apps myself.</p>
+        <div class="actions"><button id="copy-prompt" class="btn needs-js" type="button" hidden>Copy prompt</button></div>
       </div>
     </li>
     <li>
@@ -133,6 +132,6 @@
   </div>
 </section>
 </main>
-<footer class="site-footer wrap"><p>Personal Memory <span id="licence-tense">will be</span> open source under the AGPL 3.0 licence.</p><a href="#top">Back to top</a></footer>
+<footer class="site-footer wrap"><p>Personal Memory is open source under the AGPL 3.0 licence. <a href="https://github.com/hamishburke/personal-memory-public">Code on GitHub</a></p><a href="#top">Back to top</a></footer>
 </body>
 </html>
