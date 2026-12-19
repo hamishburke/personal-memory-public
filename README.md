@@ -95,9 +95,16 @@ claude mcp add memory -- npx tsx /absolute/path/to/repo/src/local/stdio.ts
 
 ## Deploy to AWS
 
-You need Node 22 or later and the AWS CLI, signed in as an admin user, not the root user.
+You need Node 22 or later and the AWS CLI. Run `aws login`, then `aws sts get-caller-identity` to check you're in the right account. If the last line ends in `:root`, sign in as an admin user instead.
 
-1. **Pick a region.** The default is ap-southeast-6 (Auckland), the only one this has been deployed to. AWS turns off every region launched since March 2019 until you enable it, Auckland included: in the AWS console, open your account menu, choose **Account**, then **AWS Regions**. Enabling one can take a few minutes.
+**On AWS's Free plan, your account closes after six months or when the credits run out, whichever is first.** AWS deletes what's in it 90 days later unless you upgrade. Move to the paid plan before you keep anything here that you'd miss.
+
+1. **Find your region.** It depends on how you signed up for AWS:
+
+   - **With Google, GitHub, Apple or Amazon, or any account that has a Project page in [AWS Settings](https://settings.aws.com).** AWS gives you one region and blocks the rest: Ohio (`us-east-2`), Stockholm (`eu-north-1`) or Sydney (`ap-southeast-2`). To see yours, open **Project**, then **Additional Info**. You're already signed in with admin access, so you don't need to create a user.
+   - **Any other account.** Use any region you like. The default is Auckland (`ap-southeast-6`). Regions launched since March 2019, Auckland included, are off until you enable them: in the AWS console, open your account menu, choose **Account**, then **AWS Regions**.
+
+   It has been deployed to Auckland and Sydney. Other regions should work but haven't been tried.
 
 2. **Create your config.**
 
@@ -105,7 +112,9 @@ You need Node 22 or later and the AWS CLI, signed in as an admin user, not the r
 cp deploy.config.example.json deploy.config.json
 ```
 
-   Set `region`, `timeZone` and `alertEmail` to your own. Delete the `alertEmail` line if you don't want alerts.
+   Set `region`, `timeZone` and `alertEmail` to your own. Delete the `alertEmail` line if you don't want alerts. If AWS gave you Stockholm, add `"monthlyBudgetUsd": 0`, because the spending alert can't be created there. Set a spend limit in AWS Settings instead, once you're on the paid plan.
+
+   Close the file before the next step, which writes to it.
 
 3. **Create your tokens.** `--save` writes each one to `~/.config/personal-memory/tokens.json` (readable only by you) instead of printing it, so it doesn't end up in an assistant's chat history. The live check looks for the first two by these names.
 
@@ -125,12 +134,22 @@ npm run pm -- tokens new iphone --scope ingest --save
 npm run pm -- tokens new phone --scope owner --save
 ```
 
-   The `phone` token is the one that approves facts. Copy it into your password manager yourself, and don't give it to an assistant.
-
-4. **Bootstrap CDK once.** The spending alert lives in us-east-1, so bootstrap both regions:
+   The `phone` token is the one that approves facts. Copy it into your password manager yourself, and don't give it to an assistant. On a Mac, this puts it on your clipboard without showing it, and you can paste it straight into your iPhone:
 
 ```bash
-npx cdk bootstrap aws://<account-id>/<region> aws://<account-id>/us-east-1
+node -p 'require(process.env.HOME+"/.config/personal-memory/tokens.json")["owner:phone"]' | tr -d '\n' | pbcopy
+```
+
+4. **Bootstrap CDK once**, in your region:
+
+```bash
+npx cdk bootstrap aws://<account-id>/<region>
+```
+
+   Anywhere except Ohio, Sydney or Stockholm, the spending alert lives in us-east-1, so bootstrap that too:
+
+```bash
+npx cdk bootstrap aws://<account-id>/us-east-1
 ```
 
 5. **Deploy**, then print the URLs and check that it works:
@@ -147,11 +166,13 @@ npm run pm -- outputs
 npm run live-check
 ```
 
-6. **Connect Claude Code.** Run this in your own terminal, with the `McpUrl` output and the `mcp:claude-code` token from the file:
+6. **Connect Claude Code.** Run this with the `McpUrl` output. It reads the token from the file and keeps it off the screen:
 
 ```bash
-claude mcp add --transport http personal-memory <McpUrl> --header "Authorization: Bearer <mcp token>"
+claude mcp add --transport http personal-memory <McpUrl> --header "Authorization: Bearer $(node -p 'require(process.env.HOME+"/.config/personal-memory/tokens.json")["mcp:claude-code"]')" > /dev/null
 ```
+
+7. **Try it.** Ask Claude Code to propose a made-up fact, then open the `ReviewUrl` output, sign in with the `phone` token and approve or reject it.
 
 `live-check` runs the checks against the deployed stack; add `-- --write` for the checks that write labelled test records. Re-run `npm run deploy` after adding or rotating tokens. Deleting the stack keeps the bucket, the table and the KMS key, so `cdk destroy` never deletes your data.
 
@@ -184,7 +205,7 @@ Set `alertEmail` in `deploy.config.json` and deploy; SNS sends one email asking 
 
 - **Something fails.** Any Lambda throws (in an hour), the API returns 5 or more 5xx in 5 minutes, or 200+ 4xx in an hour (probing, or a revoked token still in use).
 - **The check itself stops.** The freshness Lambda hasn't run for two days.
-- **Spending passes your limit.** An AWS Budget for the deployment's region (`monthlyBudgetUsd`, default US$5) emails at 80% and 100% of actual spend, and when the month's forecast passes 100%. It lives in a small `PersonalMemoryBudget` stack in us-east-1, because CloudFormation can't create budgets in ap-southeast-6. `npm run deploy` deploys both stacks.
+- **Spending passes your limit.** An AWS Budget for the deployment's region (`monthlyBudgetUsd`, default US$5) emails at 80% and 100% of actual spend, and when the month's forecast passes 100%. It lives in a small `PersonalMemoryBudget` stack: in your own region for Ohio and Sydney, and otherwise in us-east-1, because CloudFormation can't create budgets in every region. `npm run deploy` deploys both stacks. Set `monthlyBudgetUsd` to 0 to leave it out; if it's already deployed, run `npx cdk destroy PersonalMemoryBudget` first.
 
 `npm run pm -- freshness --aws` prints the same report on demand. To test the email, invoke the function with `{"notify": "always"}`.
 

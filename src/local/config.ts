@@ -36,7 +36,7 @@ export interface DeployConfig {
   backupRepoId?: string;
   /** Where freshness alerts and alarms are emailed. Optional; SNS asks you to confirm it once. */
   alertEmail?: string;
-  /** Monthly spending alert for this deployment's region, in USD (default 5). Needs alertEmail. */
+  /** Monthly spending alert for this deployment's region, in USD (default 5, 0 turns it off). Needs alertEmail. */
   monthlyBudgetUsd?: number;
 }
 

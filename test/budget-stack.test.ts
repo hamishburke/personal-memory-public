@@ -1,7 +1,7 @@
 import * as cdk from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
 import { describe, expect, it } from 'vitest';
-import { BudgetStack } from '../infra/budget-stack.ts';
+import { BudgetStack, budgetRegion } from '../infra/budget-stack.ts';
 import { DEFAULTS } from '../src/local/config.ts';
 
 const synth = (overrides: Partial<typeof DEFAULTS> = {}) =>
@@ -32,5 +32,18 @@ describe('budget stack', () => {
 
   it('creates nothing without an alert email', () => {
     synth({ alertEmail: undefined }).resourceCountIs('AWS::Budgets::Budget', 0);
+  });
+
+  it('lives in the deployment region where AWS confines new accounts to it, else us-east-1', () => {
+    const region = (r: string) => budgetRegion({ ...DEFAULTS, alertEmail: 'owner@example.com', region: r });
+    expect(region('ap-southeast-2')).toBe('ap-southeast-2');
+    expect(region('us-east-2')).toBe('us-east-2');
+    expect(region('ap-southeast-6')).toBe('us-east-1');
+    expect(region('eu-north-1')).toBe('us-east-1');
+  });
+
+  it('is left out when there is no alert email or the limit is 0', () => {
+    expect(budgetRegion({ ...DEFAULTS, alertEmail: undefined })).toBeUndefined();
+    expect(budgetRegion({ ...DEFAULTS, alertEmail: 'owner@example.com', monthlyBudgetUsd: 0 })).toBeUndefined();
   });
 });

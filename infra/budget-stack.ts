@@ -4,8 +4,22 @@ import type { Construct } from 'constructs';
 import type { DeployConfig } from '../src/local/config.ts';
 
 /**
+ * AWS's simplified accounts can only use the one region they're given, so
+ * us-east-1 is closed to them. These are the ones where CloudFormation can
+ * create a budget. The third, eu-north-1, can't: there the alert has to be off.
+ */
+const OWN_REGION = ['us-east-2', 'ap-southeast-2'];
+
+/** Where the spending alert goes, or undefined when it's turned off. */
+export function budgetRegion(config: DeployConfig): string | undefined {
+  if (!config.alertEmail || config.monthlyBudgetUsd === 0) return undefined;
+  return OWN_REGION.includes(config.region) ? config.region : 'us-east-1';
+}
+
+/**
  * A spending alert for this deployment. AWS Budgets has no CloudFormation
- * support in ap-southeast-6, so this small stack lives in us-east-1. It is
+ * support in ap-southeast-6, so this is a small stack of its own, deployed to
+ * the region budgetRegion() picks. It is
  * scoped to the deployment's region rather than the `project` cost tag,
  * which would need activating account-wide first; nothing else runs there.
  */
