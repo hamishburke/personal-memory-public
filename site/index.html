@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Personal Memory: memory that outlives every agent</title>
-<meta name="description" content="One vault for what your agents learn about you, plus your health data, in your own AWS account.">
+<title>Personal Memory: a memory that's yours to keep</title>
+<meta name="description" content="The facts, notes and health data that make up your life, kept in an account you own.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@600&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
@@ -22,8 +22,8 @@
 <main>
 <section id="setup" class="section">
   <div class="stack">
-    <h1>Memory that outlives every agent you switch to.</h1>
-    <p class="lede muted">One vault for what your agents learn about you, plus your health data. Set it up in two steps.</p>
+    <h1>A memory that's yours to keep.</h1>
+    <p class="lede muted">The facts, notes and health data that make up your life, in one vault you own. The apps you use will change. Your memory doesn't have to start again each time.</p>
   </div>
 
   <div id="step-1" class="step">
@@ -32,13 +32,13 @@
       <p class="muted">Running it yourself comes first. The other two are planned. <a href="#plans">Compare them in detail</a></p>
     </div>
     <fieldset class="plans" aria-label="Plan">
-      <label><input type="radio" name="plan" value="self" checked><span class="tag">Free</span><strong>Run it yourself</strong><span class="muted">Your agent sets it up in your AWS from one prompt.</span></label>
+      <label><input type="radio" name="plan" value="self" checked><span class="tag">Free</span><strong>Run it yourself</strong><span class="muted">A coding assistant sets it up in your AWS from one prompt.</span></label>
       <label><input type="radio" name="plan" value="aws"><span class="tag planned">Planned</span><strong>Your AWS, run by us</strong><span class="muted">Data stays in your account. We handle updates.</span></label>
       <label><input type="radio" name="plan" value="hosted"><span class="tag planned">Planned</span><strong>Fully hosted</strong><span class="muted">No AWS account needed. We run everything.</span></label>
     </fieldset>
     <div id="panel-self" class="panel">
-      <h3>Paste this into your agent</h3>
-      <pre id="prompt" class="prompt">Set up Personal Memory, my own memory vault, in my AWS account. Clone <span id="repo">[repository link]</span> and follow its README. Check that I have Node 22 or newer and that I'm signed in to the AWS CLI as an admin user, not root. Show me what you're about to create and wait for my OK, then deploy it with CDK and run the live check. When it's done, connect yourself to its MCP server and tell me the address so I can add it to my other agents.</pre>
+      <h3>Paste this into your coding assistant</h3>
+      <pre id="prompt" class="prompt">Set up Personal Memory, my own memory vault, in my AWS account. Clone <span id="repo">[repository link]</span> and follow its README. Check that I have Node 22 or newer and that I'm signed in to the AWS CLI as an admin user, not root. Show me what you're about to create and wait for my OK, then deploy it with CDK and run the live check. When it's done, connect yourself to its MCP server and tell me the address so I can add it to my other apps.</pre>
       <p id="not-public" class="notice">The code isn't public yet, so this prompt can't be used for now.</p>
       <div class="actions">
         <button id="copy-prompt" class="btn" type="button" disabled>Copy setup prompt</button>
@@ -57,8 +57,8 @@
 
   <div id="step-2" class="step" hidden>
     <div class="stack">
-      <h2 id="step-2-title" tabindex="-1">Step 2: connect your agents</h2>
-      <p class="muted">Add your vault's address to every agent you use and they'll all share it.</p>
+      <h2 id="step-2-title" tabindex="-1">Step 2: connect your apps</h2>
+      <p class="muted">Add your vault's address to each app you want to use it with, and they'll all share the same memory.</p>
     </div>
     <div class="panel">
       <label class="field">Your vault's MCP address
@@ -78,8 +78,8 @@
 <section class="section" aria-labelledby="why-h">
   <h2 id="why-h">Why a vault</h2>
   <div class="grid">
-    <div class="card"><h3>One memory, every agent</h3><p>Claude Code, Claude, ChatGPT or whatever comes next. Agents that can connect to a remote MCP server read the same vault.</p></div>
-    <div class="card"><h3>You approve what sticks</h3><p>Agents suggest facts about you, each recorded with who suggested it and why. Only you can approve one.</p></div>
+    <div class="card"><h3>It isn't tied to an app</h3><p>Use it with Claude or ChatGPT today and something else later. Connections use MCP, an open standard, and your records stay readable without any of them.</p></div>
+    <div class="card"><h3>You approve what sticks</h3><p>Connected apps can suggest facts about you, each recorded with who suggested it and why. Only you can approve one.</p></div>
     <div class="card"><h3>The originals are kept</h3><p>Every note and reading is stored as it arrived, before anything interprets it. The code never overwrites or deletes those originals.</p></div>
   </div>
 </section>
@@ -94,7 +94,7 @@
         <tr><th scope="row">Who holds the data</th><td>You, in your AWS</td><td>You, in your AWS</td><td>We do, on your behalf</td></tr>
         <tr><th scope="row">Can we see it?</th><td>It never reaches us</td><td>No. Our role would have no permission to read records</td><td>We could technically reach it, so every access would show in your log</td></tr>
         <tr><th scope="row">Cost</th><td>Free, plus what AWS charges you</td><td>To be decided, plus what AWS charges you</td><td>To be decided</td></tr>
-        <tr><th scope="row">Setup</th><td>Done by your agent</td><td>Create one stack in AWS</td><td>Sign up</td></tr>
+        <tr><th scope="row">Setup</th><td>Done by a coding assistant</td><td>Create one stack in AWS</td><td>Sign up</td></tr>
         <tr><th scope="row">Updates</th><td>You redeploy</td><td>Automatic</td><td>Automatic</td></tr>
         <tr><th scope="row">If you leave</th><td>Nothing to do</td><td>Delete our role and your vault keeps working</td><td>Export everything, then we delete our copy</td></tr>
       </tbody>
@@ -106,14 +106,14 @@
   <h2 id="priv-h">Who can see what</h2>
   <div class="grid">
     <div class="card"><h3>Your account, your data</h3><p>When you run it yourself, the vault lives in your AWS account, encrypted with a key you own. We have no access to it.</p></div>
-    <div class="card"><h3>What your agents see</h3><p>An agent you connect can read your facts and health summaries, and that text goes to whoever runs the agent. Only connect ones you trust.</p></div>
-    <div class="card"><h3>Separate keys for separate jobs</h3><p>The key your phone uses to upload can't read your memory. The key an agent uses can't approve facts.</p></div>
+    <div class="card"><h3>What connected apps see</h3><p>An app you connect can read your facts and health summaries, and that text goes to whoever runs the app. Only connect ones you trust.</p></div>
+    <div class="card"><h3>Separate keys for separate jobs</h3><p>The key your phone uses to upload can't read your memory. The key a connected app uses can't approve facts.</p></div>
   </div>
 </section>
 
 <section id="health" class="section" aria-labelledby="health-h">
   <h2 id="health-h">Health and training data</h2>
-  <p class="lede muted">Optional, and you can add it any time. Agents can then answer from your actual numbers.</p>
+  <p class="lede muted">Optional, and you can add it any time. Questions about your sleep or training can then be answered from your actual numbers.</p>
   <div class="grid">
     <div class="panel"><h3>Apple Health</h3>
       <ol class="muted"><li>Build the free iPhone Shortcut from the guide that comes with the code.</li><li>Give it your vault's upload address and key.</li><li>Set it to run every morning. It sends your steps and sleep.</li></ol>
@@ -125,7 +125,7 @@
 <section id="faq" class="section" aria-labelledby="faq-h">
   <h2 id="faq-h">Questions</h2>
   <div class="stack">
-    <details><summary>What's MCP?</summary><p>Model Context Protocol, a standard way for agents to connect to outside tools. Claude Code, Claude and ChatGPT support it.</p></details>
+    <details><summary>What's MCP?</summary><p>Model Context Protocol, an open standard for connecting AI apps to outside data and tools. Claude Code, Claude and ChatGPT support it.</p></details>
     <details><summary>What does AWS cost?</summary><p>AWS bills you directly, and it depends on how much you use it. You can have it email you as spending nears a monthly limit. The limit is US$5 unless you change it, and it warns you without stopping the spending.</p></details>
     <details><summary>How do I get my data out?</summary><p>It's already in your AWS account. Facts export as JSON Lines, and the originals are compressed files in S3 that you can read without this software.</p></details>
     <details><summary>What if this stops being developed?</summary><p>A vault you run yourself keeps working in your account. It doesn't depend on any server of ours.</p></details>

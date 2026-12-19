@@ -2,7 +2,7 @@
 
 [Returning after a long break? Open the dashboard and check the archive.](docs/return.md)
 
-A portable personal memory: one store you own, in your own AWS account, that any agent harness can read over MCP. It keeps the raw record of your life (health data, agent transcripts, notes) forever, and builds a small set of facts about you on top of it that you approve.
+A personal memory that's yours to keep: one store, in your own AWS account, for the raw record of your life (health data, notes, transcripts). Apps can read it over MCP, an open standard, but it doesn't depend on any of them. It keeps that record forever, and builds a small set of facts about you on top of it that you approve.
 
 **Status:** a working proof of concept, built for one person per deployment. You run it in your own AWS account, and AWS bills you directly. See [what's verified](#whats-verified).
 

@@ -1,7 +1,7 @@
 {
   "name": "personal-memory",
   "version": "0.1.0",
-  "description": "Portable personal memory on your own AWS: append-only raw store, provenance-tagged facts, MCP access.",
+  "description": "Portable personal memory on your own AWS: append-only raw store, provenance-tagged facts, open access over MCP.",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
