@@ -58,9 +58,12 @@ The alternative, many users in one stack, means rewriting every place the code a
 ## Decisions to make, in order
 
 1. ~~Is US$200 a shared pool, or a credit for each user?~~ **Decided 19/12/2026: one shared pool.** Every hosted user draws from the same US$200, and their allowance is set aside from it when they join.
-2. **What does a hosted user cost per month?** This is a measurement, not a guess: run a test hosted account for a month and read its bill. It decides how many people US$200 helps. I haven't verified a figure.
+2. **What does a hosted user cost per month?** This is a measurement, not a guess, and it decides how many people US$200 helps. I haven't verified a figure. Two ways to measure, cheapest first:
+   - **Your own store as a stand-in.** Your deployment is already one person's full workload. Every resource carries the tag `project=personal-memory`. In the AWS Billing console, activate that tag as a cost allocation tag, wait a full month (tags only count from when they're activated), then read the month in Cost Explorer grouped by service. Until then, filtering Cost Explorer to the store's region gives a rough figure if nothing else runs there.
+   - **A test hosted account.** Once there's an Organization, create one member account, deploy the normal stack, run the daily Shortcut and a few sessions for a month, and read that account's line on the bill. This also tests the account set-up and hand-over.
+   Record the AWS cost per user per month, and the busiest day, in this doc.
 3. ~~What does the fund cover?~~ **Decided 19/12/2026: AWS costs plus Hamish's fee.** The ledger shows the two separately, and the fee needs a fixed published amount (decision 8).
-4. **How big is each allowance?** A number of months, a dollar cap, or both.
+4. **How big is each allowance?** **Decided 19/12/2026: set the number of funded months once decision 2 has a measured cost.** The allowance is then (AWS cost + fee) × months, set aside from the pool when someone joins, with a dollar cap per person so one heavy user can't take more than their share.
 5. **Who gets in first?** Invite-only for a first cohort (my suggestion: people you know, under ten), or open with a waitlist.
 6. **Is health data in the first version?** Leaving Apple Health out of hosted v1 (facts and notes only) cuts the biggest risk while you learn. Keeping it is closer to the point of the product.
 7. **Which currency?** AWS bills in US dollars; your users and you may think in NZ dollars.
