@@ -14,13 +14,14 @@ import type { BlobStore } from '../storage/blob.ts';
 import { FactLog } from '../storage/fact-log.ts';
 import { RawStore } from '../storage/raw.ts';
 import { SeriesStore } from '../storage/series.ts';
-import { CONFIG_PATH, LOCAL_DATA_DIR, loadConfig, saveConfig } from '../local/config.ts';
+import { CONFIG_PATH, LOCAL_DATA_DIR, TOKENS_PATH, loadConfig, saveConfig, saveToken } from '../local/config.ts';
 import { localDeps } from '../local/deps.ts';
 import { checkFreshness, formatReport } from '../monitor/freshness.ts';
 
 const HELP = `pm: owner tools for personal memory. Local folder by default; add --aws for the deployed stack.
 
   pm tokens new <label> --scope mcp|ingest|owner  Create a token (printed once; only its hash is kept)
+                    [--save]                 Write it to ~/.config/personal-memory/tokens.json instead of printing it
   pm tokens list
   pm outputs                                 Deployed URLs (needs a deployed stack)
 
@@ -45,6 +46,7 @@ const { values: flags, positionals } = parseArgs({
   options: {
     aws: { type: 'boolean' },
     scope: { type: 'string' },
+    save: { type: 'boolean' },
     status: { type: 'string' },
     category: { type: 'string' },
     'valid-from': { type: 'string' },
@@ -126,9 +128,11 @@ async function main(): Promise<void> {
       if (flags.scope !== 'mcp' && flags.scope !== 'ingest' && flags.scope !== 'owner') throw new Error('--scope mcp|ingest|owner');
       const token = `pm_${flags.scope}_${randomBytes(32).toString('base64url')}`;
       const list = flags.scope === 'mcp' ? cfg.mcpTokens : flags.scope === 'ingest' ? cfg.ingestTokens : cfg.ownerTokens;
+      if (flags.save) saveToken(`${flags.scope}:${label}`, token);
       list.push(`${label}:${sha256Hex(token)}`);
       saveConfig(cfg);
-      console.log(`Token for "${label}" (${flags.scope}). Shown once; store it in your password manager:\n\n  ${token}\n`);
+      if (flags.save) console.log(`Token for "${label}" (${flags.scope}) saved to ${TOKENS_PATH}.`);
+      else console.log(`Token for "${label}" (${flags.scope}). Shown once; store it in your password manager:\n\n  ${token}\n`);
       console.log(`Hash saved to ${CONFIG_PATH}. Redeploy (npm run deploy) for the cloud stack to accept it.`);
       return;
     }

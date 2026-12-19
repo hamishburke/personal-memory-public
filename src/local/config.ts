@@ -1,5 +1,6 @@
-import { chmodSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** Repo root, so paths work whatever directory a harness launches us from. */
@@ -10,7 +11,8 @@ export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)),
 /**
  * deploy.config.json (git-ignored): region, time zone and token hashes.
  * Read by the CDK app, the dev server and the CLI. Holds hashes only; the
- * tokens themselves are printed once by `pm tokens new` and never stored.
+ * tokens themselves are printed once by `pm tokens new`, or written to
+ * TOKENS_PATH with --save.
  */
 export interface DeployConfig {
   region: string;
@@ -62,6 +64,23 @@ export function loadConfig(path = CONFIG_PATH): DeployConfig {
 export function saveConfig(config: DeployConfig, path = CONFIG_PATH): void {
   writeFileSync(path, JSON.stringify(config, null, 2) + '\n', { mode: 0o600 });
   chmodSync(path, 0o600); // mode above applies only when the file is created
+}
+
+/** The owner's own copy of the tokens, outside the repo. Keys are `<scope>:<label>`. */
+export const TOKENS_PATH = join(homedir(), '.config/personal-memory/tokens.json');
+
+/** Add one token to the owner's file. Never replaces one that's already there. */
+export function saveToken(key: string, token: string, path = TOKENS_PATH): void {
+  let tokens: Record<string, string> = {};
+  try {
+    tokens = JSON.parse(readFileSync(path, 'utf8')) as Record<string, string>;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw new Error(`Couldn't read ${path}. Nothing changed.`);
+  }
+  if (Object.hasOwn(tokens, key)) throw new Error(`${key} is already in ${path}. Use another label, or remove that entry first. Nothing changed.`);
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+  writeFileSync(path, JSON.stringify({ ...tokens, [key]: token }, null, 2) + '\n', { mode: 0o600 });
+  chmodSync(path, 0o600);
 }
 
 export const LOCAL_DATA_DIR = resolve(REPO_ROOT, process.env.PM_DATA_DIR ?? '.data/store');

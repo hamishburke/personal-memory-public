@@ -95,13 +95,45 @@ claude mcp add memory -- npx tsx /absolute/path/to/repo/src/local/stdio.ts
 
 ## Deploy to AWS
 
-1. Sign in as an admin user, not the root user.
-2. Copy `deploy.config.example.json` to `deploy.config.json`, set `region`, `timeZone` and `alertEmail` to your own, and create the tokens you need with `pm tokens new`.
-3. Bootstrap CDK once, deploy, and print the URLs. The spending alert lives in us-east-1, so bootstrap both regions:
+You need Node 22 or later and the AWS CLI, signed in as an admin user, not the root user.
+
+1. **Pick a region.** The default is ap-southeast-6 (Auckland), the only one this has been deployed to. AWS turns off every region launched since March 2019 until you enable it, Auckland included: in the AWS console, open your account menu, choose **Account**, then **AWS Regions**. Enabling one can take a few minutes.
+
+2. **Create your config.**
+
+```bash
+cp deploy.config.example.json deploy.config.json
+```
+
+   Set `region`, `timeZone` and `alertEmail` to your own. Delete the `alertEmail` line if you don't want alerts.
+
+3. **Create your tokens.** `--save` writes each one to `~/.config/personal-memory/tokens.json` (readable only by you) instead of printing it, so it doesn't end up in an assistant's chat history. The live check looks for the first two by these names.
+
+```bash
+npm run pm -- tokens new claude-code --scope mcp --save
+```
+
+```bash
+npm run pm -- tokens new claude-code-hook --scope ingest --save
+```
+
+```bash
+npm run pm -- tokens new iphone --scope ingest --save
+```
+
+```bash
+npm run pm -- tokens new phone --scope owner --save
+```
+
+   The `phone` token is the one that approves facts. Copy it into your password manager yourself, and don't give it to an assistant.
+
+4. **Bootstrap CDK once.** The spending alert lives in us-east-1, so bootstrap both regions:
 
 ```bash
 npx cdk bootstrap aws://<account-id>/<region> aws://<account-id>/us-east-1
 ```
+
+5. **Deploy**, then print the URLs and check that it works:
 
 ```bash
 npm run deploy
@@ -115,9 +147,25 @@ npm run pm -- outputs
 npm run live-check
 ```
 
+6. **Connect Claude Code.** Run this in your own terminal, with the `McpUrl` output and the `mcp:claude-code` token from the file:
+
+```bash
+claude mcp add --transport http personal-memory <McpUrl> --header "Authorization: Bearer <mcp token>"
+```
+
 `live-check` runs the checks against the deployed stack; add `-- --write` for the checks that write labelled test records. Re-run `npm run deploy` after adding or rotating tokens. Deleting the stack keeps the bucket, the table and the KMS key, so `cdk destroy` never deletes your data.
 
-The default region is ap-southeast-6 (Auckland), the only one it has been deployed to. Lambda Function URLs aren't available there, which is why the stack uses an API Gateway HTTP API; see [docs/mcp-on-lambda.md](docs/mcp-on-lambda.md).
+Lambda Function URLs aren't available in ap-southeast-6, which is why the stack uses an API Gateway HTTP API; see [docs/mcp-on-lambda.md](docs/mcp-on-lambda.md).
+
+### Connect Claude and ChatGPT on the web
+
+These sign in with Google instead of a token, so they need one extra setup:
+
+1. Add `"webOwner": "you@example.com"` to `deploy.config.json`, using the one Google address that may sign in, and run `npm run deploy` again. This also deploys a private web dashboard.
+2. Run `node scripts/connect-google.mjs` in your own terminal. It opens Google Cloud, shows the address to register there, and asks for the public client ID. It needs a Mac, because it opens your browser with `open`.
+3. In Claude or ChatGPT, add the `HostedMcpUrl` output as a connector and sign in.
+
+[docs/web-access.md](docs/web-access.md) has the details, including where each app keeps its connector settings.
 
 ### Alerts
 
@@ -159,10 +207,10 @@ npm run pm -- series rebuild
 The owner approves facts on a small web page, on the phone, in a browser. It is not an MCP tool and no agent token opens it: it has its own token scope, its own API, and its own throttle.
 
 ```bash
-npm run pm -- tokens new phone --scope owner
+npm run pm -- tokens new phone --scope owner --save
 ```
 
-That prints the token once. Put it in your password manager, then deploy — the stack reads only the token's hash, and it warns at deploy time if there is no owner token.
+Skip that if you made the `phone` token when you deployed. Copy it from `~/.config/personal-memory/tokens.json` into your password manager, then deploy. The stack reads only the token's hash, and it warns at deploy time if there is no owner token.
 
 Open the `ReviewUrl` output (`npm run pm -- outputs`) on the phone, paste the token once, and the browser keeps a signed session cookie for seven days. **Add to Home Screen** in Safari makes it one tap from then on. The page lists every pending proposal with its evidence and an Approve and a Reject button; the page has no JavaScript, no external assets and a strict content-security policy, and every proposal is HTML-escaped before it is shown.
 
