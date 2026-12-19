@@ -18,7 +18,7 @@ The feeling to aim for is "someone did this for me", not "free trial, card requi
 2. **Honest about access.** On the hosted plan, Hamish could see your data. The website already says so ("We could, and every access would show in your log"). Every word about privacy on the hosted plan has to stay that plain.
 3. **Leaving is easy.** A hosted user can export everything, or move to running it themselves, at any time, and their data is never held back because a fund ran out or a payment failed.
 4. **The fund is visible.** Anyone can see what went in, what was spent, what is set aside for people already signed up, and what's left. Spending is split into AWS costs and Hamish's fee, so nobody has to guess how much of the fund pays him. Only totals are shown, never anything about one person.
-5. **Small and personal first.** The first hosted users are a handful of people, invited, not an open sign-up.
+5. **Open to apply, approved by hand.** Anyone can ask for a hosted place, and Hamish approves each person himself before an account is made or any money is set aside for them.
 
 ## How it fits the repo today
 
@@ -38,6 +38,7 @@ What doesn't fit yet:
 - **"Every access would show in your log" isn't built.** Nothing shows a user when the operator's role was used in their account.
 - **There's no export button for a non-technical user.** `pm facts export` and reading the raw files assume the CLI.
 - **There's no fund, ledger or billing of any kind**, and nothing that tracks cost per hosted user.
+- **There's no way to apply.** Open sign-up with manual approval needs a short application (a name, an email address, maybe a line on why) and a queue Hamish can approve or turn down from. The application asks for nothing about health or memories: those only arrive once someone is approved and has their own account.
 
 ## Recommended shape (my suggestion, not decided)
 
@@ -64,7 +65,7 @@ The alternative, many users in one stack, means rewriting every place the code a
    Record the AWS cost per user per month, and the busiest day, in this doc.
 3. ~~What does the fund cover?~~ **Decided 19/12/2026: AWS costs plus Hamish's fee.** The ledger shows the two separately, and the fee needs a fixed published amount (decision 8).
 4. **How big is each allowance?** **Decided 19/12/2026: set the number of funded months once decision 2 has a measured cost.** The allowance is then (AWS cost + fee) × months, set aside from the pool when someone joins, with a dollar cap per person so one heavy user can't take more than their share.
-5. **Who gets in first?** Invite-only for a first cohort (my suggestion: people you know, under ten), or open with a waitlist.
+5. ~~Who gets in first?~~ **Decided 19/12/2026: open sign-up, with each person approved by Hamish.** Applications queue until he says yes; the pool's allowance is set aside only at approval. If the pool can't cover another allowance, approvals pause and the queue says so.
 6. **Is health data in the first version?** Leaving Apple Health out of hosted v1 (facts and notes only) cuts the biggest risk while you learn. Keeping it is closer to the point of the product.
 7. **Which currency?** AWS bills in US dollars; your users and you may think in NZ dollars.
 8. **What's the fee,** during and after the funded months, and how is it charged once someone pays it themselves? This needs a way to take payments and probably a business structure, which is a separate decision.
@@ -75,7 +76,7 @@ The alternative, many users in one stack, means rewriting every place the code a
 
 - **Holding other people's health data is the biggest risk, not the money.** You'd be responsible for keeping it safe and for what happens if it leaks. Privacy law applies to you as the holder, in New Zealand (the Privacy Act 2020, and possibly the Health Information Privacy Code) and in other countries if users live there. I haven't checked how these apply; it's worth advice before taking anyone outside New Zealand, or anyone you don't know personally.
 - **Taking donations before there's a proper home for them.** Money given to "a community fund" held in a personal account blurs your money and other people's, and can create tax or trust questions. Seed it yourself first, as you planned, and open donations only once there's a published ledger and a proper way to receive and account for money. A fiscal host for open-source projects might fit; I haven't checked current options.
-- **Free credit attracts people who want free compute.** Each hosted account needs a hard cap (an AWS budget that stops spending, not just a warning email) and the existing throttles. Invite-only for the first cohort makes this mostly go away.
+- **Free credit attracts people who want free compute.** Each hosted account needs a hard cap (an AWS budget that stops spending, not just a warning email) and the existing throttles. Approving each applicant by hand makes this mostly go away.
 - **Promising "free for your first months" when the fund can run out.** Reserving each allowance up front fixes this. Without it, the 15th person could find the money gone.
 - **The hosted plan quietly becoming the main product.** If it does, self-hosters lose the reason they trust this. The principles above, and keeping the README self-host first, guard against it.
 - **Fund money paying your own fee needs saying up front.** Once other people give to the fund, some of their money becomes your income. That's fine if the fund page says so plainly before anyone gives, and shows the fee as its own line. Hiding it inside "running costs" would be the thing that damages trust.
