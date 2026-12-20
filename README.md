@@ -172,7 +172,7 @@ npm run live-check
 claude mcp add --transport http personal-memory <McpUrl> --header "Authorization: Bearer $(node -p 'require(process.env.HOME+"/.config/personal-memory/tokens.json")["mcp:claude-code"]')" > /dev/null
 ```
 
-7. **Try it.** Ask Claude Code to propose a made-up fact, then open the `ReviewUrl` output, sign in with the `phone` token and approve or reject it.
+7. **Try it.** Ask Claude Code to propose a made-up fact, then open the `ReviewUrl` output and approve or reject it. With Google sign-in (`webOwner`) that's the dashboard; without it, it's the token review page, where you sign in with the `phone` token.
 
 `live-check` runs the checks against the deployed stack; add `-- --write` for the checks that write labelled test records. Re-run `npm run deploy` after adding or rotating tokens. Deleting the stack keeps the bucket, the table and the KMS key, so `cdk destroy` never deletes your data.
 
@@ -225,19 +225,14 @@ npm run pm -- series rebuild
 
 ### Review from your phone
 
-The owner approves facts on a small web page, on the phone, in a browser. It is not an MCP tool and no agent token opens it: it has its own token scope, its own API, and its own throttle.
+The owner approves facts in a browser on the phone, at the `ReviewUrl` output (`npm run pm -- outputs`). It is never an MCP tool and no agent token opens it. Where it goes depends on whether you set up [Google sign-in](docs/web-access.md):
 
-```bash
-npm run pm -- tokens new phone --scope owner --save
-```
+- **With Google sign-in (`webOwner`):** `ReviewUrl` is the dashboard. **Overview → Review queue** lists every pending proposal with its evidence and an Approve and a Reject button. The token review page below isn't deployed.
+- **Without it:** `ReviewUrl` is a small token review page on its own API, with its own throttle. Make a `phone` token (`npm run pm -- tokens new phone --scope owner --save`, or skip it if you made one when you deployed), copy it from `~/.config/personal-memory/tokens.json` into your password manager, then deploy. Paste it once on the page and the browser keeps a signed session cookie for seven days. The page has no JavaScript, no external assets and a strict content-security policy, and every proposal is HTML-escaped before it is shown.
 
-Skip that if you made the `phone` token when you deployed. Copy it from `~/.config/personal-memory/tokens.json` into your password manager, then deploy. The stack reads only the token's hash, and it warns at deploy time if there is no owner token.
+**Add to Home Screen** in Safari makes either one tap from then on. The daily check emails you when proposals are waiting, with `ReviewUrl` in the message. You can also approve from the CLI (`npm run pm -- facts approve --all`), and `npm run pm -- facts approve --all --dry-run` shows what it would do first.
 
-Open the `ReviewUrl` output (`npm run pm -- outputs`) on the phone, paste the token once, and the browser keeps a signed session cookie for seven days. **Add to Home Screen** in Safari makes it one tap from then on. The page lists every pending proposal with its evidence and an Approve and a Reject button; the page has no JavaScript, no external assets and a strict content-security policy, and every proposal is HTML-escaped before it is shown.
-
-The daily check emails you when proposals are waiting, with the review URL in the message. You can also approve from the CLI (`npm run pm -- facts approve --all`), and `npm run pm -- facts approve --all --dry-run` shows what it would do first.
-
-The page is the only place a proposal becomes a fact, and the approver is always recorded as `user` — never as the agent that proposed it, whatever the request says.
+Only the owner makes a proposal a fact, and the approver is always recorded as `user` — never as the agent that proposed it, whatever the request says.
 
 ### Health Auto Export
 

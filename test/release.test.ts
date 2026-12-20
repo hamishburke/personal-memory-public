@@ -134,6 +134,19 @@ describe('ready-made template', () => {
     for (const k of ['WebOrigin', 'HostedMcpUrl', 'WebSessionTable']) expect(Outputs![k]!.Condition).toBe('HasGoogle');
   });
 
+  it('reviews on the dashboard with Google sign-in, and on the token page only without it', () => {
+    const { Resources, Outputs } = t.toJSON() as Record<string, Record<string, { Type: string; Condition?: string; Properties?: { Environment?: { Variables?: Record<string, unknown> } }; Value?: unknown }>>;
+    const review = Object.keys(Resources!).filter((k) => /^Review/.test(k));
+    expect(review.filter((k) => Resources![k]!.Type === 'AWS::ApiGatewayV2::Api')).toEqual([expect.stringMatching(/^ReviewApi/)]);
+    for (const k of review) expect(Resources![k]!.Condition).toBe('NoGoogle');
+    const freshness = Object.values(Resources!).find((r) => r.Properties?.Environment?.Variables?.PM_ALERT_TOPIC)!;
+    const link = freshness.Properties!.Environment!.Variables!.PM_REVIEW_URL as { 'Fn::If': [string, unknown, unknown] };
+    expect(link['Fn::If'][0]).toBe('HasGoogle');
+    expect(JSON.stringify(link['Fn::If'][1])).toMatch(/WebApi.*\/#overview/);
+    expect(JSON.stringify(link['Fn::If'][2])).toContain('ReviewApi');
+    expect(Outputs!.ReviewUrl!.Value).toEqual(link);
+  });
+
   it('can take over a store made by npm run deploy: every resource keeps its id, and the data resources are identical', () => {
     const { context } = JSON.parse(readFileSync(new URL('../cdk.json', import.meta.url), 'utf8'));
     const deployed = Template.fromStack(
@@ -180,7 +193,9 @@ describe('ready-made template', () => {
       for (const list of Object.values(byRole)) list.sort();
       return byRole;
     };
-    const { [Object.keys(released).find((k) => k.startsWith('InstallerServiceRole'))!]: installer, ...rest } = grants(released);
+    // The token review page exists only without Google sign-in, so the store above has none.
+    const withGoogle = Object.fromEntries(Object.entries(released).filter(([, r]) => (r as { Condition?: string }).Condition !== 'NoGoogle')) as typeof released;
+    const { [Object.keys(released).find((k) => k.startsWith('InstallerServiceRole'))!]: installer, ...rest } = grants(withGoogle);
     expect(installer).toHaveLength(3);
     expect(rest).toEqual(grants(deployed));
   }, 120_000);

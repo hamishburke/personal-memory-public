@@ -10,7 +10,7 @@ A personal memory store in one person's own AWS account (ap-southeast-6, Aucklan
 | Tests only | `npm test`, or `npx vitest run test/<file>.test.ts` |
 | Local server on 127.0.0.1:8787 | `npm run dev` |
 | Owner CLI | `npm run pm -- <command>`; add `--aws` to act on the deployed stack |
-| Review page (owner scope) | `npm run pm -- tokens new <label> --scope owner --save`, then open the `ReviewUrl` output |
+| Review proposals | Open the `ReviewUrl` output: the dashboard with `webOwner`, otherwise the token review page (`npm run pm -- tokens new <label> --scope owner --save`) |
 | Build the ready-made install file | `npm run build:release`, then see `docs/install-file.md` |
 | Deploy | `npm run deploy`, then `npm run live-check` |
 
@@ -20,7 +20,7 @@ Run `npm run check` before every commit. A change isn't done until it passes.
 
 1. **Raw data is never deleted or overwritten.** Everything under `raw/` and `facts/log/` is written with `ifNoneMatch: true`. `BlobStore.delete` refuses anything outside `series/`. No Lambda gets an `s3:Delete*` permission, and `test/stack.test.ts` checks that.
 2. **Derived data must be rebuildable from raw.** The Parquet series, the DynamoDB facts table and search are views. If you change a normaliser, bump its version constant, and make sure `pm series rebuild` (or `pm facts rebuild`) gives the right answer from raw alone.
-3. **Agents only propose facts.** No MCP tool may approve, assert or retract. `assertedBy` comes from the token label, never from the request. The owner approves on the review page, which is a separate API with its own `owner` token scope: no agent token opens it, and the approver it records is always the constant `user`.
+3. **Agents only propose facts.** No MCP tool may approve, assert or retract. `assertedBy` comes from the token label, never from the request. The owner approves on the dashboard behind Google sign-in (`webOwner`), or, without it, on the token review page, a separate API with its own `owner` token scope. No agent token opens either, and the approver recorded is always the constant `user`.
 4. **Least privilege.** MCP and ingest tokens are separate scopes in separate Lambdas. The MCP Lambda never reads `raw/`. The ingest Lambda reads only `raw/apple-health-shortcuts/*`. The freshness Lambda reads `series/*` and the facts table (to count pending proposals), lists key names and publishes to the alert topic; it writes nothing. The review Lambda reads and writes `facts/*` and nothing else: no series, no raw, no notes, no alerts, no delete. Keep `test/stack.test.ts` asserting each grant.
 5. **Health data stays out of logs.** Log counts and ids, never payloads. Per-sample health data is off in the cloud (`allowRawHealth: false`).
 

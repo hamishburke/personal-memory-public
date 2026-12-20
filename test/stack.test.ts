@@ -171,6 +171,9 @@ describe('stack', () => {
     expect(vars.PM_MCP_TOKENS).toBeUndefined();
     expect(vars.PM_INGEST_TOKENS).toBeUndefined();
     expect(vars.PM_OWNER_TOKENS).toBeUndefined();
+    // Without Google sign-in there is no dashboard, so the email links to the token review page.
+    const reviewApi = Object.keys(t.findResources('AWS::ApiGatewayV2::Api')).find((k) => k.startsWith('ReviewApi'))!;
+    expect(JSON.stringify(vars.PM_REVIEW_URL)).toContain(reviewApi);
     const policy = Object.values(t.findResources('AWS::IAM::Policy')).find((p) => JSON.stringify(p).includes('sns:Publish'))!;
     const statements = policy.Properties.PolicyDocument.Statement as { Action: string | string[]; Resource: unknown }[];
     const actions = statements.flatMap((st) => [st.Action].flat());
