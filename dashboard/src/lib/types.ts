@@ -51,7 +51,7 @@ export interface Fact {
   dependsOn?: string[];
   conflicts?: { factId: string; statement: string; reason: string }[];
 }
-export type Action = 'approve' | 'reject' | 'retract';
+export type Action = 'edit' | 'approve' | 'reject' | 'retract';
 export interface Security {
   reportedAt?: number;
   count: number;

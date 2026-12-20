@@ -57,14 +57,16 @@ async function stackOutputs(force = false): Promise<Record<string, string>> {
 }
 
 // --- pm CLI (owner path: correct state machine, no reimplementation) --------
-async function pm(args: string[], timeout = 20_000): Promise<string> {
-  const { stdout } = await exec(packaged ? process.execPath : 'npm',
+async function pm(args: string[], timeout = 20_000, input?: string): Promise<string> {
+  const run = exec(packaged ? process.execPath : 'npm',
     packaged ? [join(here, 'cli.mjs'), ...args] : ['run', '--silent', 'pm', '--', ...args], {
     cwd: repoRoot,
     maxBuffer: 32 * 1024 * 1024,
     timeout,
   });
-  return stdout;
+  // Keep private edits out of process arguments and command errors.
+  if (input !== undefined) run.child.stdin?.end(input);
+  return (await run).stdout;
 }
 // Coalesce the overview and list reads only while a request is in flight.
 let listing: Promise<any[]> | undefined;
@@ -492,14 +494,15 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const action = String(body.action ?? '');
       const id = String(body.id ?? '');
-      if (!['approve', 'reject', 'retract'].includes(action) || !id || id.startsWith('-')) {
-        json(res, 400, { error: 'action must be approve|reject|retract and id required' });
+      if (!['approve', 'edit', 'reject', 'retract'].includes(action) || !id || id.startsWith('-')) {
+        json(res, 400, { error: 'action must be approve|edit|reject|retract and id required' });
         return;
       }
-      const args = ['facts', action, id];
+      const args = ['facts', action === 'edit' ? 'edit-and-approve' : action, id];
+      const input = action === 'edit' ? JSON.stringify({ statement: body.statement, value: body.value }) : undefined;
       if (body.reason) args.push(`--reason=${String(body.reason)}`);
       args.push('--aws');
-      const out = await pm(args);
+      const out = await pm(args, 20_000, input);
       listing = undefined;
       json(res, 200, { ok: true, action, id, output: out.trim().split('\n').slice(-3).join('\n') });
       return;

@@ -18,5 +18,5 @@ export const security = (force = false) => request<Security>(force ? 'security?f
 export const backup = () => request<import('./operations').Backup>('backup');
 export const freshness = () => request<import('./operations').Sources>('freshness', {});
 export const athena = (sql: string) => request<QueryResult>('athena', { sql });
-export const action = (id: string, action: Action, reason?: string) =>
-  request<{ ok: true }>('action', { id, action, reason });
+export const action = (id: string, action: Action, reason?: string, edit?: { statement: string; value?: string }) =>
+  request<{ ok: true }>('action', { id, action, reason, ...edit });

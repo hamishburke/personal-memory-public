@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/docs/docs.css">
 <script src="/site.js" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"The dashboard","description":"Use the dashboard to check facts, connections, sources, stored files and cost estimates. Run read-only queries and review the status of your backups.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/dashboard.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Look after your store","mainEntityOfPage":"https://memory.hamishburke.com/docs/dashboard.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"The dashboard","description":"Use the dashboard to check facts, connections, sources, stored files and cost estimates. Run read-only queries and review the status of your backups.","dateModified":"2026-12-21","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/dashboard.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Look after your store","mainEntityOfPage":"https://memory.hamishburke.com/docs/dashboard.html"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"The dashboard","item":"https://memory.hamishburke.com/docs/dashboard.html"}]}</script>
 </head>
 <body>
@@ -66,7 +66,7 @@
 <li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li>
 <li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li>
 <li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
-<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve, edit or reject facts</a></li>
 <li><a href="/docs/dashboard.html" aria-current="page">The dashboard</a></li>
 <li><a href="/docs/alerts.html">Alerts and freshness checks</a></li>
 <li><a href="/docs/backups.html">Backups and a second copy</a></li>
@@ -96,7 +96,7 @@
   <thead><tr><th scope="col">Tab</th><th scope="col">What it shows</th></tr></thead>
   <tbody>
     <tr><th scope="row">Home</th><td>Facts waiting for you, what’s connected, the latest approved facts, overdue sources, the backup and errors. An empty store shows first steps instead: connect an app, bring over what it knows, send health data and add a source of your own.</td></tr>
-    <tr><th scope="row">Facts</th><td>All facts, by state, category or text. Approve or reject one that’s waiting, or remove an approved one. A graph shows facts by category, linked to the facts they replaced.</td></tr>
+    <tr><th scope="row">Facts</th><td>All facts, by state, category or text. Approve, edit or reject one that’s waiting, or remove an approved one. A graph shows facts by category, linked to the facts they replaced.</td></tr>
     <tr><th scope="row">Connections</th><td>The address for your apps and the prompts that go with it, each source’s age and limit, and the labels of your keys.</td></tr>
     <tr><th scope="row">System → Functions</th><td>Each function’s state and its runs, errors and average duration over the last 24 hours.</td></tr>
     <tr><th scope="row">System → Stored files</th><td>Objects, bytes and an estimated monthly storage cost for <code>raw/</code>, <code>facts/</code> and <code>series/</code>, and the 30 newest objects.</td></tr>
@@ -117,7 +117,7 @@
 <h2 id="local-access">Running the local one elsewhere</h2>
 <p>The local dashboard holds your AWS admin session, so treat it like an admin console. It only listens on <code>127.0.0.1</code>. If you ever change that with <code>PM_DASHBOARD_HOST</code>, also set <code>PM_DASHBOARD_TOKEN</code> so every request needs the token, and put TLS in front of it.</p>
   </article>
-  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-20">20 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
+  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
   <a class="next-guide" href="/docs/alerts.html"><span>Next guide<strong>Alerts and freshness checks</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
 <nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#tabs">What each tab does</a></li>

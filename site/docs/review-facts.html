@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Approve and reject facts in Personal Memory</title>
-<meta name="description" content="Only you can make a suggestion a fact. Approve or reject on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.">
+<title>Approve, edit or reject facts in Personal Memory</title>
+<meta name="description" content="Approve, edit or reject suggested facts on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.">
 <meta name="theme-color" content="#F2EFE6">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Personal Memory">
-<meta property="og:title" content="Approve and reject facts in Personal Memory">
-<meta property="og:description" content="Only you can make a suggestion a fact. Approve or reject on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.">
+<meta property="og:title" content="Approve, edit or reject facts in Personal Memory">
+<meta property="og:description" content="Approve, edit or reject suggested facts on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.">
 <meta property="og:image" content="https://memory.hamishburke.com/social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,8 +24,8 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/docs/docs.css">
 <script src="/site.js" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Approve and reject facts","description":"Only you can make a suggestion a fact. Approve or reject on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/review-facts.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Look after your store","mainEntityOfPage":"https://memory.hamishburke.com/docs/review-facts.html"}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Approve and reject facts","item":"https://memory.hamishburke.com/docs/review-facts.html"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Approve, edit or reject facts","description":"Approve, edit or reject suggested facts on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.","dateModified":"2026-12-21","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/review-facts.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Look after your store","mainEntityOfPage":"https://memory.hamishburke.com/docs/review-facts.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Approve, edit or reject facts","item":"https://memory.hamishburke.com/docs/review-facts.html"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -66,7 +66,7 @@
 <li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li>
 <li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li>
 <li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
-<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html" aria-current="page">Approve and reject facts</a></li>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html" aria-current="page">Approve, edit or reject facts</a></li>
 <li><a href="/docs/dashboard.html">The dashboard</a></li>
 <li><a href="/docs/alerts.html">Alerts and freshness checks</a></li>
 <li><a href="/docs/backups.html">Backups and a second copy</a></li>
@@ -80,15 +80,17 @@
 <main id="main" tabindex="-1" class="doc">
   <header class="doc-title">
     <p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Look after your store</p>
-    <h1>Approve and reject facts</h1>
-    <p class="lede">Only you can make a suggestion a fact. Approve or reject on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.</p>
+    <h1>Approve, edit or reject facts</h1>
+    <p class="lede">Approve, edit or reject suggested facts on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.</p>
   </header>
   <article>
 <p>Read the statement alongside the evidence. Does it describe a lasting preference or just one decision? Check the author label, any dates and the model name if supplied. App keys can’t approve suggestions. Only an owner can approve them, and the store records the approver as <code>user</code>.</p>
 <p>Where you approve depends on whether you’ve set up <a href="/docs/connect-claude-and-chatgpt.html">Google sign-in</a>. Either way, the <code>ReviewUrl</code> output takes you there.</p>
 
+<p>On either review screen, choose <strong>Edit</strong> to change the statement. If there’s a separate value, check that it matches. For example, if you change “Runs on Monday” to “Runs on Tuesday”, change the run day to “Tuesday” too. <strong>Save and approve</strong> makes the correction active straight away. The original suggestion and its evidence stay in the history.</p>
+
 <h2 id="dashboard">On the dashboard, with Google sign-in</h2>
-<p><code>ReviewUrl</code> opens the <a href="/docs/dashboard.html">dashboard</a>. <strong>Home</strong> shows the facts waiting for you, with who suggested each one and why, and an <strong>Approve</strong> and a <strong>Reject</strong> button. <strong>Facts</strong> lists everything, by state, category or text, and lets you remove an approved fact that’s no longer true.</p>
+<p><code>ReviewUrl</code> opens the <a href="/docs/dashboard.html">dashboard</a>. <strong>Home</strong> shows the facts waiting for you, with who suggested each one and why, and three choices. <strong>Approve</strong> keeps it as written, <strong>Edit</strong> lets you correct it and <strong>Reject</strong> keeps it out of current facts. <strong>Facts</strong> lists everything, by state, category or text, and lets you remove an approved fact that’s no longer true.</p>
 
 <h2 id="token-page">On the token review page, without Google sign-in</h2>
 <ol>
@@ -104,8 +106,10 @@ npm run deploy</code></pre></li>
 <h2 id="cli">From the command line</h2>
 <pre><code>npm run pm -- facts pending --aws
 npm run pm -- facts approve &lt;id&gt; --aws
+echo '{"statement":"Runs on Tuesday."}' | npm run pm -- facts edit-and-approve &lt;id&gt; --aws
 npm run pm -- facts reject &lt;id&gt; --reason "not true" --aws
 npm run pm -- facts approve --all --dry-run --aws</code></pre>
+<p>For a structured suggestion, include <code>"value"</code> alongside <code>"statement"</code> in the JSON.</p>
 <p><code>--all</code> goes through every pending suggestion one at a time, and <code>--dry-run</code> shows what it would do first. You can add a fact yourself with <code>facts add &lt;category&gt; "&lt;statement&gt;"</code>, and export the whole history with <code>npm run pm -- facts export --out facts.jsonl --aws</code>. Drop <code>--aws</code> to act on a local store.</p>
 
 <h2 id="with-an-app">Sorting a big backlog with Claude or ChatGPT</h2>
@@ -122,7 +126,7 @@ npm run pm -- facts approve --all --dry-run --aws</code></pre>
 <h2 id="history">What stays in the history</h2>
 <p>Rejecting a suggestion keeps it out of current facts. When a fact changes, approve a replacement linked to the old one. Both decisions stay in the log. Only send information you’re willing to retain.</p>
   </article>
-  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-20">20 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
+  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
   <a class="next-guide" href="/docs/dashboard.html"><span>Next guide<strong>The dashboard</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
 <nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#dashboard">On the dashboard, with Google sign-in</a></li>

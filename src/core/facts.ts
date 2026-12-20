@@ -42,10 +42,28 @@ export function transition(state: FactState, e: FactEvent): Fact[] {
       if (status === 'proposed') return [created];
       return [created, { ...target, status: 'superseded', supersededBy: created.id, previouslyActive: target.status === 'active', updatedAt: e.at }];
     }
+    case 'fact.edited_and_approved':
     case 'fact.approved': {
       if (!current) throw new TransitionError(`Fact ${e.factId} not found`);
       if (current.status !== 'proposed') throw new TransitionError(`Fact ${e.factId} is ${current.status}, not proposed`);
       const approved: Fact = withDefaults({ ...current, status: 'active', updatedAt: e.at });
+      if (e.type === 'fact.edited_and_approved') {
+        const edit = e.edit;
+        if (e.by !== 'user' || !edit?.statement?.trim() || edit.statement.length > 1000) {
+          throw new TransitionError('Enter a statement of up to 1,000 characters.');
+        }
+        if (current.attribute !== undefined) {
+          if (!edit.value?.trim() || edit.value.length > 300) {
+            throw new TransitionError('Enter a matching value of up to 300 characters.');
+          }
+          approved.value = edit.value;
+        } else if (edit.value !== undefined) {
+          throw new TransitionError('This proposal has no structured value.');
+        }
+        approved.statement = edit.statement;
+        // Proposal warnings describe the original wording only.
+        delete approved.conflicts;
+      }
       if (!current.supersedes) return [approved];
       const target = requireSupersedable(state, current.supersedes);
       return [approved, { ...target, status: 'superseded', supersededBy: current.id, previouslyActive: target.status === 'active', updatedAt: e.at }];

@@ -116,6 +116,7 @@ export type FactEventType =
   | 'fact.proposed'
   | 'fact.asserted'
   | 'fact.approved'
+  | 'fact.edited_and_approved'
   | 'fact.rejected'
   | 'fact.retracted';
 
@@ -133,6 +134,7 @@ export interface FactEvent {
   /** Present on fact.proposed and fact.asserted. */
   fact?: Omit<Fact, 'status' | 'updatedAt' | 'supersededBy'>;
   reason?: string;
+  edit?: { statement: string; value?: string };
 }
 
 /** One normalised time-series sample. */

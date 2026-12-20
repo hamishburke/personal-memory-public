@@ -29,8 +29,8 @@ import { html, readBody } from './util.ts';
 
 const APPROVER = 'user';
 
-/** The most a review request may carry. A form post is a few hundred bytes. */
-const MAX_FORM_BYTES = 8 * 1024;
+/** Allow for URL-encoded Unicode in the statement and structured value. */
+const MAX_FORM_BYTES = 16 * 1024;
 
 const SECURITY_HEADERS: Record<string, string> = {
   'x-content-type-options': 'nosniff',
@@ -49,6 +49,11 @@ main { display: grid; gap: 8px; margin-top: 24px; }
 .proposal { padding: 18px; border-radius: 18px; background: var(--pink); color: #10261d; }
 .statement { margin: 0 0 6px; font-size: 21px; line-height: 1.3; font-weight: 600; letter-spacing: -0.012em; overflow-wrap: anywhere; }
 .meta, .evidence { margin: 0 0 6px; font-size: 15px; color: var(--pink-muted); overflow-wrap: anywhere; }
+.proposal summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+.proposal details:not([open]) .close-edit, .proposal details[open] .open-edit { display: none; }
+.proposal label { color: inherit; margin: 8px 0; }
+.proposal textarea { display: block; box-sizing: border-box; width: 100%; margin: 6px 0 12px; padding: 12px; border: 0; border-radius: 12px; font: inherit; }
+.proposal details[open] + .actions { display: none; }
 .actions { display: flex; gap: 8px; margin-top: 14px; }
 .actions form { flex: 1 1 0; margin: 0; }
 .proposal button { width: 100%; background: #10261d; color: #fff; }
@@ -123,6 +128,15 @@ function proposalCard(f: Fact): string {
   <p class="statement">${escapeHtml(f.statement)}</p>
   <p class="meta">${meta}</p>
   ${evidence}
+  <details>
+    <summary><span class="open-edit">Edit</span><span class="close-edit">Close editor</span></summary>
+    <form method="post" action="/fact">
+      <input type="hidden" name="id" value="${id}"><input type="hidden" name="action" value="edit">
+      <label>Statement<textarea name="statement" rows="4" maxlength="1000" required>${escapeHtml(f.statement)}</textarea></label>
+      ${f.attribute ? `<label>${escapeHtml(f.subject ?? '')} / ${escapeHtml(f.attribute)}<textarea name="value" rows="2" maxlength="300" required>${escapeHtml(f.value ?? '')}</textarea></label>` : ''}
+      <button type="submit">Save and approve</button>
+    </form>
+  </details>
   <div class="actions">
     <form method="post" action="/fact"><input type="hidden" name="id" value="${id}"><input type="hidden" name="action" value="reject"><button class="secondary" type="submit">Reject</button></form>
     <form method="post" action="/fact"><input type="hidden" name="id" value="${id}"><input type="hidden" name="action" value="approve"><button class="primary" type="submit">Approve</button></form>
@@ -211,15 +225,19 @@ export function createReviewApp(deps: { facts: FactService }, ownerTokens: Token
         const id = (form.get('id') ?? '').trim();
         const action = (form.get('action') ?? '').trim();
         if (!/^[0-9A-Z]{26}$/.test(id)) return errorPage('That is not a fact id.');
-        if (action !== 'approve' && action !== 'reject') return errorPage('Unknown action.');
+        if (action !== 'approve' && action !== 'reject' && action !== 'edit') return errorPage('Unknown action.');
         const reason = (form.get('reason') ?? '').trim() || undefined;
         try {
-          if (action === 'approve') await deps.facts.approve(id, APPROVER, reason);
+          if (action === 'edit') {
+            await deps.facts.editAndApprove(id, {
+              statement: form.get('statement') ?? '', value: form.get('value') ?? undefined,
+            });
+          } else if (action === 'approve') await deps.facts.approve(id, APPROVER, reason);
           else await deps.facts.reject(id, APPROVER, reason);
         } catch (err) {
           return errorPage(err instanceof Error ? err.message : 'That fact could not be changed.');
         }
-        return redirect(`/?done=${action === 'approve' ? 'approved' : 'rejected'}`);
+        return redirect(`/?done=${action === 'reject' ? 'rejected' : 'approved'}`);
       }
 
       if (req.method === 'POST' && path === '/logout') {
