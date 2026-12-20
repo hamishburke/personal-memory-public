@@ -5,6 +5,7 @@
   import { age, late, localStamp, sinceHours } from '../lib/operations';
   import type { Summary } from '../lib/types';
   import { appName, sourceName } from '../../../src/core/words';
+  import Dot from '../components/Dot.svelte';
   import Icon from '../components/Icon.svelte';
   import Table from '../components/Table.svelte';
   let { summary }: { summary: Summary | null } = $props();
@@ -36,7 +37,7 @@
     {#each app.sources.results as row (row.name)}
       {@const overdue = late(row, app.now)}
       <tr>
-        <td>{sourceName(row.name)}{#if overdue}<br /><span class="muted small">{row.hint}</span>{/if}</td>
+        <td><span class="named"><Dot name={sourceName(row.name)} small /><span>{sourceName(row.name)}{#if overdue}<br /><span class="muted small">{row.hint}</span>{/if}</span></span></td>
         <td><span class="date" class:warn={overdue}>{overdue ? 'Overdue, ' : ''}{sinceHours(row, app.now)}</span>{#if row.newestMs !== null}<br /><span class="muted small">{localStamp(row.newestMs)}</span>{/if}</td>
         <td class="muted optional">{row.maxAgeHours} hours</td>
       </tr>
@@ -50,6 +51,6 @@
 <h2>Keys</h2>
 <Table headers={['Name','What it can do']} empty={keys.length ? '' : summary ? 'No keys returned.' : 'Keys unavailable.'}>
   {#each keys as key}
-    <tr><td>{appName(key.label)}</td><td class="muted">{key.scope === 'mcp' ? 'Read facts, and suggest new ones' : key.scope === 'ingest' ? 'Send records in' : key.scope}</td></tr>
+    <tr><td><span class="named"><Dot name={appName(key.label)} small />{appName(key.label)}</span></td><td class="muted">{key.scope === 'mcp' ? 'Read facts, and suggest new ones' : key.scope === 'ingest' ? 'Send records in' : key.scope}</td></tr>
   {/each}
 </Table>

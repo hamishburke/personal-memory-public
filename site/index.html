@@ -36,9 +36,9 @@
         <!-- site.js shows the buttons; without it this is still a readable example. -->
         <ul class="record">
           <li><div><p class="fact">Allergic to penicillin.</p><p class="note">Added by you</p></div></li>
-          <li data-open><div><p class="fact" id="fact-1" tabindex="-1">Works from home on Fridays.</p><p class="note">ChatGPT, from planning a delivery</p></div><div class="decide needs-js" hidden><button class="btn quiet" type="button" data-decide="reject" aria-describedby="fact-1">Reject</button><button class="btn" type="button" data-decide="approve" aria-describedby="fact-1">Approve</button></div></li>
-          <li data-open><div><p class="fact" id="fact-2" tabindex="-1">Saving for a trip to Japan.</p><p class="note">Claude, from something you told it</p></div><div class="decide needs-js" hidden><button class="btn quiet" type="button" data-decide="reject" aria-describedby="fact-2">Reject</button><button class="btn" type="button" data-decide="approve" aria-describedby="fact-2">Approve</button></div></li>
-          <li data-open><div><p class="fact" id="fact-3" tabindex="-1">Doesn’t like mornings.</p><p class="note">Claude, a guess from one late start</p></div><div class="decide needs-js" hidden><button class="btn quiet" type="button" data-decide="reject" aria-describedby="fact-3">Reject</button><button class="btn" type="button" data-decide="approve" aria-describedby="fact-3">Approve</button></div></li>
+          <li data-open><div class="from"><span class="dot logo openai"><img src="/logos/openai.svg" alt="" width="64" height="64"></span><div><p class="fact" id="fact-1" tabindex="-1">Works from home on Fridays.</p><p class="note">ChatGPT, from planning a delivery</p></div></div><div class="decide needs-js" hidden><button class="btn quiet" type="button" data-decide="reject" aria-describedby="fact-1">Reject</button><button class="btn" type="button" data-decide="approve" aria-describedby="fact-1">Approve</button></div></li>
+          <li data-open><div class="from"><span class="dot logo"><img src="/logos/claude.svg" alt="" width="64" height="64"></span><div><p class="fact" id="fact-2" tabindex="-1">Saving for a trip to Japan.</p><p class="note">Claude, from something you told it</p></div></div><div class="decide needs-js" hidden><button class="btn quiet" type="button" data-decide="reject" aria-describedby="fact-2">Reject</button><button class="btn" type="button" data-decide="approve" aria-describedby="fact-2">Approve</button></div></li>
+          <li data-open><div class="from"><span class="dot logo"><img src="/logos/claude.svg" alt="" width="64" height="64"></span><div><p class="fact" id="fact-3" tabindex="-1">Doesn’t like mornings.</p><p class="note">Claude, a guess from one late start</p></div></div><div class="decide needs-js" hidden><button class="btn quiet" type="button" data-decide="reject" aria-describedby="fact-3">Reject</button><button class="btn" type="button" data-decide="approve" aria-describedby="fact-3">Approve</button></div></li>
         </ul>
       </div>
     </div>
@@ -48,10 +48,10 @@
 <main id="main" tabindex="-1" class="wrap">
 <section aria-label="What connects to it">
   <ul class="plugs">
-    <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></span><span><strong>Claude</strong><span class="muted">Reads, and suggests facts</span></span></li>
-    <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></span><span><strong>ChatGPT</strong><span class="muted">Reads, and suggests facts</span></span></li>
+    <li><span class="dot logo"><img src="/logos/claude.svg" alt="" width="64" height="64"></span><span><strong>Claude</strong><span class="muted">Reads, and suggests facts</span></span></li>
+    <li><span class="dot logo openai"><img src="/logos/openai.svg" alt="" width="64" height="64"></span><span><strong>ChatGPT</strong><span class="muted">Reads, and suggests facts</span></span></li>
     <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg></span><span><strong>Claude Code</strong><span class="muted">Also saves its transcripts</span></span></li>
-    <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.5a4.2 4.2 0 0 1 8-1.9 4.2 4.2 0 0 1 8 1.9C20 15 12 20 12 20z"/></svg></span><span><strong>Apple Health</strong><span class="muted">Sends the data you choose</span></span></li>
+    <li><span class="dot logo app"><img src="/logos/apple-health.png" alt="" width="64" height="64"></span><span><strong>Apple Health</strong><span class="muted">Sends the data you choose</span></span></li>
     <li><span class="dot open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span><strong>Anything you build</strong><span class="muted">A skill shows you how</span></span></li>
   </ul>
 </section>
@@ -94,7 +94,7 @@
     <a class="btn quiet" href="/build.html">Build your own</a>
   </div>
   <ul class="wide card list">
-    <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S4 15 4 9.5a4.2 4.2 0 0 1 8-1.9 4.2 4.2 0 0 1 8 1.9C20 15 12 20 12 20z"/></svg></span><span><strong>Apple Health</strong><span class="muted">Steps, sleep, heart, weight or any other type, sent by a Shortcut you set up once</span></span></li>
+    <li><span class="dot logo app"><img src="/logos/apple-health.png" alt="" width="64" height="64"></span><span><strong>Apple Health</strong><span class="muted">Steps, sleep, heart, weight or any other type, sent by a Shortcut you set up once</span></span></li>
     <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg></span><span><strong>Your iPhone’s share sheet</strong><span class="muted">Links, notes and pages</span></span></li>
     <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg></span><span><strong>Coding assistants</strong><span class="muted">Claude Code sessions save themselves. Others can send theirs with one command.</span></span></li>
     <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg></span><span><strong>Yours</strong><span class="muted">Reading highlights, bank statements, home sensors</span></span></li>
@@ -106,7 +106,7 @@
   <div>
     <div class="bar"><strong>Your records</strong><span>JSON, JSON Lines and Parquet files, in storage you own</span></div>
     <ul class="ways-in">
-      <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span><span><strong>MCP</strong><span class="muted">For AI apps today</span></span></li>
+      <li><span class="dot logo"><img src="/logos/mcp.svg" alt="" width="64" height="64"></span><span><strong>MCP</strong><span class="muted">For AI apps today</span></span></li>
       <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg></span><span><strong>Command line</strong><span class="muted">Works without MCP</span></span></li>
       <li class="next"><span class="dot open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span><strong>Whatever’s next</strong><span class="muted">Added beside the others</span></span></li>
     </ul>
@@ -142,7 +142,7 @@
 <footer class="slab foot">
   <div class="inner">
     <div class="foot-lead"><p>Free to run in your own AWS account</p><a class="btn white large" href="/setup.html">Set it up</a></div>
-    <div class="legal"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names belong to their owners. Personal Memory isn’t affiliated with any of them.</p><a href="https://github.com/hamishburke/personal-memory-public">Code on GitHub</a></div>
+    <div class="legal"><img class="aws" src="/logos/powered-by-aws-white.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p><a href="https://github.com/hamishburke/personal-memory-public">Code on GitHub</a></div>
   </div>
 </footer>
 </body>

@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { appLogo } from '../src/core/logos.ts';
 import { appName, basisWord, category, from, sourceName, stateWord } from '../src/core/words.ts';
 
 it('names a fact’s state, source and basis in the words the owner sees', () => {
@@ -14,4 +15,13 @@ it('shows anything it doesn’t know as it is, never as something else', () => {
   expect(stateWord('toString')).toBe('toString');
   expect(basisWord(undefined)).toBe('Not given');
   expect(sourceName('reading')).toBe('reading');
+});
+
+it('has a logo only for apps it knows, with nothing in it that could run', () => {
+  for (const name of ['Claude', 'ChatGPT', 'MCP']) {
+    expect(appLogo(name)).toMatch(/^<svg /);
+    expect(appLogo(name)).not.toMatch(/<script|\son\w+=|href/i);
+  }
+  expect(appLogo('my-script')).toBeUndefined();
+  expect(appLogo('constructor')).toBeUndefined();
 });

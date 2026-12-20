@@ -1,6 +1,7 @@
 <script lang="ts">
   import { app, showFacts } from '../lib/store.svelte';
   import { basisWord, from } from '../../../src/core/words';
+  import Dot from './Dot.svelte';
   import FactActions from './FactActions.svelte';
   const SHOWN = 5;
   const waiting = $derived(app.facts.filter(f => f.status === 'proposed'));
@@ -9,6 +10,7 @@
   <ul class="waiting">
     {#each waiting.slice(0, SHOWN) as f (f.id)}
       <li class="on-pink">
+        {#if f.assertedBy !== 'user'}<Dot name={from(f.assertedBy)} />{/if}
         <div class="what">
           <p class="statement">{f.statement}</p>
           <p>{from(f.assertedBy)}{f.provenance?.evidence ? ` · ${f.provenance.evidence}` : f.provenance?.basis ? ` · ${basisWord(f.provenance.basis)}` : ''}</p>
