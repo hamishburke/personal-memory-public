@@ -31,6 +31,31 @@ describe('FactService', () => {
     expect((await facts.list()).map((f) => f.id)).toEqual([fact.id]);
   });
 
+  it('records one owner edit and approval, including a structured correction, and replays it', async () => {
+    const { facts, log } = setup();
+    const old = await facts.assert({ ...base, statement: 'Runs weekly.' });
+    const { fact } = await facts.propose({
+      ...base, statement: 'Runs on Monday.', subject: 'self', attribute: 'run day', value: 'Monday',
+      supersedes: old.id, evidence: 'Training diary',
+    }, 'agent:x');
+    for (const edit of [{ statement: '  ', value: 'Tue' }, { statement: 'Runs on Tuesday.' },
+      { statement: 'x'.repeat(1001), value: 'Tue' }, { statement: 'Runs on Tuesday.', value: ' ' }]) {
+      await expect(facts.editAndApprove(fact.id, edit)).rejects.toThrow();
+    }
+    expect((await facts.get(old.id))?.status).toBe('active');
+    const [edited] = await facts.editAndApprove(fact.id, { statement: ' Runs on Tuesday. ', value: 'Tuesday' });
+    expect(edited).toMatchObject({ id: fact.id, status: 'active', statement: 'Runs on Tuesday.', value: 'Tuesday',
+      assertedBy: 'agent:x', provenance: fact.provenance, supersedes: old.id });
+    await expect(facts.editAndApprove(fact.id, { statement: 'Another edit.', value: 'Wed' })).rejects.toThrow(/not proposed/);
+    const events = await collect(log.events());
+    expect(events).toHaveLength(3);
+    expect(events[1]?.fact?.statement).toBe('Runs on Monday.');
+    expect(events[2]?.by).toBe('user');
+    expect(await facts.rebuild()).toMatchObject({ skipped: [] });
+    expect(await facts.get(fact.id)).toEqual(edited);
+    expect(await facts.get(old.id)).toMatchObject({ status: 'superseded', supersededBy: fact.id });
+  });
+
   it('superseding: the old fact flips only when the new one goes active', async () => {
     const { facts } = setup();
     const old = await facts.assert({ ...base, statement: 'Trains Mon/Wed/Fri.' });

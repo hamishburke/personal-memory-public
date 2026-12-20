@@ -141,6 +141,15 @@ export class FactService {
     return this.change('fact.approved', id, by, reason);
   }
 
+  /** Owner-only. One log entry keeps the correction and decision together. */
+  async editAndApprove(id: string, edit: NonNullable<FactEvent['edit']>): Promise<Fact[]> {
+    const current = await this.index.get(id);
+    return this.commit({
+      eventId: newId(), type: 'fact.edited_and_approved', at: isoNow(), by: 'user', factId: id,
+      edit: { statement: edit.statement.trim(), value: edit.value?.trim() },
+    }, [current?.supersedes]);
+  }
+
   reject(id: string, by = 'user', reason?: string): Promise<Fact[]> {
     return this.change('fact.rejected', id, by, reason);
   }

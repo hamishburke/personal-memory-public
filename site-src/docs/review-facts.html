@@ -1,11 +1,13 @@
 <!--
-{"title": "Approve and reject facts", "pageTitle": "Approve and reject facts in Personal Memory", "description": "Only you can make a suggestion a fact. Approve or reject on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.", "group": "Look after your store", "order": 1, "updated": "2026-12-20"}
+{"title": "Approve, edit or reject facts", "pageTitle": "Approve, edit or reject facts in Personal Memory", "description": "Approve, edit or reject suggested facts on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.", "group": "Look after your store", "order": 1, "updated": "2026-12-21"}
 -->
 <p>Read the statement alongside the evidence. Does it describe a lasting preference or just one decision? Check the author label, any dates and the model name if supplied. App keys can’t approve suggestions. Only an owner can approve them, and the store records the approver as <code>user</code>.</p>
 <p>Where you approve depends on whether you’ve set up <a href="/docs/connect-claude-and-chatgpt.html">Google sign-in</a>. Either way, the <code>ReviewUrl</code> output takes you there.</p>
 
+<p>On either review screen, choose <strong>Edit</strong> to change the statement. If there’s a separate value, check that it matches. For example, if you change “Runs on Monday” to “Runs on Tuesday”, change the run day to “Tuesday” too. <strong>Save and approve</strong> makes the correction active straight away. The original suggestion and its evidence stay in the history.</p>
+
 <h2 id="dashboard">On the dashboard, with Google sign-in</h2>
-<p><code>ReviewUrl</code> opens the <a href="/docs/dashboard.html">dashboard</a>. <strong>Home</strong> shows the facts waiting for you, with who suggested each one and why, and an <strong>Approve</strong> and a <strong>Reject</strong> button. <strong>Facts</strong> lists everything, by state, category or text, and lets you remove an approved fact that’s no longer true.</p>
+<p><code>ReviewUrl</code> opens the <a href="/docs/dashboard.html">dashboard</a>. <strong>Home</strong> shows the facts waiting for you, with who suggested each one and why, and three choices. <strong>Approve</strong> keeps it as written, <strong>Edit</strong> lets you correct it and <strong>Reject</strong> keeps it out of current facts. <strong>Facts</strong> lists everything, by state, category or text, and lets you remove an approved fact that’s no longer true.</p>
 
 <h2 id="token-page">On the token review page, without Google sign-in</h2>
 <ol>
@@ -21,8 +23,10 @@ npm run deploy</code></pre></li>
 <h2 id="cli">From the command line</h2>
 <pre><code>npm run pm -- facts pending --aws
 npm run pm -- facts approve &lt;id&gt; --aws
+echo '{"statement":"Runs on Tuesday."}' | npm run pm -- facts edit-and-approve &lt;id&gt; --aws
 npm run pm -- facts reject &lt;id&gt; --reason "not true" --aws
 npm run pm -- facts approve --all --dry-run --aws</code></pre>
+<p>For a structured suggestion, include <code>"value"</code> alongside <code>"statement"</code> in the JSON.</p>
 <p><code>--all</code> goes through every pending suggestion one at a time, and <code>--dry-run</code> shows what it would do first. You can add a fact yourself with <code>facts add &lt;category&gt; "&lt;statement&gt;"</code>, and export the whole history with <code>npm run pm -- facts export --out facts.jsonl --aws</code>. Drop <code>--aws</code> to act on a local store.</p>
 
 <h2 id="with-an-app">Sorting a big backlog with Claude or ChatGPT</h2>

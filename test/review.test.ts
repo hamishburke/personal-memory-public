@@ -129,6 +129,20 @@ describe('reviewing proposals', () => {
     expect(approval?.by).toBe('user');
   });
 
+  it('lets only the owner edit and approve, escaping the prefilled statement', async () => {
+    const fact = await propose('Writes </textarea><script> in examples.');
+    const cookie = await signIn();
+    const page = await (await fetch(url, { headers: { cookie } })).text();
+    expect(page).toContain('Save and approve');
+    expect(page).toContain('&lt;/textarea&gt;&lt;script&gt;');
+    const fields = { id: fact.id, action: 'edit', statement: 'Writes HTML examples.', by: 'agent:x' };
+    expect((await post('/fact', fields, { authorization: 'Bearer ' + MCP_TOKEN })).status).toBe(401);
+    expect((await post('/fact', { ...fields, statement: ' ' }, { cookie })).status).toBe(400);
+    expect((await post('/fact', fields, { cookie })).status).toBe(303);
+    expect(await localDeps(root).facts.get(fact.id)).toMatchObject({ status: 'active', statement: fields.statement });
+    expect((await post('/fact', fields, { cookie })).status).toBe(400);
+  });
+
   it('rejects a proposal', async () => {
     const fact = await propose('A proposal that will be rejected.');
     const cookie = await signIn();

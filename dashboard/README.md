@@ -22,7 +22,7 @@ Bookmark a tab using its hash. Filters and drafts stay in memory, not in the URL
 | Tab | What it shows |
 |---|---|
 | **Home** | Facts waiting for you, what's connected, the latest approved facts, overdue sources, the backup and errors. An empty store shows the first steps instead. |
-| **Facts** | All facts, by state, category or text. Approve or reject one that's waiting, or remove an approved one. The graph arranges facts by category in rows, with links between a fact and the one it replaced. |
+| **Facts** | All facts, by state, category or text. Approve, edit or reject one that's waiting, or remove an approved one. The graph arranges facts by category in rows, with links between a fact and the one it replaced. |
 | **Connections** | The address for your apps, the prompts that go with it, each source's age and limit, and the labels of your keys. |
 | **System → Functions** | Each `PersonalMemory` function: state, runtime, memory, and runs / errors / average duration over the last 24h (CloudWatch). Also the stack's addresses. |
 | **System → Stored files** | Objects, bytes and an **estimated monthly storage cost** per top-level prefix (`raw/`, `facts/`, `series/`), plus the 30 newest objects. Cost uses the S3 Standard list price for ap-southeast-6 ($0.0262/GB-month); listing is capped at 50k keys. |
@@ -61,7 +61,7 @@ It looks like the website and the sign-in page on purpose. Pink always means som
 
 - **Reads** go straight to the AWS SDK (CloudFormation, Lambda, CloudWatch, S3,
   Athena) and to the owner CLI (`pm facts list --aws`).
-- **Writes** (approve / reject / retract) shell out to `npm run pm -- …`
+- **Writes** (approve / edit and approve / reject / retract) shell out to `npm run pm -- …`
   so every state change goes through the same state machine, event log and
   provenance the rest of the system uses. The dashboard never writes DynamoDB or S3
   itself.

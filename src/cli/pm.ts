@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
+import { json } from 'node:stream/consumers';
 import { parseArgs } from 'node:util';
 import { CloudFormationClient, DescribeStacksCommand } from '@aws-sdk/client-cloudformation';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
@@ -35,6 +36,7 @@ const HELP = `pm: owner tools for personal memory. Local folder by default; add 
   pm facts add <category> <statement> [--valid-from YYYY-MM-DD] [--expires YYYY-MM-DD]
                     [--confidence low|medium|high] [--fact-scope permanent|temporary|seasonal]
                     [--supersedes id] [--tags a,b]
+  pm facts edit-and-approve <id>             Read JSON {statement, value?} from stdin
   pm facts approve|reject|retract <id> [--reason text]
   pm facts approve|reject --all [--category c] [--dry-run]   Every pending proposal, one by one
   pm facts rebuild                           Rebuild the fact index from the log
@@ -195,6 +197,16 @@ async function main(): Promise<void> {
           source: 'cli',
         });
         return show([fact]);
+      }
+      case 'edit-and-approve': {
+        const id = rest[0];
+        if (!id || flags.all || flags['dry-run']) throw new Error('pm facts edit-and-approve <id>');
+        const edit = await json(process.stdin) as { statement?: unknown; value?: unknown } | null;
+        if (typeof edit?.statement !== 'string' || (edit.value !== undefined && typeof edit.value !== 'string')) {
+          throw new Error('Expected a statement and optional structured value.');
+        }
+        await facts.editAndApprove(id, { statement: edit.statement, value: edit.value });
+        return console.log(`Approved ${id}`);
       }
       case 'approve':
       case 'reject':
