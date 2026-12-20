@@ -2,6 +2,8 @@
 
 An assistant mistakes one booking for a lifelong preference. Correct it once, before your other assistants pick it up. Personal Memory is an open-source MCP server for one person, running locally or in your own AWS account.
 
+[![Personal Memory MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/hamishburke/personal-memory-public/badges/card.svg)](https://glama.ai/mcp/servers/hamishburke/personal-memory-public)
+
 [Try the interactive example](https://memory.hamishburke.com/#how-it-works) · [Connect Claude and ChatGPT](https://memory.hamishburke.com/docs/shared-ai-memory.html) · [Setup guide](https://memory.hamishburke.com/setup.html) · [Compare memory tools](https://memory.hamishburke.com/docs/open-source-ai-memory.html)
 
 ![An assistant suggests every weekday. The owner corrects it to Fridays before approval.](docs/images/example.png)
