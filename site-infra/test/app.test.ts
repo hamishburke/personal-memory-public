@@ -51,3 +51,21 @@ test('the pages have nothing inline that the content security policy would block
     assert.doesNotMatch(html, /\sstyle="|<style|\son\w+="|<script(?![^>]*\ssrc=)/, page);
   }
 });
+
+test('website logs stay under the report prefix and action requests can only go to this origin', () => {
+  const { site } = synth();
+  site.hasResourceProperties('AWS::CloudFront::Distribution', {
+    DistributionConfig: Match.objectLike({
+      Logging: Match.objectLike({ Prefix: 'personal-memory-site/' }),
+    }),
+  });
+  site.hasResourceProperties('AWS::CloudFront::ResponseHeadersPolicy', {
+    ResponseHeadersPolicyConfig: Match.objectLike({
+      SecurityHeadersConfig: Match.objectLike({
+        ContentSecurityPolicy: Match.objectLike({
+          ContentSecurityPolicy: Match.stringLikeRegexp("connect-src 'self';"),
+        }),
+      }),
+    }),
+  });
+});

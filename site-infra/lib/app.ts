@@ -10,6 +10,7 @@ export const DOMAIN: string | null = 'memory.hamishburke.com';
 /** Everything the page loads: its own files, plus Google Fonts. */
 const CSP = [
   "default-src 'none'",
+  "connect-src 'self'",
   "script-src 'self'",
   "style-src 'self' https://fonts.googleapis.com",
   'font-src https://fonts.gstatic.com',

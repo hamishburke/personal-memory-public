@@ -130,6 +130,7 @@ function copyControl(button) {
       await navigator.clipboard.writeText(source.textContent.trim());
       if (request !== version) return;
       label.textContent = 'Copied';
+      if (button.dataset.copy === 'setup-prompt') countAction('copy');
     } catch {
       if (request !== version) return;
       window.getSelection()?.selectAllChildren(source);
@@ -262,4 +263,16 @@ for (const table of document.querySelectorAll('.doc .scroll table')) {
   }
   table.classList.add('reflow');
   table.parentElement.removeAttribute('tabindex');
+}
+
+// Fixed event names only. Omit cookies, the page URL and any clipboard content.
+function countAction(action) {
+  if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  fetch('/action.txt?event=' + action, {
+    cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true,
+  }).catch(() => {});
+}
+
+for (const link of document.querySelectorAll('a[href="/setup.html"], a[href^="https://github.com/"]')) {
+  link.addEventListener('click', () => countAction(link.pathname === "/setup.html" ? 'setup' : 'github'));
 }
