@@ -2,10 +2,10 @@
   <div class="cover">
     <div class="object"><img src="/archive.webp" width="1254" height="1254" alt="The Personal Memory card file" fetchpriority="high"></div>
     <div class="cover-copy">
-      <h1 id="above-h">One memory for the AI apps you use.</h1>
-      <p>Personal Memory is an open-source MCP server you run in your own AWS account.</p>
-      <p>Approve a fact in one place and <a href="/docs/shared-ai-memory.html">Claude and ChatGPT can both look it up</a> when connected.</p>
-      <a class="primary" href="/setup.html">Set up your own <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
+      <h1 id="above-h">One shared memory. You approve the facts.</h1>
+      <p>An assistant suggests a fact. You can correct it before <a href="/docs/shared-ai-memory.html">connected apps like Claude and ChatGPT</a> look it up in your shared memory.</p>
+      <p>Personal Memory is an open-source MCP server. <a href="/docs/try-it-locally.html">Try it locally</a> or run it in your own AWS account.</p>
+      <a class="primary" href="/setup.html">Set up on AWS <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
     </div>
   </div>
 
@@ -33,7 +33,7 @@
               <p class="byline">You told <img src="/logos/claude.svg" width="20" height="20" alt=""><strong>Claude</strong></p>
               <blockquote>“Have it delivered on Friday. I work from home every Friday.”</blockquote>
               <p class="proposal">Claude suggests remembering</p>
-              <h3 class="fact" id="fact-1" tabindex="-1">Works from home on Fridays.</h3>
+              <h3 class="fact" id="fact-1" tabindex="-1">Works from home every weekday.</h3>
             </article>
             <article>
               <p class="byline">You told <img class="openai" src="/logos/openai.svg" width="42" height="42" alt=""><strong>ChatGPT</strong></p>
@@ -48,9 +48,16 @@
               <h3 class="fact" id="fact-3" tabindex="-1">Uses UK spelling in documentation.</h3>
             </article>
           </div>
+          <form id="correction" hidden autocomplete="off">
+            <label for="wording">Correct the example fact</label>
+            <textarea id="wording" rows="2" maxlength="1000" required spellcheck="false"></textarea>
+            <button class="primary" type="submit">Save and approve</button>
+            <button class="text-button" type="button" id="cancel-edit">Cancel</button>
+          </form>
           <div class="demo-actions" hidden>
             <div class="decide">
               <button type="button" class="primary" data-decide="approve"><svg class="icon" aria-hidden="true"><use href="/icons.svg#check"/></svg>Approve</button>
+              <button type="button" class="secondary" id="edit-fact">Edit</button>
               <button type="button" class="secondary" data-decide="reject"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg>Reject</button>
             </div>
             <div class="outcome" hidden>

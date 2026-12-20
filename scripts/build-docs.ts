@@ -178,7 +178,7 @@ const PAGES = [
       { '@type': 'WebPage', '@id': ORIGIN + '/#page', url: ORIGIN + '/', name: 'Personal Memory',
         isPartOf: { '@id': website['@id'] }, mainEntity: { '@id': software['@id'] } },
     ] }],
-    description: 'Share approved facts, notes and health summaries across AI apps with an open-source MCP server. Try it locally or host it in your own AWS account.',
+    description: 'Review and correct facts before connected AI apps recall them. Run this open-source MCP server locally or in your own AWS account.',
   },
   {
     path: '/setup.html',
@@ -225,7 +225,7 @@ export function renderLlms(all: Article[]) {
   }).join('\n\n');
   return `# Personal Memory
 
-> Personal Memory is an open-source, single-person store in your own AWS account. Connected MCP apps can look up facts, suggest changes, search shared notes and query health summaries and workouts. Only the owner approves facts. Raw inputs and fact history are append-only. AGPL-3.0.
+> Personal Memory is an open-source MCP server for one person, run locally or in your own AWS account. Connected MCP apps can look up facts, suggest changes, search shared notes and query health summaries and workouts. Only the owner approves facts. Raw inputs and fact history are append-only. AGPL-3.0.
 
 - [Home page](${ORIGIN}/): what it is
 - [Set it up](${ORIGIN}/setup.html): the short version

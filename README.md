@@ -1,10 +1,10 @@
 # Personal Memory
 
-An open-source MCP server for one person to share memory across AI apps. Try it locally with Node.js or run it in your own AWS account.
+An assistant mistakes one booking for a lifelong preference. Correct it once, before your other assistants pick it up. Personal Memory is an open-source MCP server for one person, running locally or in your own AWS account.
 
 [Try the interactive example](https://memory.hamishburke.com/#how-it-works) · [Connect Claude and ChatGPT](https://memory.hamishburke.com/docs/shared-ai-memory.html) · [Setup guide](https://memory.hamishburke.com/setup.html) · [Compare memory tools](https://memory.hamishburke.com/docs/open-source-ai-memory.html)
 
-![Interactive example showing a proposed work-from-home preference and the owner’s Approve and Reject buttons](docs/images/example.png)
+![An assistant suggests every weekday. The owner corrects it to Fridays before approval.](docs/images/example.png)
 
 Tell one app to include station names in your rail itineraries. It can suggest that preference through `propose_fact`. You review it. Once you approve it, another connected app can find the same fact ID with `search_memory`. Each app decides when to use its tools.
 
@@ -16,10 +16,14 @@ Use Node.js 22 or newer. No AWS account, model subscription or personal records 
 git clone https://github.com/hamishburke/personal-memory-public
 cd personal-memory-public
 npm ci
-npm run benchmark:memory
+npm run demo:memory
 ```
 
-Two MCP clients use ten synthetic records. The command prints the expected and actual matches for 18 searches and removes its temporary store. The [published run](https://memory.hamishburke.com/docs/recall-benchmark.html) found nine of twelve target records and correctly returned nothing in six other cases. Try changing “bicycle” to “cycling” to see where keyword retrieval falls short.
+Two MCP clients share a temporary folder. One suggests a window seat. The other sees nothing until a scripted owner corrects it to an aisle seat and approves it. After retraction the search is empty again. No model decides when to call a tool in this test.
+
+For an interactive review of a local store, run `PM_DATA_DIR="/absolute/private/folder" npm run review:memory` in your own terminal. Use the same folder as your stdio client. Only confirm decisions you want to keep. See the [comparison and release priorities](docs/competitive-review.md).
+
+Run `npm run benchmark:memory` for a separate retrieval test with ten synthetic records. The command prints the expected and actual matches for 18 searches and removes its temporary store. The [published run](https://memory.hamishburke.com/docs/recall-benchmark.html) found nine of twelve target records and correctly returned nothing in six other cases. Try changing “bicycle” to “cycling” to see where keyword retrieval falls short.
 
 | I want to… | Start here |
 |---|---|
