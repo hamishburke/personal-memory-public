@@ -20,6 +20,7 @@ import * as sns from 'aws-cdk-lib/aws-sns';
 import * as subs from 'aws-cdk-lib/aws-sns-subscriptions';
 import type { Construct } from 'constructs';
 import type { DeployConfig } from '../src/local/config.ts';
+import { checksToEnv } from '../src/monitor/freshness.ts';
 import { replicateTo } from './copy-stack.ts';
 import { FUNCTIONS, installRelease, type FunctionName, type Release } from './release.ts';
 
@@ -151,6 +152,7 @@ export class PersonalMemoryStack extends cdk.Stack {
     // Ingest writes raw and series; it never reads facts.
     bucket.grantPut(ingestFn, 'raw/apple-health/*');
     bucket.grantPut(ingestFn, 'raw/apple-health-shortcuts/*');
+    bucket.grantPut(ingestFn, 'raw/health-connect/*');
     bucket.grantPut(ingestFn, 'raw/transcripts/*');
     bucket.grantPut(ingestFn, 'raw/capture/*');
     bucket.grantPut(ingestFn, 'series/*');
@@ -178,7 +180,12 @@ export class PersonalMemoryStack extends cdk.Stack {
       timeout: cdk.Duration.seconds(60),
       logGroup: new logs.LogGroup(this, 'FreshnessLogs', { retention: logs.RetentionDays.ONE_MONTH, removalPolicy: cdk.RemovalPolicy.DESTROY }),
       // PM_REVIEW_URL, the link in the email, is added once the review surface is known (below).
-      environment: { ...common.environment, PM_ALERT_TOPIC: alerts.topicArn },
+      environment: {
+        ...common.environment,
+        PM_ALERT_TOPIC: alerts.topicArn,
+        // Only set when the owner chose: unset runs every check, as before.
+        ...(config.freshnessChecks ? { PM_FRESHNESS_CHECKS: checksToEnv(config.freshnessChecks) } : {}),
+      },
     });
     // Reads series rows and lists key names (raw objects are dated by their ULID); never reads raw bodies.
     // It also counts pending proposals so the owner learns there is something to review.
@@ -259,7 +266,7 @@ export class PersonalMemoryStack extends cdk.Stack {
     // Each has its own limit, so a flood on /mcp can't use up the morning's health push, or the reverse.
     const cfnStage = stage.node.defaultChild as apigw.CfnStage;
     const routeSettings: Record<string, { ThrottlingRateLimit: number; ThrottlingBurstLimit: number }> = {};
-    for (const path of ['/ingest/apple-health', '/ingest/shortcuts', '/ingest/shortcuts/upload', '/ingest/transcripts', '/ingest/capture']) {
+    for (const path of ['/ingest/apple-health', '/ingest/health-connect', '/ingest/shortcuts', '/ingest/shortcuts/upload', '/ingest/transcripts', '/ingest/capture']) {
       const routes = api.addRoutes({ path, methods: [apigw.HttpMethod.POST], integration: ingestIntegration });
       routeSettings[`POST ${path}`] = { ThrottlingRateLimit: 2, ThrottlingBurstLimit: 10 };
       for (const r of routes) cfnStage.addResourceDependency(r.node.defaultChild as apigw.CfnRoute); // a stage can't set limits for a route that doesn't exist
@@ -426,6 +433,7 @@ export class PersonalMemoryStack extends cdk.Stack {
         environment:{ PM_ORIGIN:site.apiEndpoint,PM_SESSIONS:sessions.tableName,PM_OWNER:config.webOwner,
           PM_UI_FN:ui.functionName,PM_MCP_FN:mcpFn.functionName,
           ...(installed?{PM_GOOGLE_CLIENT_ID:installed.googleClientId}:{}),
+          ...(config.oauthApps&&Object.keys(config.oauthApps).length?{PM_OAUTH_APPS:JSON.stringify(config.oauthApps)}:{}),
           ...(config.githubRepo&&config.githubRepoId?{PM_GITHUB_REPO:config.githubRepo,PM_GITHUB_REPO_ID:config.githubRepoId}:{}),
           ...(config.backupRepo&&config.backupRepoId?{PM_BACKUP_REPO:config.backupRepo,PM_BACKUP_REPO_ID:config.backupRepoId}:{}) },
       });
@@ -504,6 +512,7 @@ export class PersonalMemoryStack extends cdk.Stack {
     out('McpUrl', `${api.apiEndpoint}/mcp`);
     out('ReviewUrl', reviewUrl);
     out('HealthIngestUrl', `${api.apiEndpoint}/ingest/apple-health`);
+    out('HealthConnectUrl', `${api.apiEndpoint}/ingest/health-connect`);
     out('ShortcutsIngestUrl', `${api.apiEndpoint}/ingest/shortcuts`);
     out('ShortcutsUploadUrl', `${api.apiEndpoint}/ingest/shortcuts/upload`);
     out('CaptureUrl', `${api.apiEndpoint}/ingest/capture`);

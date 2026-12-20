@@ -66,7 +66,7 @@ describe('stack', () => {
     const keys = Object.values(t.findResources('AWS::ApiGatewayV2::Route')).map((r) => r.Properties.RouteKey).sort();
     expect(keys).toEqual([
       'ANY /', 'ANY /{proxy+}',
-      'DELETE /mcp', 'GET /mcp', 'POST /ingest/apple-health', 'POST /ingest/capture', 'POST /ingest/shortcuts',
+      'DELETE /mcp', 'GET /mcp', 'POST /ingest/apple-health', 'POST /ingest/capture', 'POST /ingest/health-connect', 'POST /ingest/shortcuts',
       'POST /ingest/shortcuts/upload', 'POST /ingest/transcripts', 'POST /mcp',
     ]);
     const stage = Object.values(t.findResources('AWS::ApiGatewayV2::Stage', { Properties: { DefaultRouteSettings: { ThrottlingBurstLimit: 20, ThrottlingRateLimit: 10 } } }))[0]!;
@@ -155,6 +155,7 @@ describe('stack', () => {
     const ingest = policies.find((p) => JSON.stringify(p).includes('raw/transcripts/*'))!;
     const s = JSON.stringify(ingest);
     expect(s).toContain('raw/apple-health-shortcuts/*');
+    expect(s).toContain('raw/health-connect/*');
     expect(s).not.toContain('facts/log');
     expect(s).not.toContain('dynamodb:');
     expect(s).not.toContain('s3:DeleteObject');
@@ -176,6 +177,8 @@ describe('stack', () => {
     expect(vars.PM_MCP_TOKENS).toBeUndefined();
     expect(vars.PM_INGEST_TOKENS).toBeUndefined();
     expect(vars.PM_OWNER_TOKENS).toBeUndefined();
+    // No freshnessChecks in the config: every check runs, so the variable is left out.
+    expect(vars.PM_FRESHNESS_CHECKS).toBeUndefined();
     // Without Google sign-in there is no dashboard, so the email links to the token review page.
     const reviewApi = Object.keys(t.findResources('AWS::ApiGatewayV2::Api')).find((k) => k.startsWith('ReviewApi'))!;
     expect(JSON.stringify(vars.PM_REVIEW_URL)).toContain(reviewApi);

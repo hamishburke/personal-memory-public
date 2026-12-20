@@ -2,7 +2,7 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, DeleteCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
 import { InvokeCommand, LambdaClient } from '@aws-sdk/client-lambda';
 import type { APIGatewayProxyStructuredResultV2 } from 'aws-lambda';
-import { googleIdentity, gateway, type Store, type RecordData } from '../web/access.ts';
+import { googleIdentity, gateway, parseOauthApps, type Store, type RecordData } from '../web/access.ts';
 import { lambdaHandler } from './lambda-adapter.ts';
 import { verifyReport } from '../web/reports.ts';
 import { json } from '../http/util.ts';
@@ -107,6 +107,7 @@ export const handler = lambdaHandler(async (req) => {
       verify: googleIdentity(googleId, process.env.PM_OWNER!),
       owner: (req) => dispatch(req),
       mcp: (req, label, binding) => dispatch(req, label, binding),
+      apps: parseOauthApps(process.env.PM_OAUTH_APPS),
     });
     return await app(req);
   } catch {

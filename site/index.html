@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Personal Memory: one place for what’s true about you</title>
-<meta name="description" content="Your facts, notes and health data, kept in your own AWS account. The AI apps you use can read it and suggest additions. You approve every fact.">
+<meta name="description" content="Your facts, health, notes, journal and conversations, kept in your own AWS account. Every app you use can read them and suggest more. You approve every fact.">
 <meta name="theme-color" content="#0E4634">
 <meta property="og:title" content="Personal Memory: one place for what’s true about you">
-<meta property="og:description" content="Your facts, notes and health data, kept in your own AWS account. The AI apps you use can read it and suggest additions. You approve every fact.">
+<meta property="og:description" content="Your facts, health, notes, journal and conversations, kept in your own AWS account. Every app you use can read them and suggest more. You approve every fact.">
 <meta property="og:image" content="https://memory.hamishburke.com/social.png">
 <meta property="og:url" content="https://memory.hamishburke.com/">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,12 +23,12 @@
 <header class="slab" id="top">
   <div class="inner">
     <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
-      <nav aria-label="Page"><a href="/build.html">Build on it</a><a href="#access">Who can do what</a><a href="#questions">Questions</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
+      <nav aria-label="Page"><a href="#works">What it works with</a><a href="/build.html">Build on it</a><a href="#access">Who can do what</a><a href="#questions">Questions</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
     </div>
     <div class="hero">
       <div class="lead">
         <h1 class="big">One place for what’s true about you</h1>
-        <p class="lede">Your facts, notes and health data, kept in your own AWS account. Claude, ChatGPT and whatever you use next can read it and suggest additions. You approve every fact.</p>
+        <p class="lede">Your facts, health, notes, journal and conversations, kept in your own AWS account. Every app you use can read them and suggest more. You approve every fact.</p>
         <a class="btn white large" href="/setup.html">Set it up</a>
       </div>
       <div>
@@ -38,7 +38,7 @@
           <li><div><p class="fact">Allergic to penicillin.</p><p class="note">Added by you</p></div></li>
           <li data-open><div class="from"><span class="dot logo openai"><img src="/logos/openai.svg" alt="" width="64" height="64"></span><div><p class="fact" id="fact-1" tabindex="-1">Works from home on Fridays.</p><p class="note">ChatGPT, from planning a delivery</p></div></div><div class="decide needs-js" hidden><button class="btn quiet" type="button" data-decide="reject" aria-describedby="fact-1">Reject</button><button class="btn" type="button" data-decide="approve" aria-describedby="fact-1">Approve</button></div></li>
           <li data-open><div class="from"><span class="dot logo"><img src="/logos/claude.svg" alt="" width="64" height="64"></span><div><p class="fact" id="fact-2" tabindex="-1">Saving for a trip to Japan.</p><p class="note">Claude, from something you told it</p></div></div><div class="decide needs-js" hidden><button class="btn quiet" type="button" data-decide="reject" aria-describedby="fact-2">Reject</button><button class="btn" type="button" data-decide="approve" aria-describedby="fact-2">Approve</button></div></li>
-          <li data-open><div class="from"><span class="dot logo"><img src="/logos/claude.svg" alt="" width="64" height="64"></span><div><p class="fact" id="fact-3" tabindex="-1">Doesn’t like mornings.</p><p class="note">Claude, a guess from one late start</p></div></div><div class="decide needs-js" hidden><button class="btn quiet" type="button" data-decide="reject" aria-describedby="fact-3">Reject</button><button class="btn" type="button" data-decide="approve" aria-describedby="fact-3">Approve</button></div></li>
+          <li data-open><div class="from"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg></span><div><p class="fact" id="fact-3" tabindex="-1">Doesn’t like mornings.</p><p class="note">A coding assistant, a guess from one late start</p></div></div><div class="decide needs-js" hidden><button class="btn quiet" type="button" data-decide="reject" aria-describedby="fact-3">Reject</button><button class="btn" type="button" data-decide="approve" aria-describedby="fact-3">Approve</button></div></li>
         </ul>
       </div>
     </div>
@@ -46,14 +46,69 @@
 </header>
 
 <main id="main" tabindex="-1" class="wrap">
-<section aria-label="What connects to it">
-  <ul class="plugs">
-    <li><span class="dot logo"><img src="/logos/claude.svg" alt="" width="64" height="64"></span><span><strong>Claude</strong><span class="muted">Reads, and suggests facts</span></span></li>
-    <li><span class="dot logo openai"><img src="/logos/openai.svg" alt="" width="64" height="64"></span><span><strong>ChatGPT</strong><span class="muted">Reads, and suggests facts</span></span></li>
-    <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg></span><span><strong>Claude Code</strong><span class="muted">Also saves its transcripts</span></span></li>
-    <li><span class="dot logo app"><img src="/logos/apple-health.png" alt="" width="64" height="64"></span><span><strong>Apple Health</strong><span class="muted">Sends the data you choose</span></span></li>
-    <li><span class="dot open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span><strong>Anything you build</strong><span class="muted">A skill shows you how</span></span></li>
-  </ul>
+<section id="works" class="section near stack" aria-labelledby="works-h">
+  <div class="row end"><h2 id="works-h">Works with what you already use</h2><p>Connect the apps you use and send in what you want kept. Your phone, your assistants and your notes all end up in one place.</p></div>
+  <div class="works">
+    <div class="card group"><div class="group-head"><span class="dot logo"><img src="/logos/mcp.svg" alt="" width="64" height="64"></span><h3>AI apps</h3></div>
+      <ul>
+        <li><strong>Claude</strong><span class="muted">Web, desktop, phone and Claude Duet</span></li>
+        <li><strong>ChatGPT</strong><span class="muted">On plans with developer mode</span></li>
+        <li><strong>Claude Code, Codex, Gemini CLI</strong><span class="muted">With a key, or by signing in where the app offers it</span></li>
+        <li><strong>Cursor, VS Code, Antigravity</strong><span class="muted">With a key, or by signing in where the app offers it</span></li>
+        <li><strong>Hermes Agent and other MCP apps</strong><span class="muted">With a key, on your computer or in the cloud</span></li>
+      </ul></div>
+    <div class="card group"><div class="group-head"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg></span><h3>Phones and health</h3></div>
+      <ul>
+        <li><strong>Apple Health on iPhone</strong><span class="muted">A Shortcut, or Health Auto Export</span></li>
+        <li><strong>Health Connect on Android</strong><span class="muted">Through the Health Connect Webhook app</span></li>
+        <li><strong>Workouts</strong><span class="muted">From any of these, or anything that can send them</span></li>
+        <li><strong>Watches, rings and scales</strong><span class="muted">Through your phone, or their own exports</span></li>
+      </ul></div>
+    <div class="card group"><div class="group-head"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.5L18 6.5V21H6zM9 11h6M9 15h6M9 18.5h3.5"/></svg></span><h3>Notes and writing</h3></div>
+      <ul>
+        <li><strong>Obsidian</strong><span class="muted">New and changed notes, synced on a schedule</span></li>
+        <li><strong>Journals and notes folders</strong><span class="muted">Any folder of Markdown or text</span></li>
+        <li><strong>Links and pages</strong><span class="muted">From the share sheet on iPhone or Android</span></li>
+      </ul></div>
+    <div class="card group"><div class="group-head"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg></span><h3>Conversations</h3></div>
+      <ul>
+        <li><strong>Claude Code</strong><span class="muted">Every session, saved as it ends</span></li>
+        <li><strong>Other coding assistants</strong><span class="muted">One command per session</span></li>
+        <li><strong>Claude and ChatGPT</strong><span class="muted">A summary, whenever you ask for one</span></li>
+      </ul></div>
+    <div class="card group open"><div class="group-head"><span class="dot open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><h3>Anything else</h3></div>
+      <p>Bank exports, reading highlights, home sensors. Describe what you want to keep, and a skill in the code shows your coding assistant how to build the importer.</p>
+      <a class="btn quiet" href="/build.html">Build your own</a></div>
+  </div>
+</section>
+
+<section id="paths" class="section stack" aria-labelledby="paths-h">
+  <div class="row end"><h2 id="paths-h">Set up for your phone</h2><p>A coding assistant sets up the store and asks which of these you have.</p></div>
+  <div class="paths">
+    <div class="tabs needs-js" role="group" aria-label="Phone" hidden><button type="button" aria-pressed="true" data-panel="iphone">iPhone</button><button type="button" aria-pressed="false" data-panel="android">Android</button><button type="button" aria-pressed="false" data-panel="none">No phone</button></div>
+    <div id="panel-iphone" class="card">
+      <h3 class="needs-nojs">iPhone</h3>
+      <ol class="list steps">
+        <li><span class="dot small">1</span><span><strong>Health</strong><span class="muted">A Shortcut sends Apple Health every morning: steps, sleep, heart, weight or any other type.</span></span></li>
+        <li><span class="dot small">2</span><span><strong>Notes and links</strong><span class="muted">A second Shortcut in the share sheet saves anything you share to it.</span></span></li>
+        <li><span class="dot small">3</span><span><strong>Apps</strong><span class="muted">Claude and ChatGPT on the phone use the connector you add on the web.</span></span></li>
+      </ol></div>
+    <div id="panel-android" class="card">
+      <h3 class="needs-nojs">Android</h3>
+      <ol class="list steps">
+        <li><span class="dot small">1</span><span><strong>Health</strong><span class="muted">The Health Connect Webhook app sends steps, sleep, heart, weight and workouts from Health Connect.</span></span></li>
+        <li><span class="dot small">2</span><span><strong>Notes and links</strong><span class="muted">An automation app such as HTTP Shortcuts or Tasker saves what you share to it.</span></span></li>
+        <li><span class="dot small">3</span><span><strong>Apps</strong><span class="muted">Claude and ChatGPT on the phone use the connector you add on the web.</span></span></li>
+      </ol></div>
+    <div id="panel-none" class="card">
+      <h3 class="needs-nojs">No phone</h3>
+      <ol class="list steps">
+        <li><span class="dot small">1</span><span><strong>Apps</strong><span class="muted">Your assistants read and suggest facts from any computer.</span></span></li>
+        <li><span class="dot small">2</span><span><strong>Notes</strong><span class="muted">A folder sync keeps your Obsidian vault or journal in step.</span></span></li>
+        <li><span class="dot small">3</span><span><strong>Review</strong><span class="muted">Approve facts on the dashboard in any browser.</span></span></li>
+      </ol></div>
+  </div>
+  <a class="btn" href="/setup.html">Set it up</a>
 </section>
 
 <section class="section row" aria-labelledby="above-h">
@@ -85,20 +140,6 @@
     <div><h3>Originals, as they arrived</h3><p>Health readings, notes and conversations are stored before anything interprets them. The running service has no permission to delete them.</p></div>
     <div><h3>Nothing locked in</h3><p>Everything is in open file formats, in your own storage. You can read it without this software, or point something else at it.</p></div>
   </div>
-</section>
-
-<section id="sources" class="section row" aria-labelledby="sources-h">
-  <div class="lead">
-    <h2 id="sources-h">Bring in anything you like</h2>
-    <p class="lede">A few sources have a guide to follow. For anything else, tell your coding assistant what you want to keep. A skill in the code shows it how to build, test and deploy the importer.</p>
-    <a class="btn quiet" href="/build.html">Build your own</a>
-  </div>
-  <ul class="wide card list">
-    <li><span class="dot logo app"><img src="/logos/apple-health.png" alt="" width="64" height="64"></span><span><strong>Apple Health</strong><span class="muted">Steps, sleep, heart, weight or any other type, sent by a Shortcut you set up once</span></span></li>
-    <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg></span><span><strong>Your iPhone’s share sheet</strong><span class="muted">Links, notes and pages</span></span></li>
-    <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg></span><span><strong>Coding assistants</strong><span class="muted">Claude Code sessions save themselves. Others can send theirs with one command.</span></span></li>
-    <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3"/></svg></span><span><strong>Yours</strong><span class="muted">Reading highlights, bank statements, home sensors</span></span></li>
-  </ul>
 </section>
 
 <section id="outlast" class="section stack" aria-labelledby="outlast-h">
@@ -134,7 +175,7 @@
     <div><h3>What will AWS cost me?</h3><p>It depends how much you use it, and AWS bills you directly. AWS can email you as spending nears a monthly limit, which is US$5 unless you change it. The email is a warning and doesn’t stop the spending.</p></div>
     <div><h3>How do I get my data out?</h3><p>It’s already in your account. Facts export as JSON Lines, and the originals are compressed files you can read without this software.</p></div>
     <div><h3>What if you stop developing it?</h3><p>Yours keeps working. It runs in your account and doesn’t depend on any server of ours.</p></div>
-    <div><h3>What is MCP?</h3><p>Model Context Protocol, an open standard for connecting AI apps to outside data. Claude and ChatGPT both support it. It’s one way to reach your records, not the only one.</p></div>
+    <div><h3>What is MCP?</h3><p>Model Context Protocol, an open standard for connecting AI apps to outside data. Claude, ChatGPT and most coding assistants support it. It’s one way to reach your records, not the only one.</p></div>
   </div>
 </section>
 </main>

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
@@ -6,6 +6,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { pushTranscript, runUploads, uploadDecision } from '../hooks/push-transcript.mjs';
+import { pushFolder } from '../hooks/push-folder.mjs';
 import { sha256Hex } from '../src/core/auth.ts';
 import { collect } from '../src/storage/blob.ts';
 import { rebuildHealthSeries } from '../src/ingest/health.ts';
@@ -414,6 +415,78 @@ describe('sleep over MCP', () => {
     expect(res.nights).toEqual([expect.objectContaining({ night: '2026-12-02', start: '2026-12-01 23:00:00', asleepHours: 5.5, awakeHours: 0.25 })]);
     // A day range that excludes the wake-up date excludes the night.
     expect((await call(client, 'query_health', { metric: 'sleep_analysis', from: '2026-12-01', to: '2026-12-01' })).json().nights).toEqual([]);
+    await client.close();
+  });
+});
+
+describe('Android Health Connect ingest', () => {
+  const hc = readFileSync(new URL('./fixtures/health-connect-sample.json', import.meta.url));
+  const post = (query: string, body: Uint8Array | string) =>
+    fetch(`${url}/ingest/health-connect${query}`, { method: 'POST', headers: { authorization: `Bearer ${INGEST_TOKEN}`, 'content-type': 'application/json' }, body });
+
+  it('dry run reports what it understood and stores nothing', async () => {
+    const { blobs } = localDeps(root);
+    const before = (await collect(blobs.list(''))).length;
+    const r = (await (await post('?dryRun=1', hc)).json()) as Record<string, unknown>;
+    expect(r).toMatchObject({ dryRun: true, workouts: 1, rawKey: '', seriesKeys: [] });
+    expect((await collect(blobs.list(''))).length).toBe(before);
+  });
+
+  it('stores raw, then steps, sleep and workouts read back over MCP like Apple Health', async () => {
+    const r = (await (await post('', hc)).json()) as { rawKey: string; metrics: number; workouts: number };
+    expect(r.rawKey).toMatch(/^raw\/health-connect\//);
+    expect(r.workouts).toBe(1);
+    const client = await connect();
+    const steps = (await call(client, 'query_health', { metric: 'step_count', from: '2026-11-05', to: '2026-11-05' })).json();
+    expect(steps.days).toEqual([expect.objectContaining({ day: '2026-11-05', sum: 5000 })]);
+    const sleep = (await call(client, 'query_health', { metric: 'sleep_analysis', from: '2026-11-05', to: '2026-11-05' })).json();
+    expect(sleep.nights).toEqual([expect.objectContaining({ night: '2026-11-05', asleepHours: 7, awakeHours: 0.5 })]);
+    const workouts = (await call(client, 'query_workouts', { from: '2026-11-05', to: '2026-11-05' })).json();
+    expect(workouts.map((w: { name: string }) => w.name)).toContain('Running');
+    await client.close();
+  });
+
+  it('survives a rebuild from raw', async () => {
+    const deps = localDeps(root);
+    await rebuildHealthSeries(deps);
+    const rows = await deps.series.queryMetrics({ metric: 'step_count', fromMs: Date.parse('2026-11-04T00:00:00Z'), toMs: Date.parse('2026-11-06T00:00:00Z') });
+    expect(rows.reduce((a, r) => a + (r.qty ?? 0), 0)).toBe(5000);
+  });
+
+  it('needs an ingest key', async () => {
+    expect((await fetch(`${url}/ingest/health-connect`, { method: 'POST', body: '{}' })).status).toBe(401);
+    expect((await fetch(`${url}/ingest/health-connect`, { method: 'POST', headers: { authorization: `Bearer ${MCP_TOKEN}` }, body: '{}' })).status).toBe(401);
+  });
+});
+
+describe('a folder of notes', () => {
+  it('sends new and changed notes once, skipping dot-folders and folders you name, and apps can find them', async () => {
+    const vault = tempDir();
+    const stateDir = tempDir();
+    mkdirSync(join(vault, 'Daily'), { recursive: true });
+    mkdirSync(join(vault, '.obsidian'), { recursive: true });
+    mkdirSync(join(vault, 'Private'), { recursive: true });
+    writeFileSync(join(vault, 'Daily', '2026-11-20.md'), 'Walked to the harbour before work. Zephyrine bakery was shut.');
+    writeFileSync(join(vault, 'Reading list.md'), 'Finish the book about lighthouses.');
+    writeFileSync(join(vault, '.obsidian', 'app.json'), '{}');
+    writeFileSync(join(vault, 'Private', 'secret.md'), 'not for the store');
+    writeFileSync(join(vault, 'image.png'), 'x');
+    const opts = { url, token: INGEST_TOKEN, dir: vault, source: 'obsidian', skip: ['Private'], stateDir, delayMs: 0, log: () => {} };
+
+    const dry = await pushFolder({ ...opts, dryRun: true });
+    expect(dry.sent).toEqual(['Daily/2026-11-20.md', 'Reading list.md']);
+    expect((await pushFolder(opts)).sent).toEqual(['Daily/2026-11-20.md', 'Reading list.md']);
+
+    // Nothing changed, so nothing is sent again.
+    expect(await pushFolder(opts)).toMatchObject({ sent: [], unchanged: 2 });
+    writeFileSync(join(vault, 'Reading list.md'), 'Finish the book about lighthouses. Then the one about tides.');
+    expect((await pushFolder(opts)).sent).toEqual(['Reading list.md']);
+
+    const client = await connect();
+    const found = (await call(client, 'search_captures', { query: 'Zephyrine' })).text;
+    expect(found).toContain('Daily/2026-11-20');
+    expect(found).toContain('obsidian');
+    expect((await call(client, 'search_captures', { query: 'not for the store' })).text).not.toContain('secret');
     await client.close();
   });
 });

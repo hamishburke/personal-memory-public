@@ -27,8 +27,17 @@ import { loadConfig } from '../src/local/config.ts';
 const write = process.argv.includes('--write');
 const cfg = loadConfig();
 const tokens = JSON.parse(readFileSync(join(homedir(), '.config/personal-memory/tokens.json'), 'utf8')) as Record<string, string>;
-const mcpToken = tokens['mcp:claude-code']!;
-const ingestToken = tokens['ingest:claude-code-hook']!;
+// Which saved keys to check with. The defaults match the README; a store set up
+// without Claude Code names its own, e.g. PM_LIVE_MCP_KEY=codex PM_LIVE_INGEST_KEY=android.
+const mcpLabel = process.env.PM_LIVE_MCP_KEY || 'claude-code';
+const ingestLabel = process.env.PM_LIVE_INGEST_KEY || 'claude-code-hook';
+const mcpToken = tokens[`mcp:${mcpLabel}`];
+const ingestToken = tokens[`ingest:${ingestLabel}`];
+if (!mcpToken || !ingestToken) {
+  const missing = [!mcpToken && `mcp:${mcpLabel}`, !ingestToken && `ingest:${ingestLabel}`].filter(Boolean).join(' and ');
+  console.error(`No saved key named ${missing}. Set PM_LIVE_MCP_KEY and PM_LIVE_INGEST_KEY to the labels you used with "pm tokens new".`);
+  process.exit(1);
+}
 
 const res = await new CloudFormationClient({ region: cfg.region }).send(new DescribeStacksCommand({ StackName: cfg.stackName }));
 const out = Object.fromEntries((res.Stacks?.[0]?.Outputs ?? []).map((o) => [o.OutputKey, o.OutputValue])) as Record<string, string>;
@@ -83,7 +92,7 @@ if (write) {
   // Health Auto Export date format, in UTC.
   const haeDate = `${now.getUTCFullYear()}-${pad(now.getUTCMonth() + 1)}-${pad(now.getUTCDate())} ${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}:${pad(now.getUTCSeconds())} +0000`;
   const payload = { data: { metrics: [{ name: 'pm_deploy_check', units: 'count', data: [{ date: haeDate, qty: 1, source: 'live-check' }] }], workouts: [] } };
-  const [ing, ingMs] = await timed(() => fetch(`${api}/ingest/apple-health`, { method: 'POST', headers: { authorization: `Bearer ${tokens['ingest:iphone']}`, 'content-type': 'application/json' }, body: JSON.stringify(payload) }));
+  const [ing, ingMs] = await timed(() => fetch(`${api}/ingest/apple-health`, { method: 'POST', headers: { authorization: `Bearer ${tokens['ingest:iphone'] ?? ingestToken}`, 'content-type': 'application/json' }, body: JSON.stringify(payload) }));
   const ingBody = (await ing.json()) as { metrics?: number; rawKey?: string; seriesKeys?: string[] };
   check('health ingest writes raw (KMS) and Parquet', ing.status === 200 && ingBody.metrics === 1 && ingBody.seriesKeys?.length === 1, `${ingMs} ms, ${ingBody.rawKey}`);
   const today = now.toISOString().slice(0, 10);

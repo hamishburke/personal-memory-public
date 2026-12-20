@@ -1,4 +1,4 @@
-import type { SeriesRow } from '../core/types.ts';
+import type { SeriesRow, WorkoutRow } from '../core/types.ts';
 import { type NormalisedHealth, parseHaeDate } from './health-auto-export.ts';
 
 /**
@@ -14,8 +14,14 @@ import { type NormalisedHealth, parseHaeDate } from './health-auto-export.ts';
  * and newline-delimited JSON samples (metric/unit then come from the query
  * string), because how Shortcuts serialises lists and numbers varies.
  * Dates must be ISO 8601 with an offset (Shortcuts: Format Date → ISO 8601).
+ *
+ * Workouts can come alongside, from a Shortcut, an Android automation or a
+ * script, with or without metrics (v4):
+ *
+ *   { "workouts": [{ "name": "Run", "start": "…+13:00", "end": "…+13:00",
+ *                    "distance_km": 5.2, "active_energy_kcal": 410, "avg_heart_rate": 151, "source": "Watch" }] }
  */
-export const SHORTCUTS_NORMALISER_VERSION = 'shortcuts-v3';
+export const SHORTCUTS_NORMALISER_VERSION = 'shortcuts-v4';
 
 /** Shortcuts' Health type names → the Health Auto Export names used elsewhere. */
 const TYPE_NAMES: Record<string, string> = {
@@ -192,10 +198,52 @@ export function parseShortcutsBody(text: string, defaults: ShortcutsDefaults): G
   return g ? [g] : [];
 }
 
+const numberOf = (v: unknown): number | null => parseValue(v).qty;
+
+/** Workouts sent beside (or instead of) metrics, in a plain shape any sender can build. */
+export function parseWorkouts(text: string, ingestId: string, out: NormalisedHealth): void {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text.trim());
+  } catch {
+    return;
+  }
+  if (!isObj(parsed) || !Array.isArray(parsed.workouts)) return;
+  for (const w of parsed.workouts) {
+    if (!isObj(w)) {
+      out.skipped.push({ reason: 'workout is not a JSON object', sample: JSON.stringify(w)?.slice(0, 200) ?? '' });
+      continue;
+    }
+    const startMs = parseHaeDate(w.start ?? w.startDate);
+    const endMs = parseHaeDate(w.end ?? w.endDate);
+    const name = typeof w.name === 'string' && w.name.trim() ? w.name.trim() : typeof w.type === 'string' && w.type.trim() ? w.type.trim() : 'Workout';
+    if (startMs === null || endMs === null || endMs < startMs) {
+      out.skipped.push({ reason: `workout ${name}: start and end must be ISO 8601 with an offset`, sample: JSON.stringify(w).slice(0, 200) });
+      continue;
+    }
+    const minutes = numberOf(w.duration_minutes);
+    const row: WorkoutRow = {
+      workoutId: typeof w.id === 'string' && w.id ? w.id : `${name}|${startMs}`,
+      name,
+      startMs,
+      endMs,
+      durationS: numberOf(w.duration_seconds) ?? (minutes === null ? null : minutes * 60) ?? (endMs - startMs) / 1000,
+      activeEnergyKcal: numberOf(w.active_energy_kcal ?? w.energy_kcal ?? w.calories),
+      distanceKm: numberOf(w.distance_km) ?? ((m) => (m === null ? null : m / 1000))(numberOf(w.distance_meters)),
+      avgHeartRate: numberOf(w.avg_heart_rate),
+      source: typeof w.source === 'string' ? w.source : '',
+      fields: JSON.stringify(w),
+      ingestId,
+    };
+    out.workouts.push(row);
+  }
+}
+
 export function normaliseShortcuts(text: string, ingestId: string, defaults: ShortcutsDefaults = {}): NormalisedHealth {
   const out: NormalisedHealth = { metrics: [], workouts: [], skipped: [] };
+  parseWorkouts(text, ingestId, out);
   const groups = parseShortcutsBody(text, defaults);
-  if (groups.length === 0) out.skipped.push({ reason: 'body has no samples', sample: text.slice(0, 200) });
+  if (groups.length === 0 && out.workouts.length === 0) out.skipped.push({ reason: 'body has no samples', sample: text.slice(0, 200) });
   for (const g of groups) {
     const metric = typeof g.metric === 'string' ? metricName(g.metric) : null;
     if (!metric) {

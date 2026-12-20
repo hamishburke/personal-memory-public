@@ -43,3 +43,18 @@ for (const button of document.querySelectorAll('[data-copy]')) {
     setTimeout(() => { button.textContent = 'Copy prompt'; }, 2000);
   });
 }
+
+// Tabbed panels (the phone paths). Without JavaScript every panel shows, each under its own heading.
+for (const group of document.querySelectorAll('.tabs')) {
+  const tabs = [...group.querySelectorAll('[data-panel]')];
+  if (!tabs.length) continue;
+  const show = (tab) => {
+    for (const other of tabs) {
+      other.setAttribute('aria-pressed', String(other === tab));
+      $(`panel-${other.dataset.panel}`).hidden = other !== tab;
+    }
+  };
+  for (const tab of tabs) tab.addEventListener('click', () => show(tab));
+  for (const heading of group.parentElement.querySelectorAll('.needs-nojs')) heading.hidden = true;
+  show(tabs.find((t) => t.getAttribute('aria-pressed') === 'true') ?? tabs[0]);
+}

@@ -26,6 +26,12 @@ export interface DeployConfig {
   /** Explicit Google owner allowlist. Omit to leave hosted access out of the stack. */
   webOwner?: string;
   /**
+   * Other web apps that may sign in with Google, by label and exact https return
+   * address, e.g. {"cursor-web": "https://www.cursor.com/agents/mcp/oauth/callback"}.
+   * Claude, ChatGPT and apps on your own computer (loopback addresses) need no entry.
+   */
+  oauthApps?: Record<string, string>;
+  /**
    * Optional GitHub repos shown on the dashboard. The numeric ids let the hosted
    * dashboard accept status reports from those repos' own workflows. Reports are
    * refused unless both the name and the id are set. Both repos must be private.
@@ -41,6 +47,13 @@ export interface DeployConfig {
   secondCopy?: { account: string; region: string; bucketArn?: string; keyArn?: string };
   /** Where freshness alerts and alarms are emailed. Optional; SNS asks you to confirm it once. */
   alertEmail?: string;
+  /**
+   * Which daily freshness checks to run, by name (src/monitor/freshness.ts):
+   * shortcuts-push, steps, sleep, transcripts, and health-connect-push. Leave it
+   * out to run the first four.
+   * Each assumes a source, so drop the ones you don't use, or alerts arrive daily.
+   */
+  freshnessChecks?: string[];
   /** Monthly spending alert for this deployment's region, in USD (default 5, 0 turns it off). Needs alertEmail. */
   monthlyBudgetUsd?: number;
 }

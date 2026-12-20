@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-11-05T19:00:00.123Z",
+  "app_version": "1.2.3",
+  "timezone": "Pacific/Auckland",
+  "steps": [
+    { "count": 4200, "start_time": "2026-11-05T08:00:00+13:00", "end_time": "2026-11-05T09:00:00+13:00", "metadata": { "data_origin": "com.example.fitness", "id": "s1" } },
+    { "count": 800, "start_time": "2026-11-05T12:00:00+13:00", "end_time": "2026-11-05T12:30:00+13:00", "metadata": { "data_origin": "com.example.fitness", "id": "s2" } }
+  ],
+  "heart_rate": [
+    { "bpm": 64, "time": "2026-11-05T08:15:00+13:00" },
+    { "time": "2026-11-05T09:15:00Z", "avg": 72, "min": 68, "max": 80, "bpm": 72 }
+  ],
+  "sleep": [
+    { "session_end_time": "2026-11-05T06:30:00+13:00", "duration_seconds": 27000,
+      "stages": [
+        { "stage": "light", "start_time": "2026-11-04T23:00:00+13:00", "end_time": "2026-11-05T02:00:00+13:00", "duration_seconds": 10800 },
+        { "stage": "deep", "start_time": "2026-11-05T02:00:00+13:00", "end_time": "2026-11-05T03:30:00+13:00", "duration_seconds": 5400 },
+        { "stage": "rem", "start_time": "2026-11-05T03:30:00+13:00", "end_time": "2026-11-05T06:00:00+13:00", "duration_seconds": 9000 },
+        { "stage": "awake", "start_time": "2026-11-05T06:00:00+13:00", "end_time": "2026-11-05T06:30:00+13:00", "duration_seconds": 1800 }
+      ] }
+  ],
+  "exercise": [
+    { "type": "running", "start_time": "2026-11-05T17:00:00+13:00", "end_time": "2026-11-05T17:40:00+13:00", "duration_seconds": 2400, "distance_meters": 6500, "metadata": { "data_origin": "com.example.fitness", "id": "run-1" } }
+  ],
+  "weight": [ { "kilograms": 74.2, "time": "2026-11-05T07:00:00+13:00" } ],
+  "distance": [ { "meters": 5200, "start_time": "2026-11-05T08:00:00+13:00", "end_time": "2026-11-05T09:00:00+13:00" } ],
+  "blood_pressure": [ { "systolic": 118, "diastolic": 76, "time": "2026-11-05T07:05:00+13:00" } ],
+  "mindfulness": [ { "session_type": "meditation", "title": "Private title", "notes": "private notes", "start_time": "2026-11-05T21:00:00+13:00", "end_time": "2026-11-05T21:10:00+13:00", "duration_seconds": 600 } ],
+  "menstruation_flow": [ { "flow": 2, "time": "2026-11-05T07:00:00+13:00" } ],
+  "nutrition": [ { "name": "Lunch", "calories": 650, "start_time": "2026-11-05T12:30:00+13:00", "end_time": "2026-11-05T12:45:00+13:00" } ],
+  "deleted": [ { "type": "steps", "id": "old" } ]
+}

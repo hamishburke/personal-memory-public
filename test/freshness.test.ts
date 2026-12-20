@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ulid } from 'ulid';
-import { checkFreshness, DEFAULT_CHECKS, formatReport, type FreshnessCheck } from '../src/monitor/freshness.ts';
+import { checkFreshness, checksFromEnv, checksToEnv, DEFAULT_CHECKS, formatReport, selectChecks, type FreshnessCheck } from '../src/monitor/freshness.ts';
 import { rawKey } from '../src/storage/raw.ts';
 import { localDeps } from '../src/local/deps.ts';
 import { tempDir } from './helpers.ts';
@@ -102,5 +102,42 @@ describe('freshness check', () => {
     expect(body).toContain('steps: ok');
     expect(body).toMatch(/Shortcut/);
     expect(subject.length).toBeLessThan(100); // SNS email subjects must stay under 100 characters
+  });
+});
+
+describe('choosing freshness checks', () => {
+  const names = (checks: FreshnessCheck[]) => checks.map((c) => c.name);
+
+  it('runs every check unless the owner chose some', () => {
+    expect(names(selectChecks())).toEqual(['shortcuts-push', 'steps', 'sleep', 'transcripts']);
+    expect(names(checksFromEnv(undefined))).toEqual(names(DEFAULT_CHECKS));
+  });
+
+  it('keeps only the chosen checks, for a store without an iPhone or without Claude Code', () => {
+    expect(names(selectChecks(['transcripts']))).toEqual(['transcripts']);
+    expect(names(selectChecks(['sleep', 'steps']))).toEqual(['steps', 'sleep']);
+  });
+
+  it('an empty list runs none, so only waiting proposals are emailed', async () => {
+    expect(selectChecks([])).toEqual([]);
+    expect(checksToEnv([])).toBe('none');
+    expect(checksFromEnv('none')).toEqual([]);
+    const report = await checkFreshness(await seed({}), { now: NOW, timeZone: TZ, checks: [] });
+    expect(report.stale).toEqual([]);
+  });
+
+  it('offers a Health Connect check that only runs when named', () => {
+    expect(names(selectChecks())).not.toContain('health-connect-push');
+    expect(names(selectChecks(['health-connect-push', 'transcripts']))).toEqual(['transcripts', 'health-connect-push']);
+  });
+
+  it('round-trips through the Lambda environment', () => {
+    expect(checksToEnv(['transcripts', 'steps'])).toBe('steps,transcripts');
+    expect(names(checksFromEnv('steps,transcripts'))).toEqual(['steps', 'transcripts']);
+  });
+
+  it('refuses a name it does not know, so a typo does not silence an alert', () => {
+    expect(() => selectChecks(['step'])).toThrow(/Unknown freshness check: step/);
+    expect(() => checksFromEnv('shortcuts-push,nope')).toThrow(/nope/);
   });
 });

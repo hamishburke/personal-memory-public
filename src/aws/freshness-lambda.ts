@@ -1,5 +1,5 @@
 import { PublishCommand, SNSClient } from '@aws-sdk/client-sns';
-import { checkFreshness, formatReport } from '../monitor/freshness.ts';
+import { checkFreshness, checksFromEnv, formatReport } from '../monitor/freshness.ts';
 import { awsDeps } from './env.ts';
 
 const env = awsDeps();
@@ -13,7 +13,7 @@ const sns = new SNSClient({ region: env.region });
 export async function handler(event: { notify?: 'always' } = {}) {
   const report = await checkFreshness(
     { blobs: env.blobs, series: env.series, facts: env.facts() },
-    { timeZone: env.timeZone, reviewUrl: process.env.PM_REVIEW_URL },
+    { timeZone: env.timeZone, reviewUrl: process.env.PM_REVIEW_URL, checks: checksFromEnv(process.env.PM_FRESHNESS_CHECKS) },
   );
   // Counts and ages only, never health values.
   console.log(JSON.stringify({ stale: report.stale, pendingProposals: report.pendingProposals, ages: Object.fromEntries(report.results.map((r) => [r.name, r.ageHours])) }));
