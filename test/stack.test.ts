@@ -66,7 +66,7 @@ describe('stack', () => {
     const keys = Object.values(t.findResources('AWS::ApiGatewayV2::Route')).map((r) => r.Properties.RouteKey).sort();
     expect(keys).toEqual([
       'ANY /', 'ANY /{proxy+}',
-      'DELETE /mcp', 'GET /mcp', 'POST /ingest/apple-health', 'POST /ingest/capture', 'POST /ingest/shortcuts',
+      'DELETE /mcp', 'GET /mcp', 'POST /ingest/apple-health', 'POST /ingest/capture', 'POST /ingest/health-connect', 'POST /ingest/shortcuts',
       'POST /ingest/shortcuts/upload', 'POST /ingest/transcripts', 'POST /mcp',
     ]);
     const stage = Object.values(t.findResources('AWS::ApiGatewayV2::Stage', { Properties: { DefaultRouteSettings: { ThrottlingBurstLimit: 20, ThrottlingRateLimit: 10 } } }))[0]!;
@@ -155,6 +155,7 @@ describe('stack', () => {
     const ingest = policies.find((p) => JSON.stringify(p).includes('raw/transcripts/*'))!;
     const s = JSON.stringify(ingest);
     expect(s).toContain('raw/apple-health-shortcuts/*');
+    expect(s).toContain('raw/health-connect/*');
     expect(s).not.toContain('facts/log');
     expect(s).not.toContain('dynamodb:');
     expect(s).not.toContain('s3:DeleteObject');

@@ -32,8 +32,7 @@
     <div class="task-body"><ul>
       <li>An AWS account, in any region it can use. On AWS’s Free plan, the account closes after six months or when the credits run out, so move to the paid plan before you rely on it.</li>
       <li>The AWS CLI, signed in with admin access and not as root.</li>
-      <li>A computer with Node 22 or newer, and a coding assistant that can run commands there: Claude Code, Codex, Gemini CLI, Cursor or another.</li>
-      <li>No computer? Setting up needs one once, for now. A ready-made install that runs from the AWS console in any browser is built but not released yet.</li>
+      <li>A computer with Node 22 or newer, for the setup only, and a coding assistant that can run commands there: Claude Code, Codex, Gemini CLI, Cursor or another.</li>
     </ul></div></li>
   <li class="card task"><div class="task-head"><span class="dot">2</span><h2>Give your assistant this prompt</h2></div>
     <div class="task-body"><p id="prompt" class="prompt">Set up Personal Memory in my AWS account. Clone https://github.com/hamishburke/personal-memory-public and follow its setup skill, .claude/skills/setup/SKILL.md. Before anything else, ask me which phone I use, which AI apps I want to connect and what I want to keep, and set up only those. Check that I have Node 22 or newer and that I’m signed in to the AWS CLI with admin access, not as root. Show me what you’re about to create and wait for my OK, then create the keys with --save so they never appear in this chat, deploy it with CDK and run the live check. Then tell me the address to open and how to connect each of my apps myself.</p><button class="btn needs-js" type="button" data-copy="prompt" hidden>Copy prompt</button></div></li>
@@ -43,9 +42,9 @@
 <section class="section near row" aria-labelledby="asks-h">
   <div class="side lead"><h2 id="asks-h" class="mid">What it asks you</h2><p>Your answers decide what gets made. Nothing is set up for a phone or an app you don’t use.</p></div>
   <ol class="wider card list steps">
-    <li><span class="dot small">1</span><span><strong>Your phone</strong><span class="muted">iPhone, Android or none. An iPhone gets the Apple Health Shortcut. Any other phone sends health readings and notes with an app that can make web requests. With no phone, there’s nothing to set up.</span></span></li>
-    <li><span class="dot small">2</span><span><strong>Your AI apps</strong><span class="muted">Claude and ChatGPT sign in with your Google account. Claude Code, Codex, Gemini CLI, Cursor, Antigravity, Hermes Agent and other apps that can add an MCP server get a key each.</span></span></li>
-    <li><span class="dot small">3</span><span><strong>What you want to keep</strong><span class="muted">Health readings, notes, journal entries, conversations. An Obsidian vault or anything else comes next, with the add-source skill.</span></span></li>
+    <li><span class="dot small">1</span><span><strong>Your phone</strong><span class="muted">iPhone, Android or none. An iPhone gets the Apple Health Shortcut and a share-sheet Shortcut. Android gets Health Connect through the Health Connect Webhook app, and a share target for notes.</span></span></li>
+    <li><span class="dot small">2</span><span><strong>Your AI apps</strong><span class="muted">Claude and ChatGPT sign in with your Google account. Apps on your computer, such as Claude Code, Codex, Gemini CLI, Cursor or VS Code, sign in the same way where they offer it, or get a key each. So do Antigravity, Hermes Agent and any other app that can add an MCP server.</span></span></li>
+    <li><span class="dot small">3</span><span><strong>What you want to keep</strong><span class="muted">Health readings and workouts, notes and links, an Obsidian vault or journal folder, coding-assistant conversations. Anything else comes next, with the add-source skill.</span></span></li>
   </ol>
 </section>
 <section class="section near stack" aria-labelledby="ways-h">

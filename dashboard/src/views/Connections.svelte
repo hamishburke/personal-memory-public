@@ -20,7 +20,7 @@
 <div class="card">
   {#if address}
     <p class="mono">{address}</p>
-    <p>{summary?.outputs.HostedMcpUrl ? 'Add this address to Claude or ChatGPT, then choose OAuth and automatic registration. They sign in with your Google account.' : 'Add this address to any app that supports MCP, with an app key. Claude and ChatGPT on the web need Google sign-in.'} The app can suggest facts, not approve them.</p>
+    <p>{summary?.outputs.HostedMcpUrl ? 'Add this address to Claude, ChatGPT or an app on your computer that signs in to MCP servers, such as Claude Code, Codex or Cursor. They sign in with your Google account.' : 'Add this address to any app that supports MCP, with an app key. Claude and ChatGPT on the web need Google sign-in.'} The app can suggest facts, not approve them.</p>
     <div class="controls">
       <button class="primary" onclick={() => copy(address!, 'Address')}>Copy address</button>
       <button onclick={() => copy(clientGuidance, 'Personal instructions')}>Copy personal instructions</button>
@@ -28,7 +28,7 @@
     </div>
     {#if keyAddress}
       <p class="mono">{keyAddress}</p>
-      <p>Any other app that supports MCP, such as a coding assistant, uses this address with an app key of its own. Make one with <code>npm run pm -- tokens new &lt;app&gt; --scope mcp --save</code>, then deploy.</p>
+      <p>Any other app that supports MCP uses this address with an app key of its own. Make one with <code>npm run pm -- tokens new &lt;app&gt; --scope mcp --save</code>, then deploy.</p>
       <div class="controls"><button onclick={() => copy(keyAddress!, 'Address')}>Copy key address</button></div>
     {/if}
     <p class="muted small">Paste the personal instructions into the app’s settings, so that it uses your facts without being asked. The import prompt asks an app for everything it knows about you. That includes sensitive history, so check its preview first. Even rejected suggestions stay in the history.</p>

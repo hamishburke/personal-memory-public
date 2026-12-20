@@ -27,20 +27,21 @@ Use this table. Each row the owner needs adds its steps. Leave out every row the
 
 | They said | Add |
 |---|---|
-| Claude or ChatGPT (including Claude's phone app and Claude Duet) | Google sign-in: `webOwner` in the config, then `node scripts/connect-google.mjs`. Details in `docs/web-access.md` and `docs/apps.md`. |
+| Claude or ChatGPT (including Claude's phone app and Claude Duet), or an app on their computer that signs in to MCP servers (Claude Code, Codex, Gemini CLI, Cursor, VS Code) | Google sign-in: `webOwner` in the config, then `node scripts/connect-google.mjs`. They add `HostedMcpUrl`. Details in `docs/web-access.md` and `docs/apps.md`. |
 | Any app with an app key: Claude Code, Codex, Gemini CLI, Cursor, Antigravity, Hermes Agent, anything that can add a remote MCP server with a header | One MCP key each: `npm run pm -- tokens new <app> --scope mcp --save`. Connect it with `McpUrl` and the header, as `docs/apps.md` says. |
-| An app that supports MCP only through its own sign-in, other than Claude and ChatGPT (for example the Gemini app) | Tell them it isn't supported yet and why (`docs/apps.md`). Don't work round it. Offer a key-based app or Claude or ChatGPT instead. |
+| Another web app that signs in to MCP servers | Google sign-in, plus its exact return address under `oauthApps` in the config (`docs/apps.md`). Ask them for the address from the app's own guide; don't guess it. |
 | Claude Code sessions | An ingest key `claude-code-hook` and the hook in the README. |
 | Another coding assistant's sessions | An ingest key `<app>-hook`, and `hooks/push-transcript.mjs --harness <app>` from that app's end-of-session hook or a scheduled job. Ask where the app keeps its session files; don't assume. |
 | iPhone, health readings | An ingest key `iphone`, then `docs/iphone-shortcuts.md`. Health Auto Export is the paid alternative. |
-| Android, health readings | An ingest key `android`. Point them to `docs/phones.md`. Say plainly there's no step-by-step Android guide yet and it hasn't been tried on a real phone. |
+| Android, health readings or workouts | An ingest key `android`, then the Health Connect Webhook steps in `docs/phones.md`. Add `health-connect-push` to `freshnessChecks`. |
 | Notes, links or journal entries from a phone or a script | An ingest key named for the sender, and `/ingest/capture` as `docs/phones.md` says. |
-| An Obsidian vault, notes folder, exports or anything else | After the store is running, use the `add-source` skill. Don't build importers during setup. |
+| An Obsidian vault, journal export or other notes folder | An ingest key `obsidian` (or named for the folder), then `hooks/push-folder.mjs` as `docs/phones.md` says, with a dry run first. Offer to schedule it with cron, launchd or Task Scheduler, and ask before installing anything. |
+| Exports, a device's files or anything else | After the store is running, use the `add-source` skill. Don't build importers during setup. |
 | No phone | Nothing to add. |
 
 Then work out the config:
 
-- `freshnessChecks`: the daily alert checks that fit their sources. `shortcuts-push`, `steps` and `sleep` only if an iPhone Shortcut sends health readings. `transcripts` only if Claude Code saves sessions. Any other setup gets `[]`, or they'll get an overdue email every day.
+- `freshnessChecks`: the daily alert checks that fit their sources. `shortcuts-push`, `steps` and `sleep` only if an iPhone Shortcut sends health readings. `health-connect-push` for Health Connect on Android. `transcripts` only if Claude Code saves sessions. With none of those, `[]`, or they'll get an overdue email every day.
 - `alertEmail` if they gave one.
 - An owner key `phone` only if they won't use Google sign-in. It approves facts on the token review page. Never put it into an app.
 

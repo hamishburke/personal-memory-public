@@ -22,6 +22,7 @@ li:last-child { border: 0; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0 48px; }
 small { display: block; margin-top: 20px; font-size: 15px; overflow-wrap: anywhere; }
 `;
+const escapeHtml = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const consentButton = (nonce: string, label: string) =>
   `<button type="button" id="consent" data-nonce="${nonce}">${label}</button><div id="google"></div><p id="message" role="status"></p>`;
 
@@ -52,10 +53,58 @@ export function googleIdentity(id: string, owner: string, keys: JWTVerifyGetKey 
   };
 }
 
+/** Known web apps: label → the return addresses they use. The first is the predefined public client's. */
 const clients = new Map([
-  ['claude', 'https://claude.ai/api/mcp/auth_callback'],
-  ['chatgpt', 'https://chatgpt.com/connector_platform_oauth_redirect'],
+  ['claude', ['https://claude.ai/api/mcp/auth_callback', 'https://claude.com/api/mcp/auth_callback']],
+  ['chatgpt', ['https://chatgpt.com/connector_platform_oauth_redirect']],
 ]);
+/**
+ * An app on the owner's own computer, such as Claude Code, Codex, Gemini CLI,
+ * Cursor or VS Code, signs in through a loopback address (RFC 8252). The code
+ * can only reach a program on the machine where the owner signed in.
+ */
+const LOOPBACK = /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):\d{1,5}(?:\/[^\s?#]*)?$/;
+export const DESKTOP_LABEL = 'desktop-app';
+const LABEL = /^[a-z][a-z0-9-]{0,30}$/;
+
+/**
+ * Other web apps the owner chose, from `oauthApps` in deploy.config.json:
+ * label → exact https return address. Bad entries are dropped, never widened.
+ */
+export function parseOauthApps(raw: string | undefined): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!raw) return out;
+  let given: unknown;
+  try {
+    given = JSON.parse(raw);
+  } catch {
+    return out;
+  }
+  if (typeof given !== 'object' || given === null || Array.isArray(given)) return out;
+  for (const [label, uri] of Object.entries(given)) {
+    if (!LABEL.test(label) || clients.has(label) || label === DESKTOP_LABEL || typeof uri !== 'string') continue;
+    try {
+      const u = new URL(uri);
+      if (u.protocol === 'https:' && !u.hash && !u.username && !u.password && u.href === uri) out.set(label, uri);
+    } catch {}
+  }
+  return out;
+}
+
+/** The label a return address belongs to, or undefined if it isn't one this store accepts. */
+export function labelFor(uri: string, apps: Map<string, string> = new Map()): string | undefined {
+  for (const [label, uris] of clients) if (uris.includes(uri)) return label;
+  for (const [label, known] of apps) if (known === uri) return label;
+  return LOOPBACK.test(uri) ? DESKTOP_LABEL : undefined;
+}
+
+/** How the consent page names the app. */
+export function appTitle(label: string): string {
+  if (label === 'claude') return 'Claude';
+  if (label === 'chatgpt') return 'ChatGPT';
+  if (label === DESKTOP_LABEL) return 'an app on your computer';
+  return label.replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
+}
 const scope = 'memory';
 const random = () => randomBytes(32).toString('base64url');
 const hash = (s: string) => createHash('sha256').update(s).digest('base64url');
@@ -106,6 +155,8 @@ interface Options {
   verify: (id: string, nonce: string) => Promise<boolean>;
   owner: (req: Request) => Promise<Response>;
   mcp: (req: Request, label: string, binding: string) => Promise<Response>;
+  /** Other web apps the owner allowed, from parseOauthApps. */
+  apps?: Map<string, string>;
 }
 const invalid = (error = 'invalid_request') => json(400, { error });
 const deny = () => json(403, { error: 'Access denied. Start a new sign-in using the owner account.' });
@@ -116,8 +167,12 @@ const redirect = (location: string, session: string) =>
   });
 const unique = (p: URLSearchParams) => [...p.keys()].every((k) => p.getAll(k).length === 1);
 
-/** Only exact HTTPS callbacks belonging to the two web hosts. Never fetch client-supplied URLs. */
-export function gateway({ base, db, googleId, verify, owner, mcp }: Options) {
+/**
+ * Only exact callbacks: Claude's and ChatGPT's, loopback addresses for apps on
+ * the owner's computer, and https addresses the owner listed. Never fetch
+ * client-supplied URLs.
+ */
+export function gateway({ base, db, googleId, verify, owner, mcp, apps = new Map() }: Options) {
   const resource = base + '/mcp';
   const realm = hash(base + '|' + googleId);
   const keyFor = (kind: string, raw: string) => kind + ':' + realm + ':' + hash(raw);
@@ -133,7 +188,7 @@ export function gateway({ base, db, googleId, verify, owner, mcp }: Options) {
     return data && data.exp > now() ? data : undefined;
   }
   async function client(id: string) {
-    const uri = clients.get(id);
+    const uri = clients.get(id)?.[0];
     if (uri) return { redirect: uri, label: id, method: 'none', secretHash: undefined };
     return get('client', id);
   }
@@ -146,17 +201,20 @@ export function gateway({ base, db, googleId, verify, owner, mcp }: Options) {
     }
     const nonce = random();
     const key = await issue('login', { ...flow, nonce });
-    const app = flow.label === 'claude' ? 'Claude' : flow.label === 'chatgpt' ? 'ChatGPT' : '';
+    const app = flow.label ? appTitle(flow.label) : '';
     const title = app ? `Let ${app} in?` : 'This one’s yours';
+    const local = flow.label === DESKTOP_LABEL;
+    // A form's redirect must be allowed by form-action, so allow only this flow's own return address.
+    const returnTo = flow.redirect ? new URL(flow.redirect).origin : '';
     const detail = app
-      ? `<div class="two"><section><h2>It can</h2><ul><li>Read your facts</li><li>Read daily health summaries</li><li>Read notes, links and pages you saved</li><li>Suggest facts for you to approve</li><li>Save notes about a session</li></ul></section><section><h2>It can’t</h2><ul class="no"><li>Approve or remove a fact</li><li>Open your dashboard</li><li>Delete anything</li></ul></section></div><p>What ${app} reads goes to the company that runs it.</p>`
+      ? `<div class="two"><section><h2>It can</h2><ul><li>Read your facts</li><li>Read daily health summaries</li><li>Read notes, links and pages you saved</li><li>Suggest facts for you to approve</li><li>Save notes about a session</li></ul></section><section><h2>It can’t</h2><ul class="no"><li>Approve or remove a fact</li><li>Open your dashboard</li><li>Delete anything</li></ul></section></div><p>${local ? 'Allow this only if you just started connecting an app on this computer yourself. What it reads may go to the company that runs it.' : `What ${app} reads goes to the company that runs it.`}</p>`
       : '';
     return html(
       200,
       `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${app ? title : 'Sign in'} · Personal Memory</title>
 <style>${SIGN_IN_STYLE}</style>
-<header><p class="brand">${MARK}Personal Memory</p><h1>${app ? `<span class="logo ${app.toLowerCase()}" aria-hidden="true">${appLogo(app)}</span>` : ''}${title}</h1>${app ? '' : '<p>This copy runs in your own AWS account and opens for one Google account: the one chosen when it was set up.</p>'}${app ? '' : consentButton(nonce, 'Continue with Google')}</header>
-<main>${detail}${app ? consentButton(nonce, 'Allow and continue') : ''}${app ? `<small>Takes you back to ${flow.redirect}</small>` : '<small>Google confirms who you are. It doesn’t see what’s kept here.</small>'}<noscript>Enable JavaScript to sign in.</noscript></main>
+<header><p class="brand">${MARK}Personal Memory</p><h1>${app && appLogo(app) ? `<span class="logo ${app.toLowerCase()}" aria-hidden="true">${appLogo(app)}</span>` : ''}${escapeHtml(title)}</h1>${app ? '' : '<p>This copy runs in your own AWS account and opens for one Google account: the one chosen when it was set up.</p>'}${app ? '' : consentButton(nonce, 'Continue with Google')}</header>
+<main>${detail}${app ? consentButton(nonce, 'Allow and continue') : ''}${app ? `<small>Takes you back to ${escapeHtml(flow.redirect ?? '')}</small>` : '<small>Google confirms who you are. It doesn’t see what’s kept here.</small>'}<noscript>Enable JavaScript to sign in.</noscript></main>
 <script nonce="${nonce}">
 const button=document.getElementById('consent'), message=document.getElementById('message');
 button.onclick=()=>{
@@ -173,7 +231,7 @@ button.onclick=()=>{
       {
         'set-cookie': cookie('login', key, 300),
         'referrer-policy': 'strict-origin',
-        'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src https://accounts.google.com/gsi/; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src data: https://*.googleusercontent.com; form-action 'self' https://claude.ai https://chatgpt.com; frame-ancestors 'none'; base-uri 'none'`,
+        'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src https://accounts.google.com/gsi/; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src data: https://*.googleusercontent.com; form-action 'self'${returnTo ? ` ${returnTo}` : ''}; frame-ancestors 'none'; base-uri 'none'`,
         'cross-origin-opener-policy': 'same-origin-allow-popups',
       },
     );
@@ -224,8 +282,10 @@ button.onclick=()=>{
       if (path === '/register' && post && type === 'application/json') {
         const data = JSON.parse(await body());
         const uris = data.redirect_uris;
-        const found = [...clients].find(([, uri]) => Array.isArray(uris) && uris.length === 1 && uris[0] === uri);
-        if (!found) return invalid('invalid_redirect_uri');
+        const uri = Array.isArray(uris) && uris.length === 1 && typeof uris[0] === 'string' ? uris[0] : '';
+        const label = uri ? labelFor(uri, apps) : undefined;
+        if (!label) return invalid('invalid_redirect_uri');
+        const found = [label, uri] as const;
         const method = data.token_endpoint_auth_method ?? 'client_secret_basic';
         if (!['none', 'client_secret_basic', 'client_secret_post'].includes(method))
           return invalid('invalid_client_metadata');

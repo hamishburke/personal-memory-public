@@ -19,14 +19,14 @@
   }
   const steps = $derived([
     { id: 'connect', title: 'Connect an app', action: 'Copy address',
-      text: hosted ? 'Add this address to Claude or ChatGPT and choose OAuth. Other apps that support MCP use the key address under Connections. The app can read and suggest. It can’t approve.'
+      text: hosted ? 'Add this address to Claude, ChatGPT, Claude Code, Codex, Cursor or another app that signs in to MCP servers. Apps that take a key use the key address under Connections. The app can read and suggest. It can’t approve.'
         : 'Add this address to Claude Code, Codex, Gemini CLI or any other app that supports MCP, with its own key. The app can read and suggest. It can’t approve.',
       run: address ? () => copy('connect', address, 'Address') : null },
     { id: 'import', title: 'Bring over what it already knows', action: 'Copy import prompt',
       text: 'This prompt asks the app for everything it remembers about you. That can include sensitive history, so check its preview before you let it send. Even rejected suggestions stay in the history.',
       run: () => copy('import', importPrompt, 'Import prompt') },
     { id: 'health', title: 'Send data from your phone', action: 'Open the guide', href: REPO + 'docs/phones.md',
-      text: 'Optional. Health readings, notes and links from an iPhone, an Android phone or anything else that can make a web request.' },
+      text: 'Optional. Apple Health on iPhone, Health Connect on Android, notes and links from the share sheet, or a notes folder.' },
     { id: 'source', title: 'Bring in something of your own', action: 'Copy prompt',
       text: 'Optional. Paste this to your coding assistant, and tell it what you want to keep.',
       run: () => copy('source', 'Use the add-source skill in my Personal Memory repo (.claude/skills/add-source/SKILL.md). Ask me what I want to keep, and show me a dry run before you save or deploy anything.', 'Prompt') },

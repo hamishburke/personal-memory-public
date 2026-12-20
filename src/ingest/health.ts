@@ -6,6 +6,7 @@ import type { Uploader } from './transcripts.ts';
 import { SERIES_ROOT, type SeriesStore } from '../storage/series.ts';
 import { NORMALISER_VERSION, type NormalisedHealth, normaliseHealthAutoExport } from './health-auto-export.ts';
 import { normaliseShortcuts, SHORTCUTS_NORMALISER_VERSION, type ShortcutsDefaults } from './shortcuts.ts';
+import { HEALTH_CONNECT_NORMALISER_VERSION, normaliseHealthConnect } from './health-connect.ts';
 export type { ShortcutsDefaults } from './shortcuts.ts';
 
 export interface HealthIngestResult {
@@ -49,6 +50,37 @@ export async function ingestHealthAutoExport(
     throw new InvalidPayloadError(`Body is not JSON (raw copy kept at ${key})`);
   }
   return normaliseAndWrite(deps.series, payload, ingestId, key);
+}
+
+/**
+ * Android's Health Connect, from the Health Connect Webhook app. Raw first,
+ * like every source; with dryRun nothing is stored and the reply shows what
+ * would have been.
+ */
+export async function ingestHealthConnect(
+  deps: { raw: RawStore; series: SeriesStore },
+  body: Uint8Array,
+  meta: Record<string, string | undefined>,
+  opts: { dryRun?: boolean } = {},
+): Promise<HealthIngestResult & { dryRun: boolean }> {
+  const parse = (key: string) => {
+    try {
+      return JSON.parse(new TextDecoder().decode(body)) as unknown;
+    } catch {
+      throw new InvalidPayloadError(key ? `Body is not JSON (raw copy kept at ${key})` : 'Body is not JSON');
+    }
+  };
+  if (opts.dryRun) {
+    return { ...(await write(null, normaliseHealthConnect(parse(''), 'dry-run'), 'dry-run', '', HEALTH_CONNECT_NORMALISER_VERSION)), dryRun: true };
+  }
+  const { ingestId, key } = await deps.raw.put({
+    source: 'health-connect',
+    ext: 'json',
+    body,
+    contentType: 'application/json',
+    metadata: { ...meta, normaliser: HEALTH_CONNECT_NORMALISER_VERSION },
+  });
+  return { ...(await write(deps.series, normaliseHealthConnect(parse(key), ingestId), ingestId, key, HEALTH_CONNECT_NORMALISER_VERSION)), dryRun: false };
 }
 
 async function normaliseAndWrite(series: SeriesStore, payload: unknown, ingestId: string, rawKey: string): Promise<HealthIngestResult> {
@@ -183,6 +215,11 @@ export async function rebuildHealthSeries(deps: { raw: RawStore; series: SeriesS
       const defaults = side ? (JSON.parse(new TextDecoder().decode(side)) as ShortcutsDefaults) : {};
       return write(deps.series, normaliseShortcuts(new TextDecoder().decode(body), id, defaults), id, key, SHORTCUTS_NORMALISER_VERSION);
     });
+  }
+  for await (const key of deps.raw.list('raw/health-connect/')) {
+    if (!key.endsWith('.json.gz')) continue;
+    await rebuild(key, (body, id) =>
+      write(deps.series, normaliseHealthConnect(JSON.parse(new TextDecoder().decode(body)), id), id, key, HEALTH_CONNECT_NORMALISER_VERSION));
   }
   for await (const key of deps.raw.list('raw/apple-health-shortcuts/')) {
     if (!isShortcutsUpload(key)) continue;

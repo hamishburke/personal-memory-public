@@ -152,6 +152,7 @@ export class PersonalMemoryStack extends cdk.Stack {
     // Ingest writes raw and series; it never reads facts.
     bucket.grantPut(ingestFn, 'raw/apple-health/*');
     bucket.grantPut(ingestFn, 'raw/apple-health-shortcuts/*');
+    bucket.grantPut(ingestFn, 'raw/health-connect/*');
     bucket.grantPut(ingestFn, 'raw/transcripts/*');
     bucket.grantPut(ingestFn, 'raw/capture/*');
     bucket.grantPut(ingestFn, 'series/*');
@@ -265,7 +266,7 @@ export class PersonalMemoryStack extends cdk.Stack {
     // Each has its own limit, so a flood on /mcp can't use up the morning's health push, or the reverse.
     const cfnStage = stage.node.defaultChild as apigw.CfnStage;
     const routeSettings: Record<string, { ThrottlingRateLimit: number; ThrottlingBurstLimit: number }> = {};
-    for (const path of ['/ingest/apple-health', '/ingest/shortcuts', '/ingest/shortcuts/upload', '/ingest/transcripts', '/ingest/capture']) {
+    for (const path of ['/ingest/apple-health', '/ingest/health-connect', '/ingest/shortcuts', '/ingest/shortcuts/upload', '/ingest/transcripts', '/ingest/capture']) {
       const routes = api.addRoutes({ path, methods: [apigw.HttpMethod.POST], integration: ingestIntegration });
       routeSettings[`POST ${path}`] = { ThrottlingRateLimit: 2, ThrottlingBurstLimit: 10 };
       for (const r of routes) cfnStage.addResourceDependency(r.node.defaultChild as apigw.CfnRoute); // a stage can't set limits for a route that doesn't exist
@@ -432,6 +433,7 @@ export class PersonalMemoryStack extends cdk.Stack {
         environment:{ PM_ORIGIN:site.apiEndpoint,PM_SESSIONS:sessions.tableName,PM_OWNER:config.webOwner,
           PM_UI_FN:ui.functionName,PM_MCP_FN:mcpFn.functionName,
           ...(installed?{PM_GOOGLE_CLIENT_ID:installed.googleClientId}:{}),
+          ...(config.oauthApps&&Object.keys(config.oauthApps).length?{PM_OAUTH_APPS:JSON.stringify(config.oauthApps)}:{}),
           ...(config.githubRepo&&config.githubRepoId?{PM_GITHUB_REPO:config.githubRepo,PM_GITHUB_REPO_ID:config.githubRepoId}:{}),
           ...(config.backupRepo&&config.backupRepoId?{PM_BACKUP_REPO:config.backupRepo,PM_BACKUP_REPO_ID:config.backupRepoId}:{}) },
       });
@@ -510,6 +512,7 @@ export class PersonalMemoryStack extends cdk.Stack {
     out('McpUrl', `${api.apiEndpoint}/mcp`);
     out('ReviewUrl', reviewUrl);
     out('HealthIngestUrl', `${api.apiEndpoint}/ingest/apple-health`);
+    out('HealthConnectUrl', `${api.apiEndpoint}/ingest/health-connect`);
     out('ShortcutsIngestUrl', `${api.apiEndpoint}/ingest/shortcuts`);
     out('ShortcutsUploadUrl', `${api.apiEndpoint}/ingest/shortcuts/upload`);
     out('CaptureUrl', `${api.apiEndpoint}/ingest/capture`);

@@ -1,14 +1,14 @@
-import { it, expect, vi } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { createHash } from 'node:crypto';
 import { generateKeyPair, SignJWT } from 'jose';
-import { gateway, type Store, type RecordData, googleIdentity } from '../src/web/access.ts';
+import { gateway, parseOauthApps, type Store, type RecordData, googleIdentity } from '../src/web/access.ts';
 const base = 'https://memory.example.com';
 const address = 'owner@example.com';
 const googleId = '123-example.apps.googleusercontent.com';
 const redirect = 'https://claude.ai/api/mcp/auth_callback';
 const verifier = 'x'.repeat(48);
 const challenge = createHash('sha256').update(verifier).digest('base64url');
-function fixture() {
+function fixture(apps?: Map<string, string>) {
   const rows = new Map<string, RecordData>();
   const db: Store = {
     async put(k, v) {
@@ -25,7 +25,7 @@ function fixture() {
   };
   const owner = vi.fn(async () => new Response('owner'));
   const mcp = vi.fn(async (_req: Request, label: string, _binding:string) => new Response(label));
-  const app = gateway({ base, db, googleId, owner, mcp, verify: async (id, nonce) => id === nonce });
+  const app = gateway({ base, db, googleId, owner, mcp, apps, verify: async (id, nonce) => id === nonce });
   const call = (path: string, body?: Record<string, string>, cookie = '', origin = base) =>
     app(
       new Request(base + path, {
@@ -209,4 +209,70 @@ it('limits hosted reports to the private repo workflow for the right data', asyn
   expect(allowReport('backup', claims, { backup: { name: 'example/memory-backups' } })).toBe(false);
   expect(allowReport('backup', { ...claims, repository_id: undefined }, { backup: { name: 'example/memory-backups' } })).toBe(false);
   expect(allowReport('backup', claims)).toBe(false);
+});
+
+describe('other apps signing in', () => {
+  const register = (app: (r: Request) => Promise<Response>, uri: string) =>
+    app(new Request(base + '/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ redirect_uris: [uri], token_endpoint_auth_method: 'none' }) }));
+
+  async function signInWith(fx: ReturnType<typeof fixture>, uri: string) {
+    const reg = await register(fx.app, uri);
+    expect(reg.status).toBe(201);
+    const { client_id } = (await reg.json()) as { client_id: string };
+    const page = await fx.start({ client_id, redirect_uri: uri });
+    const text = await page.clone().text();
+    const signed = await fx.login(page);
+    const location = new URL(signed.headers.get('location')!);
+    const pair = (await (await fx.call('/token', { client_id, grant_type: 'authorization_code', code: location.searchParams.get('code')!, redirect_uri: uri, code_verifier: verifier, resource: base + '/mcp' })).json()) as { access_token: string };
+    const label = await (await fx.app(new Request(base + '/mcp', { headers: { authorization: 'Bearer ' + pair.access_token } }))).text();
+    return { page, text, location, label };
+  }
+
+  it('lets an app on your own computer sign in through a loopback address, and says so on the consent page', async () => {
+    for (const uri of ['http://127.0.0.1:33418/', 'http://localhost:7777/oauth/callback', 'http://localhost:8088/callback']) {
+      const fx = fixture();
+      const { page, text, location, label } = await signInWith(fx, uri);
+      expect(text).toContain('Let an app on your computer in?');
+      expect(text).toContain('Allow this only if you just started connecting an app on this computer yourself.');
+      expect(page.headers.get('content-security-policy')).toContain(`form-action 'self' ${new URL(uri).origin};`);
+      expect(location.origin + location.pathname).toBe(uri);
+      expect(label).toBe('desktop-app-web');
+    }
+  });
+
+  it('accepts Claude on claude.com as Claude', async () => {
+    const { label } = await signInWith(fixture(), 'https://claude.com/api/mcp/auth_callback');
+    expect(label).toBe('claude-web');
+  });
+
+  it('lets a web app the owner listed sign in under its own name, and no other', async () => {
+    const apps = parseOauthApps(JSON.stringify({ 'cursor-web': 'https://www.cursor.com/agents/mcp/oauth/callback' }));
+    const { text, label } = await signInWith(fixture(apps), 'https://www.cursor.com/agents/mcp/oauth/callback');
+    expect(text).toContain('Let Cursor web in?');
+    expect(label).toBe('cursor-web-web');
+    expect((await register(fixture().app, 'https://www.cursor.com/agents/mcp/oauth/callback')).status).toBe(400);
+  });
+
+  it('refuses any other return address', async () => {
+    const { app } = fixture();
+    for (const uri of [
+      'https://evil.example/callback',
+      'http://evil.example:8080/callback',
+      'http://localhost.evil.example:8080/',
+      'http://127.0.0.1:8080@evil.example/',
+      'http://127.0.0.1/no-port',
+      'https://claude.ai/api/mcp/auth_callback?x=1',
+      'javascript:alert(1)',
+    ]) expect((await register(app, uri)).status, uri).toBe(400);
+  });
+
+  it('keeps only well-formed https entries from the owner config', () => {
+    const apps = parseOauthApps(JSON.stringify({
+      ok: 'https://app.example/cb', claude: 'https://x.example/cb', 'Bad Label': 'https://x.example/cb',
+      plain: 'http://app.example/cb', withfrag: 'https://app.example/cb#x', 'desktop-app': 'https://x.example/cb', n: 3,
+    }));
+    expect([...apps]).toEqual([['ok', 'https://app.example/cb']]);
+    expect(parseOauthApps('not json').size).toBe(0);
+    expect(parseOauthApps(undefined).size).toBe(0);
+  });
 });

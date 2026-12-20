@@ -126,6 +126,11 @@ describe('choosing freshness checks', () => {
     expect(report.stale).toEqual([]);
   });
 
+  it('offers a Health Connect check that only runs when named', () => {
+    expect(names(selectChecks())).not.toContain('health-connect-push');
+    expect(names(selectChecks(['health-connect-push', 'transcripts']))).toEqual(['transcripts', 'health-connect-push']);
+  });
+
   it('round-trips through the Lambda environment', () => {
     expect(checksToEnv(['transcripts', 'steps'])).toBe('steps,transcripts');
     expect(names(checksFromEnv('steps,transcripts'))).toEqual(['steps', 'transcripts']);

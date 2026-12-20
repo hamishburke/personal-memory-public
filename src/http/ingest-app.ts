@@ -1,6 +1,6 @@
 import { authenticate, type TokenTable } from '../core/auth.ts';
 import { ingestCapture } from '../ingest/capture.ts';
-import { InvalidPayloadError, ingestHealthAutoExport, ingestShortcuts, startShortcutsUpload } from '../ingest/health.ts';
+import { InvalidPayloadError, ingestHealthAutoExport, ingestHealthConnect, ingestShortcuts, startShortcutsUpload } from '../ingest/health.ts';
 import { startTranscriptUpload, type Uploader, validateTranscriptRequest } from '../ingest/transcripts.ts';
 import type { BlobStore } from '../storage/blob.ts';
 import type { CaptureStore } from '../storage/captures.ts';
@@ -27,7 +27,7 @@ const TOO_BIG = 'Body larger than 5 MB. Split it into smaller pushes, or POST /i
 
 const MAX_CAPTURE_BODY = 1024 * 1024;
 
-const ROUTES = new Set(['/ingest/apple-health', '/ingest/shortcuts', '/ingest/shortcuts/upload', '/ingest/transcripts', '/ingest/capture']);
+const ROUTES = new Set(['/ingest/apple-health', '/ingest/health-connect', '/ingest/shortcuts', '/ingest/shortcuts/upload', '/ingest/transcripts', '/ingest/capture']);
 
 /** Headers Health Auto Export sends, kept as raw-object metadata. */
 const HAE_HEADERS = ['automation-name', 'automation-id', 'automation-aggregation', 'automation-period', 'session-id'];
@@ -49,6 +49,13 @@ export function createIngestApp(deps: IngestDeps, tokens: TokenTable) {
         for (const h of HAE_HEADERS) meta[h] = req.headers.get(h) ?? undefined;
         const result = await ingestHealthAutoExport(deps, body, meta);
         console.log(JSON.stringify({ event: 'health.ingested', caller, ingestId: result.ingestId, metrics: result.metrics, workouts: result.workouts, skipped: result.skipped }));
+        return json(200, result);
+      }
+      if (pathname === '/ingest/health-connect') {
+        const body = await readBody(req, MAX_HEALTH_BODY);
+        const dryRun = ['1', 'true'].includes(url.searchParams.get('dryRun') ?? '');
+        const result = await ingestHealthConnect(deps, body, { caller }, { dryRun });
+        console.log(JSON.stringify({ event: 'health-connect.ingested', caller, dryRun, ingestId: result.ingestId, metrics: result.metrics, workouts: result.workouts, skipped: result.skipped }));
         return json(200, result);
       }
       if (pathname === '/ingest/capture') {

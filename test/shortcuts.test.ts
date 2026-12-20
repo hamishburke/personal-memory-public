@@ -145,3 +145,25 @@ describe('normaliseShortcuts', () => {
     expect(normaliseShortcuts('', 'I').skipped).toEqual([{ reason: 'body has no samples', sample: '' }]);
   });
 });
+
+describe('workouts beside metrics', () => {
+  const run = { name: 'Run', start: '2026-12-17T17:00:00+13:00', end: '2026-12-17T17:45:00+13:00', distance_km: '5.2', active_energy_kcal: 410, avg_heart_rate: 151, source: 'Watch' };
+
+  it('reads a body of workouts only', () => {
+    const n = normaliseShortcuts(JSON.stringify({ workouts: [run] }), 'w1');
+    expect(n.skipped).toEqual([]);
+    expect(n.workouts).toEqual([expect.objectContaining({ name: 'Run', durationS: 2700, distanceKm: 5.2, activeEnergyKcal: 410, avgHeartRate: 151, source: 'Watch', workoutId: `Run|${Date.parse('2026-12-17T04:00:00Z')}` })]);
+  });
+
+  it('reads workouts and metrics in one body', () => {
+    const n = normaliseShortcuts(JSON.stringify({ metrics: [{ metric: 'Steps', unit: 'count', samples: [sample()] }], workouts: [{ ...run, distance_km: undefined, distance_meters: 3000, duration_minutes: 40 }] }), 'w2');
+    expect(n.metrics).toHaveLength(1);
+    expect(n.workouts[0]).toMatchObject({ distanceKm: 3, durationS: 2400 });
+  });
+
+  it('skips a workout without an offset on its times', () => {
+    const n = normaliseShortcuts(JSON.stringify({ workouts: [{ ...run, end: '2026-12-17 17:45' }] }), 'w3');
+    expect(n.workouts).toEqual([]);
+    expect(n.skipped[0]!.reason).toMatch(/workout Run: start and end/);
+  });
+});

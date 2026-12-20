@@ -53,14 +53,16 @@ Per-sample health data is off in the cloud (`allowRawHealth: false`), so only su
 
 | Source | How | Guide |
 |---|---|---|
-| Health readings from any phone or device | Anything that can make a web request posts readings to `/ingest/shortcuts` in a simple JSON shape. Android has no step-by-step guide yet. | [docs/phones.md](docs/phones.md) |
+| Health Connect on Android | The Health Connect Webhook app posts to `/ingest/health-connect`: steps, sleep, heart, body measurements and workouts. | [docs/phones.md](docs/phones.md#health-connect) |
+| Readings and workouts from anything else | Anything that can make a web request posts to `/ingest/shortcuts` in a simple JSON shape. | [docs/phones.md](docs/phones.md#readings-from-anything-else) |
 | Apple Health (free) | An iPhone Shortcut posts samples to `/ingest/shortcuts` every morning. `?dryRun=1` checks a Shortcut without storing anything. Bodies over 5 MB go through `/ingest/shortcuts/upload`, a presigned S3 link. | [docs/iphone-shortcuts.md](docs/iphone-shortcuts.md) |
 | Apple Health (paid) | Health Auto Export's REST API automation posts to `/ingest/apple-health`. | [below](#health-auto-export) |
 | Notes, links, pages and journal entries | Anything that can make a web request posts text or a link to `/ingest/capture`: an iPhone share-sheet Shortcut, an Android automation app, a script. | [docs/phones.md](docs/phones.md#notes-links-journal-entries) |
 | Claude Code transcripts | A SessionEnd hook uploads each transcript through a presigned S3 link. | [below](#claude-code-hook) |
 | Any other harness | `node hooks/push-transcript.mjs --harness <name> --session-id <id> --file <path>` | |
 | Notes from hosted agents | The `log_session_summary` tool. | |
-| An Obsidian vault, a notes folder, exports, anything else | Tell a coding assistant what you want to keep. The `add-source` skill shows it how to build, test and deploy the importer. | [the skill](.claude/skills/add-source/SKILL.md) |
+| An Obsidian vault, a journal export, any notes folder | `node hooks/push-folder.mjs --dir <folder>` sends new and changed notes to `/ingest/capture`. | [docs/phones.md](docs/phones.md#an-obsidian-vault-a-journal-any-notes-folder) |
+| Exports, a device's files, anything else | Tell a coding assistant what you want to keep. The `add-source` skill shows it how to build, test and deploy the importer. | [the skill](.claude/skills/add-source/SKILL.md) |
 
 ## Run it locally
 
@@ -187,7 +189,7 @@ Lambda Function URLs aren't available in ap-southeast-6, which is why the stack 
 
 ### Connect other apps
 
-Codex, Gemini CLI, Cursor, Antigravity, Hermes Agent and other apps that can add a remote MCP server with a header use `McpUrl` and a key of their own, like Claude Code. [docs/apps.md](docs/apps.md) has the details and which ones have been tried.
+With Google sign-in on, apps on your computer that sign in to MCP servers (Claude Code, Codex, Gemini CLI, Cursor, VS Code) use `HostedMcpUrl` and sign in through your browser. Any app that can add a remote MCP server with a header, Antigravity and Hermes Agent included, uses `McpUrl` and a key of its own. Other web apps sign in once you list their return address under `oauthApps`. [docs/apps.md](docs/apps.md) has the details.
 
 ### Connect Claude and ChatGPT on the web
 

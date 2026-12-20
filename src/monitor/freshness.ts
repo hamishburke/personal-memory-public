@@ -58,10 +58,10 @@ export const DEFAULT_CHECKS: FreshnessCheck[] = [
  */
 export function selectChecks(names?: readonly string[]): FreshnessCheck[] {
   if (names === undefined) return DEFAULT_CHECKS;
-  const known = new Set(DEFAULT_CHECKS.map((c) => c.name));
+  const known = new Set(KNOWN_CHECKS.map((c) => c.name));
   const unknown = names.filter((n) => !known.has(n));
   if (unknown.length) throw new Error(`Unknown freshness check: ${unknown.join(', ')}. Known: ${[...known].join(', ')}.`);
-  return DEFAULT_CHECKS.filter((c) => names.includes(c.name));
+  return KNOWN_CHECKS.filter((c) => names.includes(c.name));
 }
 
 /** The list as the Lambda gets it in PM_FRESHNESS_CHECKS: comma-separated, or `none`. */
@@ -76,6 +76,23 @@ export function checksFromEnv(value: string | undefined): FreshnessCheck[] {
   if (value.trim() === 'none') return [];
   return selectChecks(value.split(',').map((n) => n.trim()).filter(Boolean));
 }
+
+/**
+ * Checks for other sources. Off unless named in `freshnessChecks`, so a store
+ * that never used them isn't told every day that they're overdue.
+ */
+export const OPTIONAL_CHECKS: FreshnessCheck[] = [
+  {
+    name: 'health-connect-push',
+    kind: 'raw',
+    prefix: 'raw/health-connect/',
+    suffixes: ['.json.gz'],
+    maxAgeHours: 36,
+    hint: 'Nothing from Health Connect for a day and a half. Open the Health Connect Webhook app on the phone, check its last sync and that background sync is on.',
+  },
+];
+
+const KNOWN_CHECKS = [...DEFAULT_CHECKS, ...OPTIONAL_CHECKS];
 
 export interface FreshnessResult {
   name: string;

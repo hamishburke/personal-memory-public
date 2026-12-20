@@ -15,7 +15,9 @@ Most requests don't need a new route. Stop at the first row that fits.
 
 | What they have | Use | Server code? |
 |---|---|---|
-| Health readings from any phone or device: Apple Health, or anything else that can post the JSON shape in `docs/phones.md` | `/ingest/shortcuts`, which accepts any metric by name. Follow `docs/iphone-shortcuts.md` on an iPhone and `docs/phones.md` otherwise. | No |
+| Health Connect on Android | `/ingest/health-connect`, through the Health Connect Webhook app. Follow `docs/phones.md`. | No |
+| An Obsidian vault, a journal export or another folder of notes | `hooks/push-folder.mjs`, which posts each new or changed note to `/ingest/capture`. Follow `docs/phones.md`. | No |
+| Health readings from any phone or device: Apple Health, or anything else that can post the JSON shape in `docs/phones.md` | `/ingest/shortcuts`, which accepts any metric by name, and workouts. Follow `docs/iphone-shortcuts.md` on an iPhone and `docs/phones.md` otherwise. | No |
 | Text, a link, journal entries, or a file that splits into separate notes | `/ingest/capture`, one request for each item, with `title` and `source`. Apps find them with `search_captures`, which reads only the newest 300 when it has a query. | No |
 | Sessions from another coding agent | `node hooks/push-transcript.mjs --harness <name>` | No |
 | Dated numbers, records with fields, anything to be filtered or added up, or more than a few hundred items | A new route. Carry on below. | Yes |
