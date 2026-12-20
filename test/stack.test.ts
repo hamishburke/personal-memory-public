@@ -66,10 +66,15 @@ describe('stack', () => {
     const keys = Object.values(t.findResources('AWS::ApiGatewayV2::Route')).map((r) => r.Properties.RouteKey).sort();
     expect(keys).toEqual([
       'ANY /', 'ANY /{proxy+}',
-      'DELETE /mcp', 'GET /mcp', 'POST /ingest/apple-health', 'POST /ingest/shortcuts',
+      'DELETE /mcp', 'GET /mcp', 'POST /ingest/apple-health', 'POST /ingest/capture', 'POST /ingest/shortcuts',
       'POST /ingest/shortcuts/upload', 'POST /ingest/transcripts', 'POST /mcp',
     ]);
-    t.hasResourceProperties('AWS::ApiGatewayV2::Stage', { StageName: '$default', DefaultRouteSettings: { ThrottlingBurstLimit: 20, ThrottlingRateLimit: 10 } });
+    const stage = Object.values(t.findResources('AWS::ApiGatewayV2::Stage', { Properties: { DefaultRouteSettings: { ThrottlingBurstLimit: 20, ThrottlingRateLimit: 10 } } }))[0]!;
+    const ingest = keys.filter((k) => k.startsWith('POST /ingest/'));
+    expect(stage.Properties.RouteSettings).toEqual(Object.fromEntries(ingest.map((k) => [k, { ThrottlingBurstLimit: 10, ThrottlingRateLimit: 2 }])));
+    // CloudFormation must make those routes first, or the stage refuses their limits.
+    const routes = t.findResources('AWS::ApiGatewayV2::Route');
+    expect((stage.DependsOn as string[]).map((id) => routes[id]?.Properties.RouteKey).filter(Boolean).sort()).toEqual(ingest);
   });
 
   it('the review API has its own stage, on a tight throttle', () => {

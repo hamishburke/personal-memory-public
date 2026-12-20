@@ -26,7 +26,7 @@ async function seed(opts: { pushAgoH?: number; stepsAgoH?: number; sleepAgoH?: n
   const rows = [];
   if (opts.stepsAgoH !== undefined) rows.push({ metric: 'step_count', units: 'count', tsMs: at(opts.stepsAgoH), qty: 100, fields: '{}', source: 'Watch', ingestId: ulid(NOW) });
   if (opts.sleepAgoH !== undefined) rows.push({ metric: 'sleep_analysis', units: 'hr', tsMs: at(opts.sleepAgoH), qty: 1, fields: '{"value":"Core"}', source: '', ingestId: ulid(NOW) });
-  if (rows.length) await deps.series.write(ulid(NOW), rows, []);
+  if (rows.length) await deps.series.write(ulid(NOW), rows, [], "test");
   return deps;
 }
 

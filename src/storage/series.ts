@@ -37,7 +37,7 @@ function groupByDay<T>(rows: T[], ts: (r: T) => number): Map<string, T[]> {
   return out;
 }
 
-export function metricsToParquet(rows: SeriesRow[]): Uint8Array {
+export function metricsToParquet(rows: SeriesRow[], normaliser: string): Uint8Array {
   const buf = parquetWriteBuffer({
     columnData: [
       { name: 'metric', data: rows.map((r) => r.metric), type: 'STRING', nullable: false },
@@ -47,12 +47,13 @@ export function metricsToParquet(rows: SeriesRow[]): Uint8Array {
       { name: 'fields', data: rows.map((r) => r.fields), type: 'STRING', nullable: false },
       { name: 'source', data: rows.map((r) => r.source), type: 'STRING', nullable: false },
       { name: 'ingest_id', data: rows.map((r) => r.ingestId), type: 'STRING', nullable: false },
+      { name: 'normaliser', data: rows.map(() => normaliser), type: 'STRING', nullable: false },
     ],
   });
   return new Uint8Array(buf);
 }
 
-export function workoutsToParquet(rows: WorkoutRow[]): Uint8Array {
+export function workoutsToParquet(rows: WorkoutRow[], normaliser: string): Uint8Array {
   const buf = parquetWriteBuffer({
     columnData: [
       { name: 'workout_id', data: rows.map((r) => r.workoutId), type: 'STRING', nullable: false },
@@ -66,6 +67,7 @@ export function workoutsToParquet(rows: WorkoutRow[]): Uint8Array {
       { name: 'source', data: rows.map((r) => r.source), type: 'STRING', nullable: false },
       { name: 'fields', data: rows.map((r) => r.fields), type: 'STRING', nullable: false },
       { name: 'ingest_id', data: rows.map((r) => r.ingestId), type: 'STRING', nullable: false },
+      { name: 'normaliser', data: rows.map(() => normaliser), type: 'STRING', nullable: false },
     ],
   });
   return new Uint8Array(buf);
@@ -110,17 +112,17 @@ function rowToWorkout(r: Record<string, unknown>): WorkoutRow {
 export class SeriesStore {
   constructor(private readonly blobs: BlobStore) {}
 
-  /** Writes one file per UTC day touched. Returns the keys written. */
-  async write(ingestId: string, metrics: SeriesRow[], workouts: WorkoutRow[]): Promise<string[]> {
+  /** Writes one file per UTC day touched, each row stamped with the normaliser that made it. Returns the keys written. */
+  async write(ingestId: string, metrics: SeriesRow[], workouts: WorkoutRow[], normaliser: string): Promise<string[]> {
     const keys: string[] = [];
     for (const [day, rows] of groupByDay(metrics, (r) => r.tsMs)) {
       const key = `${SERIES_ROOT}/metrics/day=${day}/${ingestId}.parquet`;
-      await this.blobs.put(key, metricsToParquet(rows), { contentType: 'application/vnd.apache.parquet' });
+      await this.blobs.put(key, metricsToParquet(rows, normaliser), { contentType: 'application/vnd.apache.parquet' });
       keys.push(key);
     }
     for (const [day, rows] of groupByDay(workouts, (r) => r.startMs)) {
       const key = `${SERIES_ROOT}/workouts/day=${day}/${ingestId}.parquet`;
-      await this.blobs.put(key, workoutsToParquet(rows), { contentType: 'application/vnd.apache.parquet' });
+      await this.blobs.put(key, workoutsToParquet(rows, normaliser), { contentType: 'application/vnd.apache.parquet' });
       keys.push(key);
     }
     return keys;

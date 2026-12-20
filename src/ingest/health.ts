@@ -52,11 +52,11 @@ export async function ingestHealthAutoExport(
 }
 
 async function normaliseAndWrite(series: SeriesStore, payload: unknown, ingestId: string, rawKey: string): Promise<HealthIngestResult> {
-  return write(series, normaliseHealthAutoExport(payload, ingestId), ingestId, rawKey);
+  return write(series, normaliseHealthAutoExport(payload, ingestId), ingestId, rawKey, NORMALISER_VERSION);
 }
 
-async function write(series: SeriesStore | null, n: NormalisedHealth, ingestId: string, rawKey: string): Promise<HealthIngestResult> {
-  const seriesKeys = series ? await series.write(ingestId, n.metrics, n.workouts) : [];
+async function write(series: SeriesStore | null, n: NormalisedHealth, ingestId: string, rawKey: string, normaliser: string): Promise<HealthIngestResult> {
+  const seriesKeys = series ? await series.write(ingestId, n.metrics, n.workouts, normaliser) : [];
   return {
     ingestId,
     rawKey,
@@ -84,7 +84,7 @@ export async function ingestShortcuts(
   const text = new TextDecoder().decode(body);
   const defaults: ShortcutsDefaults = { metric: opts.metric, unit: opts.unit, group: opts.group };
   if (opts.dryRun) {
-    return { ...(await write(null, normaliseShortcuts(text, 'dry-run', defaults), 'dry-run', '')), dryRun: true };
+    return { ...(await write(null, normaliseShortcuts(text, 'dry-run', defaults), 'dry-run', '', SHORTCUTS_NORMALISER_VERSION)), dryRun: true };
   }
   const { ingestId, key } = await deps.raw.put({
     source: 'apple-health-shortcuts',
@@ -98,7 +98,7 @@ export async function ingestShortcuts(
   if (opts.metric || opts.unit || opts.group) {
     await deps.blobs.put(sidecarKey(key), JSON.stringify(defaults), { contentType: 'application/json', ifNoneMatch: true });
   }
-  return { ...(await write(deps.series, normaliseShortcuts(text, ingestId, defaults), ingestId, key)), dryRun: false };
+  return { ...(await write(deps.series, normaliseShortcuts(text, ingestId, defaults), ingestId, key, SHORTCUTS_NORMALISER_VERSION)), dryRun: false };
 }
 
 /** Largest uploaded Shortcuts body processed; bigger ones stay raw and are reported. */
@@ -140,7 +140,7 @@ export async function processShortcutsUpload(deps: { raw: RawStore; series: Seri
   const side = await deps.raw.get(uploadMetaKey(key));
   const defaults = side ? ((JSON.parse(new TextDecoder().decode(side)) as { defaults?: ShortcutsDefaults }).defaults ?? {}) : {};
   const id = ingestIdFromKey(key);
-  return write(deps.series, normaliseShortcuts(new TextDecoder().decode(body), id, defaults), id, key);
+  return write(deps.series, normaliseShortcuts(new TextDecoder().decode(body), id, defaults), id, key, SHORTCUTS_NORMALISER_VERSION);
 }
 
 /**
@@ -181,7 +181,7 @@ export async function rebuildHealthSeries(deps: { raw: RawStore; series: SeriesS
     await rebuild(key, async (body, id) => {
       const side = await deps.raw.get(sidecarKey(key));
       const defaults = side ? (JSON.parse(new TextDecoder().decode(side)) as ShortcutsDefaults) : {};
-      return write(deps.series, normaliseShortcuts(new TextDecoder().decode(body), id, defaults), id, key);
+      return write(deps.series, normaliseShortcuts(new TextDecoder().decode(body), id, defaults), id, key, SHORTCUTS_NORMALISER_VERSION);
     });
   }
   for await (const key of deps.raw.list('raw/apple-health-shortcuts/')) {

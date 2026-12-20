@@ -23,7 +23,7 @@ async function fixture(){
   const other=await propose('Enjoys the piano','chatgpt-web');
   await propose('Legacy local draft','desktop');
   async function connect(binding='one',label='claude-web'){
-    const server=buildServer({facts,series:null!,raw:null!,allowRawHealth:false,timeZone:'Pacific/Auckland',
+    const server=buildServer({facts,series:null!,captures:null!,raw:null!,allowRawHealth:false,timeZone:'Pacific/Auckland',
       review:binding ? {db,base,binding} : undefined},label);
     const client=new Client({name:'test',version:'1'});
     const [a,b]=InMemoryTransport.createLinkedPair();await server.connect(a);await client.connect(b);
@@ -43,7 +43,7 @@ it('limits ordinary review to own records and only stages owner decisions',async
   const tools=(await client.listTools()).tools.map(t=>t.name);
   expect(tools).toContain('review_backlog');
   expect(tools).not.toContain('approve_fact');
-  expect((await (await connect('')).client.listTools()).tools).toHaveLength(8);
+  expect((await (await connect('')).client.listTools()).tools).toHaveLength(9);
   const page=await call('review_backlog');
   expect(page.items.map((i:{id:string})=>i.id)).toEqual([own]);
   await expect(call('prepare_review_batch',{approve:[other]})).rejects.toThrow();

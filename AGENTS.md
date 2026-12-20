@@ -21,13 +21,13 @@ Run `npm run check` before every commit. A change isn't done until it passes.
 1. **Raw data is never deleted or overwritten.** Everything under `raw/` and `facts/log/` is written with `ifNoneMatch: true`. `BlobStore.delete` refuses anything outside `series/`. No Lambda gets an `s3:Delete*` permission, and `test/stack.test.ts` checks that.
 2. **Derived data must be rebuildable from raw.** The Parquet series, the DynamoDB facts table and search are views. If you change a normaliser, bump its version constant, and make sure `pm series rebuild` (or `pm facts rebuild`) gives the right answer from raw alone.
 3. **Agents only propose facts.** No MCP tool may approve, assert or retract. `assertedBy` comes from the token label, never from the request. The owner approves on the dashboard behind Google sign-in (`webOwner`), or, without it, on the token review page, a separate API with its own `owner` token scope. No agent token opens either, and the approver recorded is always the constant `user`.
-4. **Least privilege.** MCP and ingest tokens are separate scopes in separate Lambdas. The MCP Lambda never reads `raw/`. The ingest Lambda reads only `raw/apple-health-shortcuts/*`. The freshness Lambda reads `series/*` and the facts table (to count pending proposals), lists key names and publishes to the alert topic; it writes nothing. The review Lambda reads and writes `facts/*` and nothing else: no series, no raw, no notes, no alerts, no delete. Keep `test/stack.test.ts` asserting each grant.
+4. **Least privilege.** MCP and ingest tokens are separate scopes in separate Lambdas. The MCP Lambda never reads `raw/`. The ingest Lambda reads only `raw/apple-health-shortcuts/*`, and writes shared items to `raw/capture/*` without being able to read them back. Agents read the derived copy in `series/captures/`. The freshness Lambda reads `series/*` and the facts table (to count pending proposals), lists key names and publishes to the alert topic; it writes nothing. The review Lambda reads and writes `facts/*` and nothing else: no series, no raw, no notes, no alerts, no delete. Keep `test/stack.test.ts` asserting each grant.
 5. **Health data stays out of logs.** Log counts and ids, never payloads. Per-sample health data is off in the cloud (`allowRawHealth: false`).
 
 ## How to change things
 
 - **Bugs: write the failing test first.** Show that it fails, then fix the bug. `test/e2e.test.ts` drives the real handlers through the dev server with the official MCP client. Unit tests sit beside it.
-- **New source:** store raw first, then add a versioned normaliser, a dry-run mode, and a rebuild path in `rebuildHealthSeries` (or its equivalent), with tests for each.
+- **New source:** follow `.claude/skills/add-source/SKILL.md`, whatever harness you run in. Store raw first, then add a versioned normaliser, a dry-run mode and a rebuild path, with tests for each.
 - **Time:** times are stored as UTC epoch ms. Days and nights are computed in `PM_TIME_ZONE` (`Pacific/Auckland`). Use `parseBound`, `formatLocal` and `startOfLocalDay` in `src/core/time.ts`; never parse `YYYY-MM-DD` with `new Date()`.
 - **Request size:** a direct POST must stay under 5 MB, because the Lambda event is capped at 6 MB and escaped JSON counts double. Bigger bodies need a presigned upload (`/ingest/shortcuts/upload`).
 - **Infra:** everything is in `infra/stack.ts`, except the spending alert in `infra/budget-stack.ts` (its region comes from `budgetRegion`). Deploy both with `npm run deploy` (`cdk deploy --all`). Data resources (bucket, table, KMS key) are `RETAIN`. Keep them that way.
@@ -52,7 +52,7 @@ src/aws/      S3 and DynamoDB adapters, Lambda entrypoints, S3 events
 src/monitor/  freshness check (daily Lambda and `pm freshness`)
 src/local/    dev server (emulates presigned PUTs and S3 events), stdio server
 infra/        CDK stack, and the installer that ships in the ready-made template
-docs/         decisions and guides
+docs/         decisions, guides, and the roadmap (roadmap.md)
 site/         the public website: plain HTML, CSS and JavaScript, no build step
 site-infra/   hosting for that website only; separate from the memory stacks
 ```

@@ -2,6 +2,7 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { S3Client } from '@aws-sdk/client-s3';
 import { parseTokenTable } from '../core/auth.ts';
 import { FactService } from '../core/fact-service.ts';
+import { CaptureStore } from '../storage/captures.ts';
 import { FactLog } from '../storage/fact-log.ts';
 import { RawStore } from '../storage/raw.ts';
 import { SeriesStore } from '../storage/series.ts';
@@ -29,6 +30,7 @@ export function awsDeps() {
     blobs,
     raw,
     series,
+    captures: new CaptureStore(blobs),
     timeZone: process.env.PM_TIME_ZONE || 'Pacific/Auckland',
     allowRawHealth: process.env.PM_ALLOW_RAW_HEALTH === 'true',
     uploader: {

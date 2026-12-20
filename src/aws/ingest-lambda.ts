@@ -7,7 +7,7 @@ import { uploadKeysFromS3Event } from './s3-events.ts';
 
 const env = awsDeps();
 const app = createIngestApp(
-  { blobs: env.blobs, raw: env.raw, series: env.series, uploader: env.uploader },
+  { blobs: env.blobs, raw: env.raw, series: env.series, captures: env.captures, uploader: env.uploader },
   env.ingestTokens(),
 );
 const http = lambdaHandler(app);

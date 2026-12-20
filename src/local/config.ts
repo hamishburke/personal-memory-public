@@ -34,6 +34,11 @@ export interface DeployConfig {
   githubRepoId?: string;
   backupRepo?: string;
   backupRepoId?: string;
+  /**
+   * A second copy of raw/ and facts/ in another AWS account (docs/runbook.md).
+   * The copy's own stack prints bucketArn and keyArn once it's deployed.
+   */
+  secondCopy?: { account: string; region: string; bucketArn?: string; keyArn?: string };
   /** Where freshness alerts and alarms are emailed. Optional; SNS asks you to confirm it once. */
   alertEmail?: string;
   /** Monthly spending alert for this deployment's region, in USD (default 5, 0 turns it off). Needs alertEmail. */
@@ -75,16 +80,40 @@ export const TOKENS_PATH = join(homedir(), '.config/personal-memory/tokens.json'
 
 /** Add one token to the owner's file. Never replaces one that's already there. */
 export function saveToken(key: string, token: string, path = TOKENS_PATH): void {
-  let tokens: Record<string, string> = {};
-  try {
-    tokens = JSON.parse(readFileSync(path, 'utf8')) as Record<string, string>;
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw new Error(`Couldn't read ${path}. Nothing changed.`);
-  }
+  const tokens = readTokens(path);
   if (Object.hasOwn(tokens, key)) throw new Error(`${key} is already in ${path}. Use another label, or remove that entry first. Nothing changed.`);
+  writeTokens({ ...tokens, [key]: token }, path);
+}
+
+function readTokens(path: string): Record<string, string> {
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as Record<string, string>;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return {};
+    throw new Error(`Couldn't read ${path}. Nothing changed.`);
+  }
+}
+
+function writeTokens(tokens: Record<string, string>, path: string): void {
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-  writeFileSync(path, JSON.stringify({ ...tokens, [key]: token }, null, 2) + '\n', { mode: 0o600 });
+  writeFileSync(path, JSON.stringify(tokens, null, 2) + '\n', { mode: 0o600 });
   chmodSync(path, 0o600);
+}
+
+/** Put a new token under `key`, keeping the one it replaces as `<key>:previous` until it's revoked. */
+export function rotateSavedToken(key: string, token: string, path = TOKENS_PATH): void {
+  const tokens = readTokens(path);
+  if (Object.hasOwn(tokens, key)) tokens[`${key}:previous`] = tokens[key]!;
+  writeTokens({ ...tokens, [key]: token }, path);
+}
+
+/** Forget saved tokens. Returns the entries that were there. */
+export function forgetSavedTokens(keys: string[], path = TOKENS_PATH): string[] {
+  const tokens = readTokens(path);
+  const found = keys.filter((k) => Object.hasOwn(tokens, k));
+  for (const k of found) delete tokens[k];
+  if (found.length) writeTokens(tokens, path);
+  return found;
 }
 
 export const LOCAL_DATA_DIR = resolve(REPO_ROOT, process.env.PM_DATA_DIR ?? '.data/store');

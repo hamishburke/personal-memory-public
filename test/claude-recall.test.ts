@@ -12,7 +12,7 @@ const base = { category: 'preferences' as const, source: 'test' };
 
 async function setup() {
   const facts = new FactService(new FactLog(new FsBlobStore(tempDir())), new MemoryFactIndex());
-  const server = buildServer({ facts, timeZone: 'Pacific/Auckland', allowRawHealth: false, series: null!, raw: null! }, 'claude-eval');
+  const server = buildServer({ facts, timeZone: 'Pacific/Auckland', allowRawHealth: false, series: null!, captures: null!, raw: null! }, 'claude-eval');
   const client = new Client({name:'test', version:'1'});
   const [a,b] = InMemoryTransport.createLinkedPair();
   await server.connect(a);

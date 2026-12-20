@@ -9,12 +9,14 @@ import { FactService } from '../core/fact-service.ts';
 import { CATEGORIES, type Category, type Confidence, type Fact, type FactStatus, type Scope } from '../core/types.ts';
 import { DynamoFactIndex } from '../aws/dynamo-fact-index.ts';
 import { S3BlobStore } from '../aws/s3-blob.ts';
+import { rebuildCaptures } from '../ingest/capture.ts';
 import { rebuildHealthSeries } from '../ingest/health.ts';
 import type { BlobStore } from '../storage/blob.ts';
+import { CaptureStore } from '../storage/captures.ts';
 import { FactLog } from '../storage/fact-log.ts';
 import { RawStore } from '../storage/raw.ts';
 import { SeriesStore } from '../storage/series.ts';
-import { CONFIG_PATH, LOCAL_DATA_DIR, TOKENS_PATH, loadConfig, saveConfig, saveToken } from '../local/config.ts';
+import { CONFIG_PATH, LOCAL_DATA_DIR, TOKENS_PATH, loadConfig, forgetSavedTokens, rotateSavedToken, saveConfig, saveToken } from '../local/config.ts';
 import { localDeps } from '../local/deps.ts';
 import { movePlan } from './move.ts';
 import { checkFreshness, formatReport } from '../monitor/freshness.ts';
@@ -23,6 +25,8 @@ const HELP = `pm: owner tools for personal memory. Local folder by default; add 
 
   pm tokens new <label> --scope mcp|ingest|owner  Create a token (printed once; only its hash is kept)
                     [--save]                 Write it to ~/.config/personal-memory/tokens.json instead of printing it
+  pm tokens rotate <label> --scope s [--save]  Add a new token beside the old one, so nothing stops working yet
+  pm tokens revoke <label> --scope s [--old]   Remove every token with that label; --old keeps the newest
   pm tokens list
   pm outputs                                 Deployed URLs (needs a deployed stack)
 
@@ -36,7 +40,7 @@ const HELP = `pm: owner tools for personal memory. Local folder by default; add 
   pm facts rebuild                           Rebuild the fact index from the log
   pm facts export [--out file.jsonl]         The whole fact log as JSONL
 
-  pm series rebuild                          Re-derive Parquet series from raw Apple Health payloads
+  pm series rebuild                          Re-derive the Parquet series and shared items from raw
 
   pm move-plan                               Settings for moving this store to the ready-made install file (changes nothing)
 
@@ -50,6 +54,7 @@ const { values: flags, positionals } = parseArgs({
     aws: { type: 'boolean' },
     scope: { type: 'string' },
     save: { type: 'boolean' },
+    old: { type: 'boolean' },
     status: { type: 'string' },
     category: { type: 'string' },
     'valid-from': { type: 'string' },
@@ -76,14 +81,14 @@ async function stackOutputs(): Promise<Record<string, string>> {
   return out;
 }
 
-async function stores(): Promise<{ blobs: BlobStore; facts: FactService; raw: RawStore; series: SeriesStore }> {
+async function stores(): Promise<{ blobs: BlobStore; facts: FactService; raw: RawStore; series: SeriesStore; captures: CaptureStore }> {
   if (!flags.aws) return localDeps(LOCAL_DATA_DIR);
   const cfg = loadConfig();
   const out = await stackOutputs();
   if (!out.BucketName || !out.FactsTableName) throw new Error('Stack outputs BucketName/FactsTableName not found');
   const blobs = new S3BlobStore(new S3Client({ region: cfg.region }), out.BucketName);
   const facts = new FactService(new FactLog(blobs), new DynamoFactIndex(new DynamoDBClient({ region: cfg.region }), out.FactsTableName));
-  return { blobs, facts, raw: new RawStore(blobs), series: new SeriesStore(blobs) };
+  return { blobs, facts, raw: new RawStore(blobs), series: new SeriesStore(blobs), captures: new CaptureStore(blobs) };
 }
 
 function show(facts: Fact[]): void {
@@ -125,18 +130,34 @@ async function main(): Promise<void> {
       }
       return;
     }
-    if (cmd === 'new') {
+    if (cmd === 'new' || cmd === 'rotate' || cmd === 'revoke') {
       const label = rest[0];
       if (!label || !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(label)) throw new Error('Label: lowercase letters, digits, . _ - (e.g. claude-code, iphone)');
       if (flags.scope !== 'mcp' && flags.scope !== 'ingest' && flags.scope !== 'owner') throw new Error('--scope mcp|ingest|owner');
+      const scope = flags.scope;
+      const field = `${scope}Tokens` as const;
+      const mine = cfg[field].filter((e) => e.slice(0, e.lastIndexOf(':')) === label);
+      if (cmd !== 'new' && !mine.length) throw new Error(`No ${scope} token is labelled "${label}". See pm tokens list. Nothing changed.`);
+      if (cmd === 'revoke') {
+        const keep = flags.old ? mine.at(-1) : undefined;
+        if (flags.old && mine.length < 2) throw new Error(`"${label}" has only one ${scope} token, so there is no old one. Nothing changed.`);
+        cfg[field] = cfg[field].filter((e) => !mine.includes(e) || e === keep);
+        saveConfig(cfg);
+        const key = `${scope}:${label}`;
+        forgetSavedTokens(keep ? [`${key}:previous`] : [key, `${key}:previous`]);
+        console.log(`Removed ${mine.length - (keep ? 1 : 0)} ${scope} token(s) for "${label}".`);
+        return console.log('The cloud stack still accepts them until you redeploy (npm run deploy).');
+      }
+      if (cmd === 'rotate' && mine.length > 1) throw new Error(`"${label}" is already part-way through a rotation. Finish it with pm tokens revoke ${label} --scope ${scope} --old. Nothing changed.`);
       const token = `pm_${flags.scope}_${randomBytes(32).toString('base64url')}`;
       const list = flags.scope === 'mcp' ? cfg.mcpTokens : flags.scope === 'ingest' ? cfg.ingestTokens : cfg.ownerTokens;
-      if (flags.save) saveToken(`${flags.scope}:${label}`, token);
+      if (flags.save) (cmd === 'rotate' ? rotateSavedToken : saveToken)(`${flags.scope}:${label}`, token);
       list.push(`${label}:${sha256Hex(token)}`);
       saveConfig(cfg);
       if (flags.save) console.log(`Token for "${label}" (${flags.scope}) saved to ${TOKENS_PATH}.`);
       else console.log(`Token for "${label}" (${flags.scope}). Shown once; store it in your password manager:\n\n  ${token}\n`);
       console.log(`Hash saved to ${CONFIG_PATH}. Redeploy (npm run deploy) for the cloud stack to accept it.`);
+      if (cmd === 'rotate') console.log(`The old token still works. Once the device uses the new one: pm tokens revoke ${label} --scope ${scope} --old, then redeploy.`);
       return;
     }
   }
@@ -228,7 +249,9 @@ async function main(): Promise<void> {
     const s = await stores();
     const res = await rebuildHealthSeries({ raw: s.raw, series: s.series, blobs: s.blobs });
     console.log(`Re-derived ${res.rows} rows from ${res.files} raw payloads; removed ${res.removed.length} stale series files.`);
-    for (const f of res.failed) console.log(`  failed ${f}`);
+    const shared = await rebuildCaptures(s);
+    console.log(`Re-derived ${shared.files} shared items; removed ${shared.removed.length} stale ones.`);
+    for (const f of [...res.failed, ...shared.failed]) console.log(`  failed ${f}`);
     return;
   }
 

@@ -11,7 +11,7 @@ import { tempDir } from './helpers.ts';
 const base = { category: 'training' as const, source: 'test' };
 async function setup() {
   const facts = new FactService(new FactLog(new FsBlobStore(tempDir())), new MemoryFactIndex());
-  const server = buildServer({ facts, timeZone: 'Pacific/Auckland', allowRawHealth: false, series: null!, raw: null! }, 'demo');
+  const server = buildServer({ facts, timeZone: 'Pacific/Auckland', allowRawHealth: false, series: null!, captures: null!, raw: null! }, 'demo');
   const client = new Client({name:'test', version:'1'});
   const [a,b] = InMemoryTransport.createLinkedPair();
   await server.connect(a);

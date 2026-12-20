@@ -82,12 +82,12 @@ export async function startDevServer(opts: DevServerOptions): Promise<{ url: str
   };
   const mcp = lambdaHandler(
     createMcpApp(
-      { facts: deps.facts, series: deps.series, raw: deps.raw, timeZone: opts.timeZone ?? 'Pacific/Auckland', allowRawHealth: opts.allowRawHealth ?? true },
+      { facts: deps.facts, series: deps.series, captures: deps.captures, raw: deps.raw, timeZone: opts.timeZone ?? 'Pacific/Auckland', allowRawHealth: opts.allowRawHealth ?? true },
       parseTokenTable(opts.mcpTokens),
     ),
   );
   const ingest = lambdaHandler(
-    createIngestApp({ blobs: deps.blobs, raw: deps.raw, series: deps.series, uploader }, parseTokenTable(opts.ingestTokens)),
+    createIngestApp({ blobs: deps.blobs, raw: deps.raw, series: deps.series, captures: deps.captures, uploader }, parseTokenTable(opts.ingestTokens)),
   );
   const review = lambdaHandler(createReviewApp({ facts: deps.facts }, parseTokenTable(opts.ownerTokens ?? '')));
 
