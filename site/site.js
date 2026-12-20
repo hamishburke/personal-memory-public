@@ -48,6 +48,9 @@ function enableDemo(demo) {
   const status = byId('demo-status');
   const actions = demo.querySelector('.decide');
   const outcome = demo.querySelector('.outcome');
+  const editor = byId('correction');
+  const wording = byId('wording');
+  const edit = byId('edit-fact');
   let current = 0;
 
   function show(index) {
@@ -57,6 +60,8 @@ function enableDemo(demo) {
     byId('position').textContent = (current + 1) + ' of ' + rows.length;
     const remaining = rows.filter((item) => !item.dataset.decision).length;
     byId('waiting').textContent = remaining ? remaining + ' waiting' : 'All reviewed';
+    editor.hidden = true;
+    wording.value = '';
     actions.hidden = !!row.dataset.decision;
     for (const button of actions.children) button.setAttribute('aria-describedby', row.querySelector('.fact').id);
     outcome.hidden = !row.dataset.decision;
@@ -73,23 +78,40 @@ function enableDemo(demo) {
       status.textContent = byId('position').textContent + '. ' + fact.textContent + ' ' + decision.textContent;
     });
   }
+  edit.addEventListener('click', () => {
+    wording.value = rows[current].querySelector('.fact').textContent;
+    editor.hidden = false;
+    actions.hidden = true;
+    wording.focus();
+  });
+  byId('cancel-edit').addEventListener('click', () => {
+    show(current);
+    edit.focus();
+  });
+  editor.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!wording.value.trim()) return wording.focus();
+    decide(true, wording.value.trim());
+  });
   actions.addEventListener('click', (event) => {
     const action = event.target.closest('[data-decide]');
+    if (action) decide(action.dataset.decide === 'approve');
+  });
+  function decide(accepted, correction) {
     const row = rows[current];
-    if (!action || row.dataset.decision) return;
-    const accepted = action.dataset.decide === 'approve';
-    row.dataset.decision = accepted ? 'Approved' : 'Rejected';
+    if (row.dataset.decision) return;
+    row.dataset.decision = correction ? 'Edited and approved' : accepted ? 'Approved' : 'Rejected';
     if (accepted) {
       const item = document.createElement('li');
       const attribution = document.createElement('span');
-      attribution.textContent = 'From ' + row.querySelector('.byline strong').textContent;
-      item.append(row.querySelector('.fact').textContent, attribution);
+      attribution.textContent = correction ? 'Edited by you' : 'From ' + row.querySelector('.byline strong').textContent;
+      item.append(correction ?? row.querySelector('.fact').textContent, attribution);
       approved.append(item);
     }
     show(current);
     decision.focus({ preventScroll: true });
     status.textContent = byId('waiting').textContent + '. ' + approved.childElementCount + ' approved.';
-  });
+  }
   next.addEventListener('click', () => {
     const offset = rows.findIndex((_, i) => !rows[(current + i) % rows.length].dataset.decision);
     if (offset !== -1) show(current + offset).focus({ preventScroll: true });

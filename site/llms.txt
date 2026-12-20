@@ -1,6 +1,6 @@
 # Personal Memory
 
-> Personal Memory is an open-source, single-person store in your own AWS account. Connected MCP apps can look up facts, suggest changes, search shared notes and query health summaries and workouts. Only the owner approves facts. Raw inputs and fact history are append-only. AGPL-3.0.
+> Personal Memory is an open-source MCP server for one person, run locally or in your own AWS account. Connected MCP apps can look up facts, suggest changes, search shared notes and query health summaries and workouts. Only the owner approves facts. Raw inputs and fact history are append-only. AGPL-3.0.
 
 - [Home page](https://memory.hamishburke.com/): what it is
 - [Set it up](https://memory.hamishburke.com/setup.html): the short version

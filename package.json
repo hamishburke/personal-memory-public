@@ -18,6 +18,8 @@
     "live-check": "tsx scripts/live-check.ts",
     "build:release": "tsx scripts/build-release.ts",
     "build:docs": "tsx scripts/build-docs.ts",
+    "demo:memory": "tsx distribution/entry.ts demo",
+    "review:memory": "tsx distribution/entry.ts review",
     "benchmark:memory": "tsx scripts/benchmark-memory.ts",
     "build:mcp": "node distribution/build.mjs"
   },

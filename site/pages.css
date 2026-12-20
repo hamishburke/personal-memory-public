@@ -150,7 +150,10 @@ blockquote {
   padding: 5px 0;
   border-bottom: 1px solid var(--rule-blue);
 }
-.demo-actions { margin-top: 22px; }
+#correction, .demo-actions { margin-top: 22px; }
+#wording { display: block; box-sizing: border-box; width: 100%; margin: 8px 0 14px; padding: 10px; font: inherit; color: inherit; border: 1px solid var(--muted); border-radius: 5px; resize: vertical; }
+#cancel-edit { margin-left: 12px; }
+#approved li { overflow-wrap: anywhere; }
 .decide, .outcome { display: flex; flex-wrap: wrap; gap: 11px; align-items: center; }
 .outcome strong {
   border: 2px solid currentColor;

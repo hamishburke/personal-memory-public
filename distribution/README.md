@@ -1,9 +1,41 @@
 # Personal Memory for local MCP clients
 
-Use Node.js 22 or newer. Set `PM_DATA_DIR` to an absolute path to a new private folder. Run the installed `personal-memory-mcp` executable as a stdio server. It needs no API key or AWS account. Check the connection by asking for `get_context`.
+An assistant suggests a fact. You can correct it before another assistant finds it in a search. Run the server on Node.js 22 or newer without AWS, a model subscription or an API key.
 
-The server can write permanent suggestions and summaries. Apps connected to the same folder can read approved facts, shared notes and individual local health readings. An app may pass results to its provider. Only use clients you trust. Keep real records out of test folders.
+## Try a correction
 
-To approve a suggestion, use the [owner CLI from the source checkout](https://memory.hamishburke.com/docs/try-it-locally.html#owner) with the same absolute `PM_DATA_DIR`. Only the owner can approve. Leave off `--aws`.
+```sh
+npx -y @hamishburke/personal-memory-mcp@0.2.0 demo
+```
+
+Two MCP clients share a temporary folder. A scripted owner changes a window seat to an aisle seat, then retracts the preference. The demo checks each result, ignores your configured store and removes the sample folder.
+
+## Connect your own app
+
+In your client's MCP configuration, replace the example path with a dedicated, private absolute folder. Give each app its own caller label. Use the same folder to share memory.
+
+```json
+{
+  "mcpServers": {
+    "memory": {
+      "command": "npx",
+      "args": ["-y", "@hamishburke/personal-memory-mcp@0.2.0"],
+      "env": { "PM_DATA_DIR": "/absolute/private/folder", "PM_CALLER": "desktop" }
+    }
+  }
+}
+```
+
+Ask the app to use `propose_fact` for a fictional preference. In your own terminal, use the same folder to review it.
+
+```sh
+PM_DATA_DIR="/absolute/private/folder" npx -y @hamishburke/personal-memory-mcp@0.2.0 review
+```
+
+Check the evidence and any replacement. Choose approve, edit and approve, reject or skip. Type `yes` to confirm a decision. Ask another connected app to call `search_memory` with a word in the approved statement.
+
+## Before using real records
+
+Approval applies to facts. Suggestions, summaries and decision history persist even after rejection or correction. Connected apps can also read shared notes and individual local health readings. An app may send results to its provider. Only connect trusted apps. Caller labels and the terminal prompt cannot protect files from software with access to your account.
 
 [Source and licence](https://github.com/hamishburke/personal-memory-public) · [Remote deployment](https://memory.hamishburke.com/setup.html)

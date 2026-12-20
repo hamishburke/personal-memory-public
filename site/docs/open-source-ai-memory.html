@@ -85,24 +85,31 @@
   </header>
   <article>
 <p>Start with a correction. You used to take the bus, now you cycle. Who should change the record, what should the next assistant see, and should the old answer disappear? Those decisions narrow the field faster than a feature count.</p>
-<h2 id="options">Three ways to store the same change</h2>
+<h2 id="options">Ways to store the same change</h2>
 <div class="scroll" tabindex="0" role="region" aria-label="Open-source memory options"><table>
 <thead><tr><th scope="col">Project</th><th scope="col">How you model the change</th><th scope="col">Best fit</th></tr></thead>
 <tbody>
 <tr><th scope="row"><a href="https://github.com/modelcontextprotocol/servers/tree/main/src/memory">MCP knowledge graph server</a></th><td>Store observations on an entity and remove or replace the obsolete observation. The server uses a local file.</td><td>You want an inspectable graph and a client that can edit it directly.</td></tr>
 <tr><th scope="row"><a href="https://docs.mem0.ai/open-source/overview">Mem0 Open Source</a></th><td>Add messages through a library or API and retrieve related memories. Your application chooses which data to send and which model and storage providers to use.</td><td>You are adding personalisation to an application with its own users.</td></tr>
+<tr><th scope="row"><a href="https://github.com/doobidoo/mcp-memory-service">MCP Memory Service</a></th><td>Search related memories using local embeddings. Hooks can retrieve project context automatically.</td><td>You often describe the same idea in different words and want semantic search on your machine.</td></tr>
+<tr><th scope="row"><a href="https://github.com/Marinski/memory-mcp">Marinski’s memory-mcp</a></th><td>Review facts distilled from conversations and trace them back to sessions. A separate forget command can permanently remove facts.</td><td>You want to search old conversations as well as curated facts, or need a way to erase a fact.</td></tr>
 <tr><th scope="row">Personal Memory</th><td>An app suggests a replacement with a start date. You approve it. The earlier record stays available for historical queries.</td><td>You want a single personal record that several assistants can consult, with a human decision on each fact.</td></tr>
 </tbody></table></div>
+<h2 id="correction">What if the first suggestion is wrong?</h2>
+<p>We tried a seat preference with two MCP clients and fictional data. In <a href="https://www.npmjs.com/package/@modelcontextprotocol/server-memory/v/2.2.4">the reference graph server 2.2.4</a>, one client created a traveller with “Prefers window seats.” The other could find it immediately. Adding “Prefers aisle seats.” and searching for “aisle” returned the traveller with both observations. The client can explicitly delete the obsolete observation.</p>
+<p>In <a href="/docs/try-it-locally.html#install">the Personal Memory demo</a>, the second client’s search for “seats” returned nothing while the suggestion was pending. The owner edited it to “Prefers aisle seats.” and approved it. The same search returned one fact with the corrected wording and original ID. Retraction removed it from current results but preserved the history.</p>
+<p>These are different operations. Adding an observation keeps both statements. Editing a proposal decides which statement becomes active. Choose direct writes if a review queue would get in your way.</p>
 <h2 id="test">A five-minute evaluation</h2>
 <ol><li>Use a fresh test store. Add “Usually takes the bus” with a date.</li><li>Propose “Cycles to work from Monday”. Before accepting it, ask a second client how you commute.</li><li>Accept the change. Check both today and a date before Monday.</li><li>Ask “Where do I park my car?” Check whether the client invents a detail or admits the information is missing.</li></ol>
 <p>Record the tool output separately from the assistant’s reply. An assistant can guess correctly without retrieving anything. If erasure is a requirement, rule out Personal Memory’s permanent raw archive before you start.</p>
 <h2 id="method">How this comparison was made</h2>
-<p>The maintainer of Personal Memory publishes this guide. It compares documented designs, with links to each project above. Only Personal Memory was run here. See the <a href="/docs/recall-benchmark.html">retrieval results</a> or <a href="/docs/mem0-zep.html">compare Mem0, Graphiti and Zep in more detail</a>.</p>
+<p>The maintainer of Personal Memory publishes this guide. It compares documented designs, with links to each project above. The seat example used two clients per server and no language model. The other projects were assessed from their documentation. This exercise tests write behaviour, not search quality. See the <a href="/docs/recall-benchmark.html">retrieval results</a> or <a href="/docs/mem0-zep.html">compare Mem0, Graphiti and Zep in more detail</a>.</p>
   </article>
   <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
   <a class="next-guide" href="/docs/mem0-zep.html"><span>Next guide<strong>Personal Memory vs Mem0 vs Zep and Graphiti</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
-<nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#options">Three ways to store the same change</a></li>
+<nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#options">Ways to store the same change</a></li>
+<li><a href="#correction">What if the first suggestion is wrong?</a></li>
 <li><a href="#test">A five-minute evaluation</a></li>
 <li><a href="#method">How this comparison was made</a></li></ul></nav>
 </div>

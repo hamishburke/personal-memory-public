@@ -85,14 +85,17 @@
   </header>
   <article>
 <p>Try the tools against a folder on your computer with made-up records. You can do this without AWS. Use a fresh checkout to keep test keys separate from any you plan to <a href="/docs/set-up.html">deploy</a>.</p>
-<p>To try two clients without setting up either app, <a href="/docs/shared-ai-memory.html#verify">run the shared preference test</a>.</p>
+<p>To see what happens when an assistant gets a preference wrong, run the short demo below. It uses two MCP clients, a scripted owner and a disposable folder. You don’t need an AI subscription or an AWS account.</p>
 
 <h2 id="install">1. Install and check</h2>
 <p>You need Node 22 or newer.</p>
 <pre><code>git clone https://github.com/hamishburke/personal-memory-public
 cd personal-memory-public
-npm install
-npm run check</code></pre>
+npm ci
+npm run demo:memory</code></pre>
+<p>The first client suggests a window seat. The second finds nothing until the owner edits the preference to an aisle seat and approves it. After retraction the second client finds nothing again. The demo removes its temporary folder. Stop here if you only wanted to see a correction.</p>
+<p>To check the full project before continuing, run:</p>
+<pre><code>npm run check</code></pre>
 <p><code>npm run check</code> type-checks the code, builds the AWS template and runs the tests, including an end-to-end run of the official MCP client against the real handlers.</p>
 
 <h2 id="keys">2. Create keys</h2>
@@ -112,6 +115,9 @@ npm run pm -- tokens new local-source --scope ingest --save</code></pre>
 <p>Check which transports your client supports. <a href="/docs/mcp-tools.html">What connected apps can do</a> lists the tools it gets.</p>
 
 <h2 id="owner">5. Approve facts from the command line</h2>
+<p>For interactive review, point this command at the same folder your local stdio server uses. The default for the source checkout is shown below.</p>
+<pre><code>PM_DATA_DIR="$PWD/.data/store" npm run review:memory</code></pre>
+<p>Check each suggestion and its evidence. Press <code>e</code> to edit, <code>a</code> to approve or <code>r</code> to reject. Press Enter to skip. Type <code>yes</code> to confirm a decision. The original stays in history even after editing or rejection. Use only trusted software on the same computer because programs with file access can bypass the prompt.</p>
 <p>Use the owner commands from the same checkout. Leave off <code>--aws</code> to work with the local folder.</p>
 <pre><code>npm run pm -- facts pending
 npm run pm -- facts approve &lt;id&gt;</code></pre>
