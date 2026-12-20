@@ -13,10 +13,12 @@ test('separates browser referrals, crawlers and actions without exposing logged 
     '/ 200 Mozilla https://chatgpt.com.example.org/ -',
     '/ 200 Mozilla%20GPTBot - -', '/ 200 Googlebot - -', '/ 200 OtherBot - -',
     '/ 404 Mozilla - -', '/action.txt 200 Mozilla - event=copy',
+    '/action.txt 200 Mozilla%20OtherBot - event=copy', '/action.txt 200 Mozilla%20HeadlessChrome - event=setup',
+    '/action.txt 200 Mozilla%20Claude-User - event=github', '/action.txt 200 curl - event=github',
     '/action.txt 200 Mozilla - event=private', '/logo.svg 200 Mozilla - event=setup',
   ].map((line, i) => i ? '2026-01-02\tGET\t' + line.replaceAll(' ', '\t') : line).join('\n');
   ingest(days, log);
-  expect(d).toMatchObject({ views: 4, docs: 1, home: 3, ai: 2, search: 1, searchBots: 1, aiBots: 1, copy: 1, setup: 0 });
+  expect(d).toMatchObject({ views: 4, docs: 1, home: 3, ai: 2, search: 1, searchBots: 1, aiBots: 1, copy: 1, setup: 0, github: 0 });
   const html = report(days);
   expect(html).toContain('AI referrals</th><td>0</td><td>2</td><td>+2');
   expect(html).not.toMatch(/private|example.org/);

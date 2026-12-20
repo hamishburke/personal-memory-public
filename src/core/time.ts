@@ -15,33 +15,61 @@ function offsetAt(ms: number, timeZone: string): number {
   return asUtc - Math.floor(ms / 1000) * 1000;
 }
 
-/** UTC instant of local midnight starting `day` (YYYY-MM-DD) in `timeZone`. */
-export function startOfLocalDay(day: string, timeZone: string): number {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
-  if (!m) throw new Error(`Not a YYYY-MM-DD date: ${day}`);
-  const guess = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  let ms = guess - offsetAt(guess, timeZone);
-  ms = guess - offsetAt(ms, timeZone); // second pass settles DST edges
-  return ms;
+const DAY_MS = 86_400_000;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Reject dates that JavaScript would silently roll into another month. */
+export function isCalendarDate(day: string): boolean {
+  // Date.UTC in offsetAt treats years 00–99 as 1900–1999.
+  if (!DATE.test(day) || day.startsWith('00')) return false;
+  const ms = Date.parse(`${day}T00:00:00Z`);
+  return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === day;
 }
 
-function nextDay(day: string): string {
-  const d = new Date(`${day}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
+function calendarMs(day: string): number {
+  if (!isCalendarDate(day)) throw new Error(`Invalid calendar date: ${day}`);
+  return Date.parse(`${day}T00:00:00Z`);
 }
 
-/**
- * Parses a range bound. A bare date means the whole local day in `timeZone`
- * (start of day for `from`, end of day for `to`); anything else must be an
- * ISO 8601 timestamp with an offset or Z.
- */
-export function parseBound(input: string, which: 'from' | 'to', timeZone: string): number {
-  const s = input.trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
-    return which === 'from' ? startOfLocalDay(s, timeZone) : startOfLocalDay(nextDay(s), timeZone) - 1;
+/** Convert a wall-clock boundary to its first occurrence, including DST gaps. */
+function localBoundary(wall: number, zone: string): number {
+  const local = (ms: number) => ms + offsetAt(ms, zone);
+  // Prefer the earlier offset if a fall-back repeats the boundary.
+  const guess = wall - offsetAt(wall - DAY_MS, zone);
+  const candidate = wall - offsetAt(guess, zone);
+  if (local(candidate) === wall && local(candidate - 1) < wall) return candidate;
+
+  // Midnight can be skipped entirely. Find the first instant on the new day.
+  let lo = wall - DAY_MS, hi = wall + DAY_MS;
+  while (hi - lo > 1) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (local(mid) < wall) lo = mid;
+    else hi = mid;
   }
-  if (!/(Z|[+-]\d{2}:?\d{2})$/.test(s)) throw new Error(`Timestamp needs a UTC offset or Z: ${input}`);
+  return hi;
+}
+
+export function startOfLocalDay(day: string, timeZone: string): number {
+  return localBoundary(calendarMs(day), timeZone);
+}
+
+/** Shift the local clock before picking a date, even across an offset change. */
+export function localDayAt(ms: number, zone: string, shiftHours = 0): string {
+  return new Date(ms + offsetAt(ms, zone) + shiftHours * 3_600_000).toISOString().slice(0, 10);
+}
+
+/** Date bounds cover whole local days. A shift applies only to bare dates,
+ * so sleep can start the evening before while explicit timestamps stay exact. */
+export function parseBound(input: string, which: 'from' | 'to', timeZone: string, shiftHours = 0): number {
+  const s = input.trim();
+  if (DATE.test(s)) {
+    const wall = calendarMs(s) + shiftHours * 3_600_000;
+    return which === 'from' ? localBoundary(wall, timeZone) : localBoundary(wall + DAY_MS, timeZone) - 1;
+  }
+  if (!/(Z|[+-]\d{2}:?\d{2})$/i.test(s)) throw new Error(`Timestamp needs a UTC offset or Z: ${input}`);
+  if (!isCalendarDate(s.slice(0, 10)) || !/^[Tt ]\d{2}:\d{2}/.test(s.slice(10))) {
+    throw new Error(`Unparseable timestamp: ${input}`);
+  }
   const ms = Date.parse(s);
   if (Number.isNaN(ms)) throw new Error(`Unparseable timestamp: ${input}`);
   return ms;

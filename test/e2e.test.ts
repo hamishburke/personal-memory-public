@@ -402,6 +402,23 @@ describe('series correctness', () => {
 });
 
 describe('sleep over MCP', () => {
+  it('uses exact timestamp bounds for sleep even when the night is labelled tomorrow', async () => {
+    const body = JSON.stringify({ metric: 'Sleep', samples: [
+      { value: 'Core', start: '2026-12-05T19:00:00+13:00', end: '2026-12-05T20:00:00+13:00' },
+      { value: 'REM', start: '2026-12-05T23:00:00+13:00', end: '2026-12-06T00:00:00+13:00' },
+    ] });
+    await fetch(`${url}/ingest/shortcuts`, { method: 'POST', headers: { authorization: `Bearer ${INGEST_TOKEN}` }, body });
+    const client = await connect();
+    try {
+      const result = (await call(client, 'query_health', {
+        metric: 'sleep_analysis', from: '2026-12-05T22:00:00+13:00', to: '2026-12-05T23:00:00+13:00',
+      })).json();
+      expect(result.nights).toEqual([expect.objectContaining({ night: '2026-12-06', stages: { REM: 1 } })]);
+    } finally {
+      await client.close();
+    }
+  });
+
   it('query_health returns one entry per night for sleep_analysis', async () => {
     const body = JSON.stringify({ metric: 'Sleep', samples: [
       { value: 'Core', start: '2026-12-01T23:00:00+13:00', end: '2026-12-02T03:00:00+13:00' },

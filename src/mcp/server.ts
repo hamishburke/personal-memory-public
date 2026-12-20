@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { FactService } from '../core/fact-service.ts';
-import { summariseSleep } from '../core/sleep.ts';
+import { CUTOFF_HOURS, summariseSleep } from '../core/sleep.ts';
 import { formatLocal, parseBound } from '../core/time.ts';
 import { FACT_KINDS, SENSITIVITIES, CATEGORIES, CONFIDENCES, SCOPES, type Fact } from '../core/types.ts';
 import { saveNote } from '../ingest/notes.ts';
@@ -303,7 +303,7 @@ export function buildServer(deps: MemoryDeps, caller: string): McpServer {
         'Samples at the same (metric, timestamp) are de-duplicated to the newest ingest, so the same hour total never double counts; ' +
         'filter by source to keep only one device. ' +
         'For sleep_analysis, "day" returns one entry per night instead, labelled with the date you woke up ' +
-        '(18:00 the evening before to 18:00 that day), with asleepHours, awakeHours and hours per stage.',
+        '(18:00 the evening before to 18:00 that day), with asleepHours, awakeHours and hours per stage. Explicit timestamps filter sample start times exactly.',
       inputSchema: {
         metric: z.string().min(1).max(100),
         from: z.string().describe('YYYY-MM-DD (local day) or ISO timestamp with offset'),
@@ -315,15 +315,13 @@ export function buildServer(deps: MemoryDeps, caller: string): McpServer {
     },
     async ({ metric, from, to, granularity, source }) => {
       try {
-        const fromMs = parseBound(from, 'from', deps.timeZone);
-        const toMs = parseBound(to, 'to', deps.timeZone);
         const nightly = metric === 'sleep_analysis' && (granularity ?? 'day') === 'day';
-        // A night labelled with day D starts at 18:00 on D-1, so reach back 6 hours.
-        const rows = await deps.series.queryMetrics({ metric, source, fromMs: nightly ? fromMs - 6 * 3_600_000 : fromMs, toMs: nightly ? toMs - 6 * 3_600_000 : toMs });
+        const shift = nightly ? -CUTOFF_HOURS : 0;
+        const fromMs = parseBound(from, 'from', deps.timeZone, shift);
+        const toMs = parseBound(to, 'to', deps.timeZone, shift);
+        const rows = await deps.series.queryMetrics({ metric, source, fromMs, toMs });
         if (nightly) {
-          const lo = formatLocal(fromMs, deps.timeZone).slice(0, 10);
-          const hi = formatLocal(toMs, deps.timeZone).slice(0, 10);
-          const nights = summariseSleep(rows, deps.timeZone, (ms) => formatLocal(ms, deps.timeZone)).filter((n) => n.night >= lo && n.night <= hi);
+          const nights = summariseSleep(rows, deps.timeZone, (ms) => formatLocal(ms, deps.timeZone));
           return text({ metric, units: 'hr', timeZone: deps.timeZone, sources: [...new Set(rows.map((r) => r.source))], nights });
         }
         const sources = [...new Set(rows.map((r) => r.source))];

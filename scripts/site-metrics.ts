@@ -55,13 +55,14 @@ export function ingest(days: Days, log: string) {
     const ua = get('cs(User-Agent)');
     const aiBot = /GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-User|Claude-SearchBot|PerplexityBot|Perplexity-User|Amazonbot/i.test(ua);
     const searchBot = /Googlebot|bingbot|DuckDuckBot|Applebot/i.test(ua);
+    const browser = !aiBot && !searchBot && /mozilla|opera/i.test(ua) && !/bot|crawl|spider|headless|preview|lighthouse|slurp/i.test(ua);
     const home = path === '/' || path === '/index.html';
     const docs = /^\/docs\/[a-z0-9-]+(?:\.html)?$/.test(path);
     const setup = path === '/setup.html' || path === '/setup';
     if (home || docs || setup || path === '/build.html' || path === '/build') {
       if (aiBot) d.aiBots++;
       else if (searchBot) d.searchBots++;
-      else if (/mozilla|opera/i.test(ua) && !/bot|crawl|spider|headless|preview|lighthouse|slurp/i.test(ua)) {
+      else if (browser) {
         d.views++;
         if (home) d.home++;
         if (docs) d.docs++;
@@ -81,7 +82,7 @@ export function ingest(days: Days, log: string) {
         if (ai.has(name)) d.ai++;
         else if (Object.hasOwn(sources, name)) d.search++;
       }
-    } else if (path === '/action.txt' && !aiBot && !searchBot) {
+    } else if (path === '/action.txt' && browser) {
       const event = new URLSearchParams(get('cs-uri-query')).get('event');
       if (event === 'setup' || event === 'copy' || event === 'github') d[event]++;
     }

@@ -10,6 +10,10 @@ const fmt = (ms: number) => formatLocal(ms, TZ);
 const stage = (value: string, start: string, end: string) => ({ value, start, end });
 
 describe('nightOf', () => {
+  it('keeps the 18:00 cutoff when clocks move back at midnight', () => {
+    expect(nightOf(Date.parse('2024-04-06T18:00:00-03:00'), 'America/Santiago')).toBe('2024-04-07');
+  });
+
   it('labels a night with the wake-up date; the boundary is 18:00 local', () => {
     expect(nightOf(Date.parse('2026-12-14T23:30:00+13:00'), TZ)).toBe('2026-12-15');
     expect(nightOf(Date.parse('2026-12-15T03:00:00+13:00'), TZ)).toBe('2026-12-15');
