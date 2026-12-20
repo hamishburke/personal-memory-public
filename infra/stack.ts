@@ -125,6 +125,19 @@ export class PersonalMemoryStack extends cdk.Stack {
     const mcpFn = fn('mcp', {
       description: 'personal-memory MCP server (Streamable HTTP, stateless)',
       entry: src('aws/mcp-lambda.ts'),
+      bundling: {
+        ...common.bundling,
+        define: { PM_BUNDLED_MODEL: 'true' },
+        commandHooks: {
+          beforeBundling: () => [],
+          beforeInstall: () => [],
+          afterBundling(input, output) {
+            const source = input + '/node_modules/@jigyasudham/veto-model';
+            return [`cp -R "${source}/model" "${output}/model"`,
+              `cp "${source}/LICENSE" "${source}/LICENSE.potion-base-8M" "${output}/model/"`];
+          },
+        },
+      },
       logGroup: new logs.LogGroup(this, 'McpLogs', { retention: logs.RetentionDays.ONE_MONTH, removalPolicy: cdk.RemovalPolicy.DESTROY }),
       environment: {
         ...common.environment,

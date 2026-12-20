@@ -20,7 +20,7 @@
     "build:docs": "tsx scripts/build-docs.ts",
     "demo:memory": "tsx distribution/entry.ts demo",
     "review:memory": "tsx distribution/entry.ts review",
-    "benchmark:memory": "tsx scripts/benchmark-memory.ts",
+    "benchmark:memory": "tsx scripts/benchmark-memory.ts && tsx scripts/evaluate-retrieval.ts",
     "build:mcp": "node distribution/build.mjs"
   },
   "license": "AGPL-3.0-only",
@@ -37,6 +37,7 @@
     "@aws-sdk/lib-dynamodb": "^3.1192.0",
     "@aws-sdk/s3-request-presigner": "^3.1192.0",
     "@fontsource/schibsted-grotesk": "^5.3.1",
+    "@jigyasudham/veto-model": "1.0.1",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "hyparquet": "^1.35.2",
     "hyparquet-writer": "^0.18.10",

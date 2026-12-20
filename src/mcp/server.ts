@@ -1,4 +1,5 @@
-import { project, shortlist } from '../core/recall.ts';
+import { project } from '../core/recall.ts';
+import { searchFacts } from '../core/search.ts';
 import { isCalendarDate } from '../core/fact-metadata.ts';
 import { importPrompt } from './import.ts';
 import { registerBacklog, reviewInstructions, type ReviewContext } from './backlog.ts';
@@ -16,6 +17,7 @@ import type { RawStore } from '../storage/raw.ts';
 import { type SeriesStore, summariseDaily } from '../storage/series.ts';
 
 export interface MemoryDeps {
+  rank?: typeof searchFacts;
   review?: ReviewContext;
   facts: FactService;
   series: SeriesStore;
@@ -105,6 +107,7 @@ export function buildServer(deps: MemoryDeps, caller: string): McpServer {
   const category = z.enum(CATEGORIES);
   const daySchema = z.string().refine(isCalendarDate, 'Expected a calendar date YYYY-MM-DD');
   const temporal = {
+    keyword_only: z.boolean().optional().describe('Skip semantic expansion for precise lookups. Local search already uses keywords.'),
     as_of: daySchema.optional().describe('Effective date for currently approved records, not historical replay'),
     current_only: z.boolean().optional().describe('Default true. False includes expired and future active records for archive comparison'),
   };
@@ -123,24 +126,27 @@ export function buildServer(deps: MemoryDeps, caller: string): McpServer {
         categories: z.array(category).optional().describe('Optional strict filter. Omit when relevant evidence may span categories.') },
       annotations: { readOnlyHint: true },
     },
-    async ({ categories, full, objective, max_facts, as_of, current_only = true }) => {
+    async ({ categories, full, objective, max_facts, as_of, keyword_only, current_only = true }) => {
       if (!current_only && as_of) return fail('Choose as_of or archive, not both');
-      const rows = await deps.facts.list({ statuses: ['active','superseded'] });
+      const snapshot = await deps.facts.list({ statuses: ['active','superseded','proposed'] });
+      const rows = snapshot.filter(f => f.status !== 'proposed');
       const day = as_of ?? today();
       const { usable, review } = project(rows, day, deps.timeZone);
       const inScope = (f: Fact) => !categories || categories.includes(f.category);
       const reviewRequired = rows.filter(f => inScope(f) && review.has(f.id)).length;
       const active = (current_only ? usable : rows.filter(f => f.status === 'active')).filter(inScope);
-      const pending = (await deps.facts.list({ statuses: ['proposed'] })).length;
+      const pending = snapshot.length - rows.length;
       const grouped: Record<string, ReturnType<typeof brief>[]> = {};
       const profile = !objective && !categories && !as_of && current_only && !full;
-      const selected = objective ? shortlist(active, objective, max_facts ?? 8)
+      const rank = keyword_only ? searchFacts : deps.rank ?? searchFacts;
+      const ranked = objective ? rank(active, objective, max_facts ?? 8) : undefined;
+      const selected = ranked ? ranked.map(hit => hit.fact)
         : profile ? startup(active, max_facts ?? 8) : active.slice(0, max_facts);
       const omittedCount = active.length - selected.length;
       const relatedAvailable = objective && categories && !selected.length ? active.length : 0;
       const selection = objective ? (selected.length ? 'candidates' : 'no_strong_match') : 'listing';
-      for (const f of selected) {
-        const record = { ...brief(f), reviewReason: review.get(f.id) };
+      for (const [i, f] of selected.entries()) {
+        const record = { ...brief(f), match: ranked?.[i]?.match, reviewReason: review.get(f.id) };
         (grouped[f.category] ??= []).push(record);
       }
       return text({ omittedCount, relatedAvailable, reviewRequired, selection, effectiveOn: current_only ? day : null, timeZone: deps.timeZone, now: formatLocal(Date.now(), deps.timeZone), facts: grouped, pendingProposals: pending });
@@ -155,15 +161,16 @@ export function buildServer(deps: MemoryDeps, caller: string): McpServer {
       inputSchema: {
         ...temporal,
         query: z.string().min(1).max(500),
+        categories: z.array(category).optional().describe('Only return facts in these categories.'),
         include_proposed: z.boolean().optional().describe('Also search your own pending proposals'),
         limit: z.number().int().min(1).max(50).optional(),
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ query, include_proposed, limit, as_of, current_only = true }) => {
+    async ({ query, categories, keyword_only, include_proposed, limit, as_of, current_only = true }) => {
       if (!current_only && as_of) return fail('Choose as_of or archive, not both');
-      const results = await deps.facts.search(query, { caller, zone: deps.timeZone, includeProposed: include_proposed, day: as_of ?? today(), archive: !current_only, limit });
-      return text(results.map((r) => ({ ...visible(r.fact, caller), reviewReason: r.reviewReason, score: Math.round(r.score * 100) / 100 })));
+      const results = await deps.facts.search(query, { rank: keyword_only ? undefined : deps.rank, categories, caller, zone: deps.timeZone, includeProposed: include_proposed, day: as_of ?? today(), archive: !current_only, limit });
+      return text(results.map((r) => ({ ...visible(r.fact, caller), match: r.match, reviewReason: r.reviewReason, score: Math.round(r.score * 100) / 100 })));
     },
   );
 

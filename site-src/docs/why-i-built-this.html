@@ -1,5 +1,5 @@
 <!--
-{"title": "Why I built this", "pageTitle": "Why I built Personal Memory and what informed the design", "description": "I wanted to switch assistants without starting from scratch. Here’s why I kept the original records, made suggestions reviewable and put the store in my own account.", "group": "About", "order": 1, "updated": "2026-12-20"}
+{"title": "Why I built this", "pageTitle": "Why I built Personal Memory and what informed the design", "description": "I wanted to switch assistants without starting from scratch. Here’s why I kept the original records, made suggestions reviewable and put the store in my own account.", "group": "About", "order": 1, "updated": "2026-12-21"}
 -->
 <p>Each AI app I used had its own idea of me. If I corrected one of them, the others had no way of knowing. I wanted to make a correction in one place and let whichever assistant I used next look it up.</p>
 <p>Some apps now let you <a href="https://support.claude.com/en/articles/12123587-import-and-export-your-memory-from-claude">move memories between services</a>. That helps when you switch. I wanted to keep using several at once. That’s why Personal Memory has a separate store, a record of where each fact came from and a way for me to check the wording.</p>
@@ -39,7 +39,7 @@
 
 <h2 id="limits">What still needs work</h2>
 <ul>
-  <li>Search uses keywords. An app may miss a relevant fact that uses different words.</li>
+  <li>Local search uses keywords. AWS also matches related wording, but both can miss a relevant fact.</li>
   <li>The store doesn’t turn archived transcripts or notes into suggestions on its own. Apps decide when to call the tools and may need <a href="/docs/connect-with-a-key.html#instructions">instructions</a>.</li>
   <li>This is a proof of concept for one person per deployment. The <a href="https://github.com/hamishburke/personal-memory-public#whats-verified">verification notes</a> separate checks on a deployed store from tests with sample data.</li>
 </ul>

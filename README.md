@@ -23,7 +23,7 @@ Two MCP clients share a temporary folder. One suggests a window seat. The other 
 
 For an interactive review of a local store, run `PM_DATA_DIR="/absolute/private/folder" npm run review:memory` in your own terminal. Use the same folder as your stdio client. Only confirm decisions you want to keep. See the [comparison and release priorities](docs/competitive-review.md).
 
-Run `npm run benchmark:memory` for a separate retrieval test with ten synthetic records. The command prints the expected and actual matches for 18 searches and removes its temporary store. The [published run](https://memory.hamishburke.com/docs/recall-benchmark.html) found nine of twelve target records and correctly returned nothing in six other cases. Try changing “bicycle” to “cycling” to see where keyword retrieval falls short.
+Run `npm run benchmark:memory` to compare keyword search with the AWS hybrid ranker offline. On a set of 20 conversational questions, the AWS ranker found the right fact first 14 times and keyword search did so six times. Both returned nothing for eight additional questions without an answer. See the [test design and misses](https://memory.hamishburke.com/docs/recall-benchmark.html).
 
 | I want to… | Start here |
 |---|---|
@@ -74,7 +74,7 @@ Every fact also carries its lifecycle: `expiresAt` (the date it stops holding, i
 | Tool | What it does |
 |---|---|
 | `get_context` | Effective facts by category. Prefer `objective`, `categories` and `max_facts` for [task context](docs/recall.md). |
-| `search_memory` | Keyword search over facts. |
+| `search_memory` | Search facts by keyword and, on AWS, meaning. Use `categories` to narrow the search or `keyword_only: true` to skip semantic matches. |
 | `propose_fact` | Propose a fact with evidence. It stays pending until you approve it. Identical proposals are de-duplicated, and one that repeats an existing fact in other words is refused. Use `supersedes` to correct a fact that is still pending. |
 | `list_proposals` | Pending proposals, so agents don't propose the same thing twice. |
 | `list_health_metrics` | Which Apple Health metrics have recent data. |

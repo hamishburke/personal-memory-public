@@ -4,14 +4,15 @@ import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { buildServer } from '../src/mcp/server.ts';
+import { hybridSearch } from '../src/aws/hybrid-search.ts';
 import { localDeps } from '../src/local/deps.ts';
 
 // Synthetic fixtures only. Never load deployment config or the owner's local store.
 const root = await mkdtemp(join(tmpdir(), 'memory-bench-'));
 const deps = localDeps(root);
 const clients: Client[] = [];
-async function connect(label: string) {
-  const server = buildServer({ ...deps, timeZone: 'UTC', allowRawHealth: false }, label);
+async function connect(label: string, hybrid = false) {
+  const server = buildServer({ ...deps, rank: hybrid ? hybridSearch : undefined, timeZone: 'UTC', allowRawHealth: false }, label);
   const client = new Client({ name: label, version: '1' });
   clients.push(client);
   const [a, b] = InMemoryTransport.createLinkedPair();
@@ -27,6 +28,7 @@ async function connect(label: string) {
 try {
   const propose = await connect('writer');
   const read = await connect('reader');
+  const aws = await connect('aws-reader', true);
   const rows = [
     ['rail','Include station names in rail itineraries.'],
     ['bike','Prefers bicycle journeys.'],
@@ -63,11 +65,14 @@ try {
   for (const [group, query, expected] of cases) {
     const hits = await read('search_memory', { query, as_of: '2026-06-01' });
     const actual = hits.map((h:{id:string}) => names.get(h.id) ?? 'unexpected').sort().join(',');
-    results.push({group, query, expected, actual, exact: actual === expected});
+    const semantic = await aws('search_memory', { query, as_of: '2026-06-01' });
+    const hybrid = semantic.map((h:{id:string}) => names.get(h.id) ?? 'unexpected').sort().join(',');
+    results.push({group, query, expected, actual, hybrid, exact: actual === expected, awsExact: hybrid === expected});
   }
   console.table(results);
-  if (results.some(r => !r.expected && !r.exact)) throw Error('Unexpected result on negative control');
+  if (results.some(r => !r.expected && (!r.exact || !r.awsExact))) throw Error('Unexpected result on negative control');
   if (results.filter(r => r.exact).length < 15) throw Error('Retrieval fell below the published baseline');
+  if (results.some(r => !r.awsExact)) throw Error('AWS retrieval regression');
   const times = [];
   for (let i = 0; i < 105; i++) {
     const start = performance.now();
@@ -75,7 +80,7 @@ try {
     if (i >= 5) times.push(performance.now() - start);
   }
   times.sort((a,b) => a-b);
-  console.log(JSON.stringify({exact: results.filter(r=>r.exact).length, cases:cases.length,
+  console.log(JSON.stringify({exact: results.filter(r=>r.exact).length, awsExact: results.filter(r=>r.awsExact).length, cases:cases.length,
     p50ms:times[49]!.toFixed(2), p95ms:times[94]!.toFixed(2), node:process.version}));
 } finally {
   await Promise.all(clients.map(client => client.close()));

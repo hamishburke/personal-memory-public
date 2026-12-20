@@ -3,7 +3,7 @@ export const clientGuidance = `Use Personal Memory proactively when my circumsta
 
 export const instructions = `Use Personal Memory without waiting for a reminder when the user's circumstances would change the answer. Skip generic questions and respect requests not to use memory.
 
-Before personalised advice, plans or continuing previous work, call get_context with a focused objective. Avoid unnecessary sensitive details. Start without categories if the topic crosses domains. For a specific detail or a gap, use search_memory. Try alternate wording or a relevant category before asking the user to repeat themselves. No match is not evidence of absence. Use only pertinent details naturally.
+Before personalised advice, plans or continuing previous work, call get_context with a focused objective. Avoid unnecessary sensitive details. Start without categories if the topic crosses domains. For a specific detail or a gap, use search_memory. Try alternate wording or a relevant category before asking the user to repeat themselves. A semantic match may only be related. Check the statement itself before using it. For identifiers or a noisy result, retry with keyword_only=true. No match is not evidence of absence. Use only pertinent details naturally.
 
 For measured trends use list_health_metrics then query_health; for exercise sessions use query_workouts. Missing readings are not zero.
 

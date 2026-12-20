@@ -25,7 +25,7 @@ const SYNONYM_GROUPS = [
   ['exercise', 'gym', 'training', 'workout'],
   ['home', 'house'],
   ['flatmate','roommate','housemate','cohabit'],
-  ['earning', 'pay', 'payday', 'salary', 'income', 'wage'],
+  ['earning', 'earn', 'pay', 'payday', 'salary', 'income', 'wage'],
   ['meal', 'dinner', 'eat', 'grocery', 'supermarket'],
 ] as const;
 
@@ -38,6 +38,7 @@ for (const group of SYNONYM_GROUPS) {
 export interface Scored {
   fact: Fact;
   score: number;
+  match?: 'keyword' | 'hybrid' | 'semantic';
 }
 
 function stemToken(token: string): string {
@@ -52,10 +53,10 @@ function canonicalToken(token: string): string {
 }
 
 // A location or generic descriptor by itself rarely answers a compound request.
-const WEAK = new Set(['first','number','week','month','year','plan','high','car','favourite','favorite','work','day','current']);
+const WEAK = new Set(['first','keep','number','week','month','year','plan','high','car','favourite','favorite','work','day','current']);
 
 function wordsFor(f: Fact): Set<string> {
-  const text = [f.statement, f.attribute, f.value, ...f.tags.filter(t => !/^(source|import):/.test(t))].join(' ');
+  const text = [f.statement, f.subject, f.attribute, f.value, ...f.tags.filter(t => !/^(source|import):/.test(t))].join(' ');
   const words = new Set(tokenize(text));
   if (/\blives? with\b/i.test(f.statement)) words.add('flatmate');
   if (f.category === 'nutrition' && words.has('shop')) words.add('grocery');
