@@ -38,6 +38,12 @@ export function defineStacks(app: App, account: string, domain: string | null = 
   new StaticSite(stack, 'Site', {
     siteName: 'personal-memory-site',
     routing: 'file',
+    redirects: {
+      '/index.html': { status: 301, to: '/' },
+      '/docs': { status: 301, to: '/docs/index.html' },
+      '/docs/': { status: 301, to: '/docs/index.html' },
+      '/docs/index': { status: 301, to: '/docs/index.html' },
+    },
     domain: domain && cert ? { names: [domain], certificate: cert.certificate } : undefined,
     contentSecurityPolicy: CSP,
     // GitHub's OIDC subject carries permanent owner and repository ids, and the

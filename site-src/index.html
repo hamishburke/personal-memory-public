@@ -3,8 +3,8 @@
     <div class="object"><img src="/archive.webp" width="1254" height="1254" alt="The Personal Memory card file" fetchpriority="high"></div>
     <div class="cover-copy">
       <h1 id="above-h">One memory for the AI apps you use.</h1>
-      <p>I built this so I could switch assistants without explaining myself all over again.</p>
-      <p>You run it in your own AWS account. When one app suggests a fact and you approve it, your other connected apps can look it up.</p>
+      <p>Personal Memory is an open-source MCP server you run in your own AWS account.</p>
+      <p>Approve a fact in one place and <a href="/docs/shared-ai-memory.html">Claude and ChatGPT can both look it up</a> when connected.</p>
       <a class="primary" href="/setup.html">Set up your own <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
     </div>
   </div>
@@ -115,13 +115,14 @@
           <a href="/docs/notes-folder.html"><img src="/logos/obsidian.svg" width="23" height="23" alt=""><span><strong>Obsidian, journals and text folders</strong>Sync new and changed Markdown or text files</span></a>
           <a href="/docs/readings-and-workouts.html"><svg class="icon" aria-hidden="true"><use href="/icons.svg#heart"/></svg><span><strong>Workouts and readings</strong>Via your watch, ring or scale’s phone app, or a script</span></a>
         </div>
+        <p><a href="/docs/health-data-mcp.html">Ask about steps, sleep and workouts through MCP</a></p>
         <div class="paper-end"><a href="/build.html">Add your own source</a><a href="/docs/import-memories.html">Import existing memories</a></div>
       </section>
 
       <section id="access" class="paper" aria-labelledby="access-h">
         <h2 id="access-h">Who can read what?</h2>
         <p>Self-hosting gives the project maintainer no access to your AWS account. An app’s provider can receive the information the app reads.</p>
-        <p><strong>Approval applies to facts.</strong> Connected apps can also read shared notes and links, health summaries and workouts without your approval for each item. Note searches cover the newest 300 items.</p>
+        <p><strong>Approval applies to facts.</strong> Connected apps can also read shared notes and links, health summaries and workouts without your approval for each item. Note searches cover the newest 300 items. <a href="/docs/ai-memory-privacy.html">See what stays private</a>.</p>
         <table class="permissions">
           <caption class="sr-only">Permissions by role</caption>
           <thead><tr><td></td><th scope="col">You</th><th scope="col">App</th><th scope="col">Source</th></tr></thead>
@@ -148,7 +149,7 @@
         <h2 id="questions-h">Questions</h2>
         <details open>
           <summary>Why use this if my app already has memory?</summary>
-          <p>Built-in memory lives with the app. Here, several assistants can ask the same store about you. Connect a new app and ask it to look up your preferences. There’s no separate copy to keep in sync.</p>
+          <p>Built-in memory lives with the app. Here, several assistants can ask the same store about you. Connect a new app and ask it to look up your preferences. There’s no separate copy to keep in sync. <a href="/docs/shared-ai-memory.html#compare">Compare shared memory with a one-off import</a>.</p>
           <p>Apps choose when to call tools. You may need to <a href="/docs/connect-with-a-key.html#instructions">give yours instructions</a>. Its built-in memory settings still apply.</p>
         </details>
         <details>

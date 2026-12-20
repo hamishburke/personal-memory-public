@@ -49,7 +49,8 @@ export function layout({ title, description, path, article, jsonLd = [] }: Page,
   const docs = path.startsWith('/docs/');
   const url = ORIGIN + path;
   const sharing = path === '/404.html' ? '<meta name="robots" content="noindex">' :
-    `<meta property="og:type" content="${article ? 'article' : 'website'}">
+    `<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="${article ? 'article' : 'website'}">
 <meta property="og:site_name" content="Personal Memory">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">

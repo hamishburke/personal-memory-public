@@ -9,6 +9,8 @@
 
 ## Get started
 
+- [How can Claude and ChatGPT share memory?](https://memory.hamishburke.com/docs/shared-ai-memory.html): Connect both apps to one Personal Memory server. Each can look up facts you approve, while its built-in memory and chat history stay separate.
+- [What can an AI app read from self-hosted memory?](https://memory.hamishburke.com/docs/ai-memory-privacy.html): Your AWS account holds the records. Connected apps can send retrieved information to their providers. Only facts go through the approval queue.
 - [Set up Personal Memory in your AWS account](https://memory.hamishburke.com/docs/set-up.html): Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.
 - [Try it on your own computer](https://memory.hamishburke.com/docs/try-it-locally.html): Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.
 - [Keys: create, replace and revoke](https://memory.hamishburke.com/docs/keys.html): Create separate keys for apps, sources and owner review. Learn what each key allows and how to replace or revoke one without interrupting other connections.
@@ -22,6 +24,7 @@
 
 ## Bring data in
 
+- [How do I ask an AI app about my steps and sleep?](https://memory.hamishburke.com/docs/health-data-mcp.html): Send readings from your phone to Personal Memory, then use MCP to check daily steps, sleep by night and individual workouts in a connected AI app.
 - [Send Apple Health data with a free Shortcut](https://memory.hamishburke.com/docs/apple-health-shortcut.html): Build an iPhone Shortcut that reads Apple Health (steps, sleep, heart rate, weight and more) and posts it to your store every morning.
 - [Send Apple Health data with Health Auto Export](https://memory.hamishburke.com/docs/health-auto-export.html): Use Health Auto Export’s REST API automation to post Apple Health metrics and workouts to the HealthIngestUrl, including big backfills in batches.
 - [Send Android health data with Health Connect](https://memory.hamishburke.com/docs/health-connect.html): Use the free Health Connect Webhook app to send steps, sleep, heart rate, body measurements and workouts from Samsung Health, Fitbit and other Android apps.

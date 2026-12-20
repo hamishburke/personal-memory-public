@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Try it on your own computer · Personal Memory</title>
+<title>Run a local MCP memory server with Node.js and Claude Code</title>
 <meta name="description" content="Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.">
 <meta name="theme-color" content="#F2EFE6">
+<meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Personal Memory">
-<meta property="og:title" content="Try it on your own computer · Personal Memory">
+<meta property="og:title" content="Run a local MCP memory server with Node.js and Claude Code">
 <meta property="og:description" content="Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.">
 <meta property="og:image" content="https://memory.hamishburke.com/social.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +24,7 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/docs/docs.css">
 <script src="/site.js" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Try it on your own computer","description":"Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/try-it-locally.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Try it on your own computer","description":"Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.","dateModified":"2026-12-21","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/try-it-locally.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Get started","mainEntityOfPage":"https://memory.hamishburke.com/docs/try-it-locally.html"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Try it on your own computer","item":"https://memory.hamishburke.com/docs/try-it-locally.html"}]}</script>
 </head>
 <body>
@@ -43,14 +44,17 @@
 <nav class="doc-nav" aria-label="Guides">
 <a class="doc-home" href="/docs/index.html"><svg class="icon" aria-hidden="true"><use href="/icons.svg#book"/></svg> All guides</a>
 <button class="guide-toggle" aria-controls="guide-list" aria-expanded="false" hidden>Browse guides <svg class="icon" aria-hidden="true"><use href="/icons.svg#down"/></svg></button>
-<div id="guide-list"><h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li>
+<div id="guide-list"><h2>Get started</h2><ul><li><a href="/docs/shared-ai-memory.html">How can Claude and ChatGPT share memory?</a></li>
+<li><a href="/docs/ai-memory-privacy.html">What can an AI app read from self-hosted memory?</a></li>
+<li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li>
 <li><a href="/docs/try-it-locally.html" aria-current="page">Try it on your own computer</a></li>
 <li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
 <h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li>
 <li><a href="/docs/connect-with-a-key.html">Connect an MCP app with a key</a></li>
 <li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li>
 <li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
-<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li>
+<h2>Bring data in</h2><ul><li><a href="/docs/health-data-mcp.html">How do I ask an AI app about my steps and sleep?</a></li>
+<li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li>
 <li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li>
 <li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li>
 <li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li>
@@ -73,6 +77,7 @@
   </header>
   <article>
 <p>Try the tools against a folder on your computer with made-up records. You can do this without AWS. Use a fresh checkout to keep test keys separate from any you plan to <a href="/docs/set-up.html">deploy</a>.</p>
+<p>To try two clients without setting up either app, <a href="/docs/shared-ai-memory.html#verify">run the shared preference test</a>.</p>
 
 <h2 id="install">1. Install and check</h2>
 <p>You need Node 22 or newer.</p>
@@ -104,7 +109,7 @@ npm run pm -- tokens new local-source --scope ingest --save</code></pre>
 npm run pm -- facts approve &lt;id&gt;</code></pre>
 <p>The local server can return individual health readings. The default cloud setup groups readings by day or night and can return individual workouts. An app can send the information it reads to its provider, even when the store is local.</p>
   </article>
-  <p class="doc-meta">Checked against the code on 20 December 2026. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
+  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
   <a class="next-guide" href="/docs/keys.html"><span>Next guide<strong>Keys: create, replace and revoke</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
 <nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#install">1. Install and check</a></li>

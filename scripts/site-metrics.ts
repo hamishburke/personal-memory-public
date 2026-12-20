@@ -1,3 +1,10 @@
+import { readFileSync } from 'node:fs';
+
+// Only publish paths from our own sitemap. Never copy arbitrary request paths into HTML.
+const sitemap = readFileSync(new URL('../site/sitemap.xml', import.meta.url), 'utf8');
+const pages = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]!).pathname));
+type PageCounts = { views: number; search: number; ai: number };
+
 const sources = {
   Google: ['google.com', 'google.co.nz', 'google.com.au', 'google.co.uk', 'google.ca', 'google.de', 'google.fr'],
   Bing: ['bing.com'], DuckDuckGo: ['duckduckgo.com'], Yahoo: ['search.yahoo.com'],
@@ -21,7 +28,7 @@ function source(referrer: string) {
 
 export function day() {
   return { requests: 0, views: 0, home: 0, docs: 0, setupViews: 0, search: 0, ai: 0, setup: 0, copy: 0, github: 0,
-    aiBots: 0, searchBots: 0, referrals: new Map<string, number>() };
+    aiBots: 0, searchBots: 0, referrals: new Map<string, number>(), pages: new Map<string, PageCounts>() };
 }
 export type Day = ReturnType<typeof day>;
 export type Days = Map<string, Day>;
@@ -59,7 +66,17 @@ export function ingest(days: Days, log: string) {
         if (home) d.home++;
         if (docs) d.docs++;
         if (setup) d.setupViews++;
-        const name = source(get('cs(Referer)'));
+        const referrer = get('cs(Referer)');
+        const tag = new URLSearchParams(get('cs-uri-query')).get('utm_source');
+        const name = (!referrer || referrer === '-') && tag === 'chatgpt.com' ? 'ChatGPT' : source(referrer);
+        const canonical = home ? '/' : path.endsWith('.html') ? path : path + '.html';
+        if (pages.has(canonical)) {
+          const counts = d.pages.get(canonical) ?? { views: 0, search: 0, ai: 0 };
+          counts.views++;
+          if (ai.has(name)) counts.ai++;
+          else if (Object.hasOwn(sources, name)) counts.search++;
+          d.pages.set(canonical, counts);
+        }
         d.referrals.set(name, (d.referrals.get(name) ?? 0) + 1);
         if (ai.has(name)) d.ai++;
         else if (Object.hasOwn(sources, name)) d.search++;
@@ -83,6 +100,16 @@ export function report(days: Days) {
     const delta = now - before;
     return `<tr><th>${label}</th><td>${before}</td><td>${now}</td><td>${delta > 0 ? '+' : ''}${delta}</td></tr>`;
   }
+  function pageRow(path: string) {
+    const cells = (['search', 'ai', 'views'] as const).map(key => {
+      const value = (d: Day) => d.pages.get(path)?.[key] ?? 0;
+      return `<td>${total(previous, value)}</td><td><b>${total(current, value)}</b></td>`;
+    });
+    return `<tr><th scope="row">${path}</th>${cells.join('')}</tr>`;
+  }
+  const ranked = [...pages].map(path => ({
+    path, visits: total(current, d => (d.pages.get(path)?.search ?? 0) + (d.pages.get(path)?.ai ?? 0)),
+  })).sort((a, b) => b.visits - a.visits || a.path.localeCompare(b.path));
   const labels = { views: 'Page views', home: 'Homepage views', docs: 'Guide views', setupViews: 'Setup page views', search: 'Search referrals', ai: 'AI referrals',
     setup: 'Set up clicks', copy: 'Prompt copies', github: 'GitHub clicks',
     searchBots: 'Search crawler requests', aiBots: 'AI crawler / fetch requests' } as const;
@@ -112,7 +139,13 @@ ${metrics.map(key => row(labels[key], d => d[key])).join('')}
 <tr><th colspan="4">Page views by referrer</th></tr>
 ${[...Object.keys(sources), 'Other', 'Unknown / direct'].map(name => row(name, d => d.referrals.get(name) ?? 0)).join('')}
 </tbody></table></section>
-<p>Views estimate browser requests, including reloads. Referrals count only recognisable sources. Crawler requests do not establish citations. Actions require the tracking script and count clicks or successful copies, never completed installs.</p>
+<h2>Which pages attract search and AI traffic?</h2>
+<p>Published pages ranked by recent search and AI referrals. Each pair compares the previous period with the latest. Views include internal navigation.</p>
+<section><table><thead><tr><th rowspan="2" scope="col">Page</th><th colspan="2">Search</th><th colspan="2">AI</th><th colspan="2">Views</th></tr>
+<tr>${'<th>Previous</th><th>Latest</th>'.repeat(3)}</tr></thead><tbody>
+${ranked.map(({ path }) => pageRow(path)).join('')}
+</tbody></table></section>
+<p>Views estimate browser requests, including reloads. Referrals use known domains or a chatgpt.com campaign tag when the referrer is missing. Crawler requests do not establish citations. Actions require the tracking script and count clicks or successful copies, never completed installs.</p>
 <details><summary>Daily counts</summary><section><table><thead><tr><th>UTC date</th>${Object.values(labels).map(label => '<th>'+label+'</th>').join('')}</tr></thead>
 <tbody>${dates.map(date => {
     const d = days.get(date)!;

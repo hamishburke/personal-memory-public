@@ -1,0 +1,24 @@
+<!--
+{"title":"What can an AI app read from self-hosted memory?","pageTitle":"Self-hosted AI memory privacy · What MCP apps can read","description":"Your AWS account holds the records. Connected apps can send retrieved information to their providers. Only facts go through the approval queue.","group":"Get started","order":0.5,"updated":"2026-12-21"}
+-->
+<p>In Personal Memory, approving a fact controls what becomes part of your current record. It doesn’t give you a chance to approve every read. Decide what to put in the store based on the least trusted app you plan to connect.</p>
+
+<h2 id="access">Which records can a connected app retrieve?</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Default cloud access by record"><table>
+<thead><tr><th scope="col">Record</th><th scope="col">Default AWS deployment</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><th scope="row">Approved fact</th><td>All connected MCP apps can look it up.</td><td>A travel preference can appear in another app’s itinerary.</td></tr>
+<tr><th scope="row">Pending suggestion</th><td>Its author label can see the wording. Other labels normally see metadata only.</td><td>Two desktop apps using the same sign-in label can see each other’s suggestions.</td></tr>
+<tr><th scope="row">Shared note or link</th><td>Search covers the newest 300 captures. An item ID can retrieve up to 20,000 characters from an older capture too.</td><td>A note you sent last year can still be readable after it drops out of search.</td></tr>
+<tr><th scope="row">Health data</th><td>Apps can read daily summaries, sleep by night and individual workouts.</td><td>An app can ask about a run without a separate approval.</td></tr>
+<tr><th scope="row">Raw transcript</th><td>The MCP service has no access to the raw archive.</td><td>A stored coding session doesn’t appear in a fact or note search merely because you archived it.</td></tr>
+</tbody></table></div>
+<p>Two exceptions matter when testing. You can <a href="/docs/review-facts.html#with-an-app">temporarily share a review snapshot</a> across the signed-in web assistants. And the <a href="/docs/try-it-locally.html">local development server</a> can return individual health readings.</p>
+
+<h2 id="example">What if I only want to share a preference?</h2>
+<p>Suppose a journal entry explains why you avoid early meetings. If all your assistant needs is “Prefer meetings after 10 am”, suggest that sentence with a short, non-sensitive explanation. Leave the journal entry out. Uploading it as a note makes the shared text readable even if you reject a fact drawn from it.</p>
+<p>Separate app keys help you identify and revoke connections. They don’t let you grant one app access to notes and another access only to facts. If those permissions are essential, keep the records separate.</p>
+
+<h2 id="remove">What happens when I disconnect an app?</h2>
+<p><a href="/docs/keys.html">Revoke its key</a> or <a href="/docs/connect-claude-and-chatgpt.html#how-long">check its sign-in access</a>. Removing access can’t recall answers or copies the provider already received. Removing a fact takes it out of current use. The fact log and raw uploads remain in your account.</p>
+<p>Before connecting an app, check the <a href="/docs/mcp-tools.html#privacy">tool permissions</a> and the <a href="https://github.com/hamishburke/personal-memory-public/blob/main/infra/stack.ts">AWS grants in the deployment code</a>. Keep anything you may need to erase out of the store.</p>

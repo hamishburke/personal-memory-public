@@ -45,10 +45,14 @@ test("only this repo's production environment can deploy", () => {
   });
 });
 
-test('the pages have nothing inline that the content security policy would block', () => {
+test('pages contain no inline executable code', () => {
   for (const page of ['index.html', '404.html']) {
     const html = readFileSync(new URL(`../../site/${page}`, `file://${__filename}`), 'utf8');
-    assert.doesNotMatch(html, /\sstyle="|<style|\son\w+="|<script(?![^>]*\ssrc=)/, page);
+    const markup = html.replace(/<script type="application\/ld\+json">([^<]+)<\/script>/g, (_, json) => {
+      JSON.parse(json);
+      return '';
+    });
+    assert.doesNotMatch(markup, /\sstyle="|<style|\son\w+="|<script(?![^>]*\ssrc=)/, page);
   }
 });
 
@@ -68,4 +72,20 @@ test('website logs stay under the report prefix and action requests can only go 
       }),
     }),
   });
+});
+
+test('short docs links redirect permanently and preserve the query string', () => {
+  const [fn] = Object.values(synth().site.findResources('AWS::CloudFront::Function'));
+  const route = new Function(fn.Properties.FunctionCode + '\nreturn handler;')();
+  const request = (uri: string) => route({ request: {
+    uri, headers: { host: { value: 'example.org' } }, querystring: { ref: { value: 'guide' } },
+  } });
+  for (const path of ['/docs', '/docs/', '/docs/index']) {
+    const response = request(path);
+    assert.equal(response.statusCode, 301, path);
+    assert.equal(response.headers.location.value, '/docs/index.html?ref=guide');
+  }
+  assert.equal(request('/docs/index.html').uri, '/docs/index.html');
+  assert.equal(request('/').uri, '/index.html');
+  assert.equal(request('/index.html').headers.location.value, '/?ref=guide');
 });
