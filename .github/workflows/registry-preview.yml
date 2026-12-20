@@ -1,0 +1,32 @@
+name: Publish Personal Memory MCP preview to the official registry
+
+on:
+  push:
+    branches: ['release/registry-mcp-0.1.0']
+    paths: ['.github/workflows/registry-preview.yml']
+
+permissions: {}
+
+jobs:
+  publish:
+    if: github.repository == 'hamishburke/personal-memory-public' && github.actor == 'hamishburke'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - name: Verify publisher and public release assets
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.41/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
+          echo '19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821  publisher.tar.gz' | sha256sum -c -
+          tar xzf publisher.tar.gz mcp-publisher
+          base=https://github.com/hamishburke/personal-memory-public/releases/download/mcp-v0.1.0
+          curl -fsSL "$base/server.json" -o server.json
+          echo 'bc16bcd667db637348e10853c5e06453d5f4658adf845e8f15e4f53658d3cd8a  server.json' | sha256sum -c -
+          curl -fsSL "$base/personal-memory-0.1.0.mcpb" -o bundle.mcpb
+          echo "$(jq -r '.packages[0].fileSha256' server.json)  bundle.mcpb" | sha256sum -c -
+      - name: Publish the checked manifest
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish --skip-existing
