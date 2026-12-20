@@ -85,24 +85,6 @@ export class PersonalMemoryStack extends cdk.Stack {
       table.addPropertyOverride('Replicas.0.SSESpecification', { KMSMasterKeyId: key.keyArn });
     }
 
-    /**
-     * The owner review surface gets its own API: a different hostname from the
-     * agent-facing one, and its own much tighter throttle. Its routes are
-     * added further down, once the function exists.
-     */
-    const reviewApi = new apigw.HttpApi(this, 'ReviewApi', {
-      description: 'personal-memory owner review',
-      createDefaultStage: false,
-    });
-    new apigw.HttpStage(this, 'ReviewStage', {
-      httpApi: reviewApi,
-      stageName: '$default',
-      autoDeploy: true,
-      // Reading a list of proposals does not need ten requests a second, and a
-      // tight throttle bounds what an unauthenticated flood can cost.
-      throttle: { rateLimit: 1, burstLimit: 3 },
-    });
-
     // ---- Lambdas ----------------------------------------------------------
 
     const common: nodejs.NodejsFunctionProps = {
@@ -155,18 +137,6 @@ export class PersonalMemoryStack extends cdk.Stack {
       environment: { ...common.environment, PM_INGEST_TOKENS: config.ingestTokens.join(',') },
     });
 
-    /**
-     * The owner review page. It is the only way a fact becomes active, and it
-     * is reachable only with a token from the owner scope, which no agent is
-     * given. Its grants are deliberately narrower than the MCP function's.
-     */
-    const reviewFn = fn('review', {
-      description: 'personal-memory owner review page: approve or reject proposed facts',
-      entry: src('aws/review-lambda.ts'),
-      logGroup: new logs.LogGroup(this, 'ReviewLogs', { retention: logs.RetentionDays.ONE_MONTH, removalPolicy: cdk.RemovalPolicy.DESTROY }),
-      environment: { ...common.environment, PM_OWNER_TOKENS: config.ownerTokens.join(',') },
-    });
-
     // Least privilege: MCP reads the derived layers only (never raw transcripts
     // or payloads) and writes only the fact log and notes.
     bucket.grantRead(mcpFn, 'series/*');
@@ -183,11 +153,6 @@ export class PersonalMemoryStack extends cdk.Stack {
     // Large Shortcuts bodies arrive by presigned PUT; S3 then invokes ingest to interpret them.
     bucket.grantRead(ingestFn, 'raw/apple-health-shortcuts/*');
 
-    // The owner review page reads and writes the fact log and nothing else: no
-    // health series, no raw objects, no notes, no alerts, no delete.
-    bucket.grantRead(reviewFn, 'facts/*');
-    bucket.grantPut(reviewFn, 'facts/log/*');
-    facts.grantReadWriteData(reviewFn);
     bucket.addEventNotification(s3.EventType.OBJECT_CREATED, new s3n.LambdaDestination(ingestFn), {
       prefix: 'raw/apple-health-shortcuts/',
       suffix: '.upload.json',
@@ -208,7 +173,8 @@ export class PersonalMemoryStack extends cdk.Stack {
       entry: src('aws/freshness-lambda.ts'),
       timeout: cdk.Duration.seconds(60),
       logGroup: new logs.LogGroup(this, 'FreshnessLogs', { retention: logs.RetentionDays.ONE_MONTH, removalPolicy: cdk.RemovalPolicy.DESTROY }),
-      environment: { ...common.environment, PM_ALERT_TOPIC: alerts.topicArn, PM_REVIEW_URL: reviewApi.apiEndpoint },
+      // PM_REVIEW_URL, the link in the email, is added once the review surface is known (below).
+      environment: { ...common.environment, PM_ALERT_TOPIC: alerts.topicArn },
     });
     // Reads series rows and lists key names (raw objects are dated by their ULID); never reads raw bodies.
     // It also counts pending proposals so the owner learns there is something to review.
@@ -223,7 +189,7 @@ export class PersonalMemoryStack extends cdk.Stack {
     });
 
     const alarmTo = (alarm: cloudwatch.Alarm) => alarm.addAlarmAction(new cwActions.SnsAction(alerts));
-    for (const [id, fn] of [['Mcp', mcpFn], ['Ingest', ingestFn], ['Freshness', freshnessFn], ['Review', reviewFn]] as const) {
+    const errorsAlarm = (id: string, fn: lambda.IFunction) =>
       alarmTo(
         fn.metricErrors({ period: cdk.Duration.hours(1), statistic: 'Sum' }).createAlarm(this, `${id}ErrorsAlarm`, {
           alarmDescription: `personal-memory: the ${id} Lambda threw. Check its log group.`,
@@ -233,7 +199,7 @@ export class PersonalMemoryStack extends cdk.Stack {
           treatMissingData: cloudwatch.TreatMissingData.NOT_BREACHING,
         }),
       );
-    }
+    for (const [id, fn] of [['Mcp', mcpFn], ['Ingest', ingestFn], ['Freshness', freshnessFn]] as const) errorsAlarm(id, fn);
     alarmTo(
       freshnessFn.metricInvocations({ period: cdk.Duration.days(1), statistic: 'Sum' }).createAlarm(this, 'FreshnessNotRunAlarm', {
         alarmDescription: 'personal-memory: the daily freshness check has not run for two days, so silence means nothing.',
@@ -290,12 +256,6 @@ export class PersonalMemoryStack extends cdk.Stack {
     api.addRoutes({ path: '/ingest/shortcuts', methods: [apigw.HttpMethod.POST], integration: ingestIntegration });
     api.addRoutes({ path: '/ingest/shortcuts/upload', methods: [apigw.HttpMethod.POST], integration: ingestIntegration });
     api.addRoutes({ path: '/ingest/transcripts', methods: [apigw.HttpMethod.POST], integration: ingestIntegration });
-
-    // The owner review surface, on its own API. Both a root route and a proxy
-    // route: /{proxy+} does not match the root on its own.
-    const reviewIntegration = new HttpLambdaIntegration('ReviewIntegration', reviewFn);
-    reviewApi.addRoutes({ path: '/', methods: [apigw.HttpMethod.ANY], integration: reviewIntegration });
-    reviewApi.addRoutes({ path: '/{proxy+}', methods: [apigw.HttpMethod.ANY], integration: reviewIntegration });
 
     // ---- Athena over the Parquet series ----------------------------------
 
@@ -390,7 +350,7 @@ export class PersonalMemoryStack extends cdk.Stack {
         'deploy.config.json has no MCP or ingest tokens: every request will get 401. Run `npm run pm -- tokens new <label> --scope mcp|ingest`.',
       );
     }
-    if (!config.ownerTokens.length) {
+    if (!config.webOwner && !config.ownerTokens.length) {
       cdk.Annotations.of(this).addWarningV2(
         'personal-memory:no-owner-tokens',
         'deploy.config.json has no owner tokens: the review page will return 401 for everyone. Run `npm run pm -- tokens new phone --scope owner`.',
@@ -400,6 +360,7 @@ export class PersonalMemoryStack extends cdk.Stack {
     // ---- Outputs ----------------------------------------------------------
 
     const out = (id: string, value: string) => new cdk.CfnOutput(this, id, { value });
+    let dashboardUrl: string | undefined;
     if (config.webOwner) {
       const before = new Set(this.node.findAll());
       const ifHosted = (value: string) => installed ? cdk.Fn.conditionIf(installed.hasGoogle.logicalId, value, cdk.Aws.NO_VALUE).toString() : value;
@@ -463,6 +424,8 @@ export class PersonalMemoryStack extends cdk.Stack {
       ui.grantInvoke(gate); mcpFn.grantInvoke(gate);
       const integration=new HttpLambdaIntegration('WebLogin',gate);
       for(const path of ['/','/{proxy+}']) site.addRoutes({path,methods:[apigw.HttpMethod.ANY],integration});
+      // Owners review proposals on the dashboard: Overview → Review queue.
+      dashboardUrl=`${site.apiEndpoint}/#overview`;
       out('WebOrigin',site.apiEndpoint);
       out('HostedMcpUrl',`${site.apiEndpoint}/mcp`);
       out('WebSessionTable',sessions.tableName);
@@ -473,9 +436,62 @@ export class PersonalMemoryStack extends cdk.Stack {
         if (c instanceof cdk.CfnOutput) c.condition = installed!.hasGoogle;
       }
     }
+    // ---- Owner review ------------------------------------------------------
+
+    /**
+     * Where the owner approves proposals. With Google sign-in that is the
+     * dashboard, and nothing else is deployed for it. Without it, a small
+     * token-login page on its own API, with its own tight throttle, is the
+     * only way a fact becomes active. The ready-made template carries both,
+     * each behind its condition, because Google is a parameter there.
+     */
+    let reviewPageUrl: string | undefined;
+    if (!dashboardUrl || installed) {
+      const before = new Set(this.node.findAll());
+      const reviewApi = new apigw.HttpApi(this, 'ReviewApi', {
+        description: 'personal-memory owner review',
+        createDefaultStage: false,
+      });
+      new apigw.HttpStage(this, 'ReviewStage', {
+        httpApi: reviewApi,
+        stageName: '$default',
+        autoDeploy: true,
+        // Reading a list of proposals does not need ten requests a second, and a
+        // tight throttle bounds what an unauthenticated flood can cost.
+        throttle: { rateLimit: 1, burstLimit: 3 },
+      });
+      // Reachable only with a token from the owner scope, which no agent is given.
+      // Its grants are deliberately narrower than the MCP function's.
+      const reviewFn = fn('review', {
+        description: 'personal-memory owner review page: approve or reject proposed facts',
+        entry: src('aws/review-lambda.ts'),
+        logGroup: new logs.LogGroup(this, 'ReviewLogs', { retention: logs.RetentionDays.ONE_MONTH, removalPolicy: cdk.RemovalPolicy.DESTROY }),
+        environment: { ...common.environment, PM_OWNER_TOKENS: config.ownerTokens.join(',') },
+      });
+      // The fact log and nothing else: no health series, no raw objects, no notes, no alerts, no delete.
+      bucket.grantRead(reviewFn, 'facts/*');
+      bucket.grantPut(reviewFn, 'facts/log/*');
+      facts.grantReadWriteData(reviewFn);
+      errorsAlarm('Review', reviewFn);
+      // Both a root route and a proxy route: /{proxy+} does not match the root on its own.
+      const reviewIntegration = new HttpLambdaIntegration('ReviewIntegration', reviewFn);
+      reviewApi.addRoutes({ path: '/', methods: [apigw.HttpMethod.ANY], integration: reviewIntegration });
+      reviewApi.addRoutes({ path: '/{proxy+}', methods: [apigw.HttpMethod.ANY], integration: reviewIntegration });
+      reviewPageUrl = reviewApi.apiEndpoint;
+      if (installed) {
+        const noGoogle = new cdk.CfnCondition(this, 'NoGoogle', { expression: cdk.Fn.conditionNot(installed.hasGoogle) });
+        for (const c of this.node.findAll()) if (!before.has(c) && c instanceof cdk.CfnResource) c.cfnOptions.condition = noGoogle;
+      }
+    }
+    const reviewUrl = installed
+      ? cdk.Fn.conditionIf(installed.hasGoogle.logicalId, dashboardUrl!, reviewPageUrl!).toString()
+      : dashboardUrl ?? reviewPageUrl!;
+    // The daily freshness email links here when proposals are waiting.
+    freshnessFn.addEnvironment('PM_REVIEW_URL', reviewUrl);
+
     out('ApiUrl', api.apiEndpoint);
     out('McpUrl', `${api.apiEndpoint}/mcp`);
-    out('ReviewUrl', reviewApi.apiEndpoint);
+    out('ReviewUrl', reviewUrl);
     out('HealthIngestUrl', `${api.apiEndpoint}/ingest/apple-health`);
     out('ShortcutsIngestUrl', `${api.apiEndpoint}/ingest/shortcuts`);
     out('ShortcutsUploadUrl', `${api.apiEndpoint}/ingest/shortcuts/upload`);

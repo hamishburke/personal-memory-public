@@ -10,8 +10,8 @@ Each release has a ready-made CloudFormation template, `personal-memory.template
 2. In the AWS console, switch to the region you want, then open **CloudFormation** and choose **Create stack**. Upload the file.
 3. Name the stack `PersonalMemory`, and enter your time zone and the email address for alerts. Everything else is optional.
 4. Tick the box that lets CloudFormation create IAM roles, and create the stack.
-5. When it finishes, open the **Outputs** tab. `ReviewUrl` is the page where you approve facts, and `McpUrl` is the address for your apps.
-6. Your tokens are in **Systems Manager**, under **Parameter Store**, at the path shown as `TokenPath`. Open `owner/phone`, choose to show the decrypted value, and use it to sign in to the review page. Don't give that one to an app. Claude Code uses `mcp/claude-code`.
+5. When it finishes, open the **Outputs** tab. `ReviewUrl` is where you approve facts, and `McpUrl` is the address for your apps.
+6. Your tokens are in **Systems Manager**, under **Parameter Store**, at the path shown as `TokenPath`. Claude Code uses `mcp/claude-code`. Without Google sign-in, `ReviewUrl` is a token review page: open `owner/phone`, choose to show the decrypted value, and use it to sign in there. Don't give that one to an app.
 
 To update, choose **Update** on the stack and upload the template from a newer release. Your data and tokens stay as they are.
 
@@ -40,6 +40,8 @@ These are optional, and off unless you enter `GoogleEmail`. That's the one Googl
 3. In [Google Auth Platform](https://console.cloud.google.com/auth/clients/create), create a **Web application** client. Add `WebOrigin` as an authorised JavaScript origin, with no slash at the end. Leave the redirect URIs empty.
 4. Copy the client ID, not the secret. Update the stack again, keep the same template, and paste it into `GoogleClientId`.
 5. Open `WebOrigin` and sign in.
+
+With Google sign-in on, you approve facts on the dashboard, `ReviewUrl` and the daily email link to it, and the token review page is removed. Clearing `GoogleEmail` brings the token page back.
 
 [web-access.md](web-access.md) covers connecting Claude and ChatGPT. Clearing `GoogleEmail` later removes the dashboard and sign-in, and your records stay.
 
