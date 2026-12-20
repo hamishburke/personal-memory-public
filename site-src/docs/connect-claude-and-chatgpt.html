@@ -1,14 +1,14 @@
 <!--
-{"title": "Connect Claude, ChatGPT and other apps with Google sign-in", "pageTitle": "Connect Claude and ChatGPT to Personal Memory with Google sign-in", "description": "Turn on Google sign-in, then add the HostedMcpUrl in Claude, ChatGPT or apps on your computer such as Claude Code, Codex and Cursor.", "group": "Connect your apps", "order": 1, "updated": "2026-12-20"}
+{"title": "Connect Claude, ChatGPT and other apps with Google sign-in", "pageTitle": "Connect Claude and ChatGPT to Personal Memory with Google sign-in", "description": "Set up Google sign-in in your AWS account and connect an app through OAuth. Check your plan, the return address and a read-only tool call.", "group": "Connect your apps", "order": 1, "updated": "2026-12-20"}
 -->
-<p>Claude and ChatGPT can’t hold a key, so they connect with OAuth, and you prove it’s you by signing in with Google. Apps on your computer that sign in to MCP servers can use the same route through your browser. Turning this on also deploys your private <a href="/docs/dashboard.html">dashboard</a>, where you approve facts.</p>
+<p>Use this route to give a compatible app access to your store through OAuth. You sign in with Google and check the app before allowing access. Enabling sign-in also deploys the private <a href="/docs/dashboard.html">dashboard</a> where you review facts.</p>
 
 <div class="scroll" tabindex="0" role="region" aria-label="Which apps sign in"><table>
   <thead><tr><th scope="col">App</th><th scope="col">Address</th><th scope="col">How</th></tr></thead>
   <tbody>
     <tr><th scope="row">Claude on the web, desktop and phone</th><td><code>HostedMcpUrl</code></td><td>Signs in with Google</td></tr>
-    <tr><th scope="row">ChatGPT, on plans with developer mode</th><td><code>HostedMcpUrl</code></td><td>Signs in with Google</td></tr>
-    <tr><th scope="row">Apps on your computer: Claude Code, Codex, Gemini CLI, Cursor, VS Code and others</th><td><code>HostedMcpUrl</code></td><td>Signs in with Google, through your browser</td></tr>
+    <tr><th scope="row">ChatGPT on the web, where custom MCP servers are available</th><td><code>HostedMcpUrl</code></td><td>Signs in with Google</td></tr>
+    <tr><th scope="row">Desktop clients with remote MCP and a local OAuth callback</th><td><code>HostedMcpUrl</code></td><td>Signs in with Google, through your browser</td></tr>
     <tr><th scope="row">Another web app that signs in to MCP servers</th><td><code>HostedMcpUrl</code></td><td>Signs in once you list it in your config</td></tr>
   </tbody>
 </table></div>
@@ -32,13 +32,20 @@
 <h2 id="claude">2. Add it to Claude</h2>
 <ol>
   <li>Find <code>HostedMcpUrl</code> with <code>npm run pm -- outputs</code>. It’s the <code>WebOrigin</code> address followed by <code>/mcp</code>. Don’t use <code>McpUrl</code>, which needs a key.</li>
-  <li>In Claude, open <strong>Settings → Connectors → Add custom connector</strong> and paste <code>HostedMcpUrl</code>.</li>
+  <li>Open <strong>Connectors</strong> on the web or desktop. Choose <strong>+ Add → Add custom connector</strong>, paste <code>HostedMcpUrl</code> and check the sign-in method is OAuth. In a managed workspace an owner may have to add it.</li>
   <li>Sign in with Google when asked, check the app the page names, and allow it.</li>
 </ol>
-<p>Connectors you add on claude.ai also show up in Claude’s desktop and phone apps.</p>
+<p>Once connected, you can use the connector on the same Claude account on desktop or mobile. Check <a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude’s connector guide</a> for current availability.</p>
 
 <h2 id="chatgpt">3. Add it to ChatGPT</h2>
-<p>Open <strong>Settings → Apps → Developer mode</strong> and create an app, if your plan offers it. Paste <code>HostedMcpUrl</code>, then sign in with Google and allow it.</p>
+<p>Use ChatGPT on the web. Check <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI’s plan and workspace requirements</a> first. You need permission to add a custom MCP server.</p>
+
+<ol>
+  <li>Under <strong>Plugins</strong>, choose <strong>+ → Add custom MCP server</strong>. Give the connection a name and enter <code>HostedMcpUrl</code>.</li>
+  <li>Select OAuth, review the warning and check the tools it discovers. Keep your personal connection private.</li>
+  <li>Sign in with Google when prompted. Check the app name and return address before you allow access.</li>
+</ol>
+<p class="callout">This project supports the connection on the server side. A successful sign-in alone doesn’t prove an app will call the tools in a conversation. <a href="#check">Check a read</a> before you rely on it.</p>
 
 <h2 id="desktop">Apps on your computer</h2>
 <p>Add <code>HostedMcpUrl</code> as a remote MCP server in the app, and choose OAuth if it asks. The app opens a sign-in page in your browser. The page calls it “an app on your computer”, because it returns to an address on your own machine (<code>http://localhost:…</code> or <code>http://127.0.0.1:…</code>), so the code it’s given can only reach a program on the computer where you signed in.</p>
@@ -50,7 +57,7 @@
 <p>If an app shows a return address you didn’t expect, stop rather than adding a wildcard.</p>
 
 <h2 id="check">4. Check it</h2>
-<p>Ask the app to look up your context before it writes anything. Then <a href="/docs/import-memories.html">bring over what it already knows</a>, if you like. Each app is authorised separately, and you can disconnect one in its own settings without affecting the others.</p>
+<p>Ask the app to use <code>get_context</code> and report how many approved facts it finds. Check the tool activity if the app shows it. An empty store can return zero. Once that works, you can <a href="/docs/import-memories.html">bring over what it already knows</a>.</p>
 
 <h2 id="how-long">How long a connection lasts</h2>
 <ul>

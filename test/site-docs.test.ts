@@ -65,6 +65,45 @@ describe('docs pages', () => {
 });
 
 describe('the whole site', () => {
+  it('leaves every source prompt readable without JavaScript', () => {
+    const page = read('build.html');
+    const examples = [...page.matchAll(/data-example="([^"]+)"/g)].map((m) => m[1]);
+    expect(examples).toEqual(['vault', 'journal', 'reading', 'bank', 'home']);
+    for (const example of examples) {
+      const tag = page.match(new RegExp(`<[^>]* id="example-${example}"[^>]*>`))?.[0];
+      expect(tag, example).toBeDefined();
+      expect(tag, example).not.toContain('hidden');
+    }
+  });
+
+  it('keeps existing deep links into the public pages', () => {
+    const anchors = {
+      'index.html': [
+        'above-h', 'works', 'paths', 'kept', 'outlast', 'access', 'questions', 'waiting',
+        'works-h', 'paths-h', 'kept-h', 'outlast-h', 'access-h', 'questions-h',
+        'panel-iphone', 'panel-android', 'panel-none', 'fact-1', 'fact-2', 'fact-3',
+      ],
+      'setup.html': ['asks-h', 'ways-h', 'prompt'],
+      'build.html': ['mcp-h', 'rules-h', 'send-h', 'copy-example'],
+    };
+    for (const [page, ids] of Object.entries(anchors)) {
+      const html = read(page);
+      for (const id of ['main', 'top', ...ids]) expect(html.includes(`id="${id}"`), `${page}#${id}`).toBe(true);
+    }
+  });
+
+  it('resolves each control to its target and each local image to a file', () => {
+    for (const page of htmlFiles()) {
+      const html = read(page);
+      for (const [, id] of html.matchAll(/\s(?:data-copy|aria-controls|aria-labelledby|aria-describedby)="([^"]+)"/g)) {
+        for (const target of id!.split(/\s+/)) expect(html, page).toContain(`id="${target}"`);
+      }
+      for (const [, path] of html.matchAll(/\ssrc="\/([^"]+)"/g)) {
+        expect(existsSync(join(SITE, path!)), `${page} → ${path}`).toBe(true);
+      }
+    }
+  });
+
   it('links only to pages, files and headings that exist', () => {
     const broken: string[] = [];
     for (const page of htmlFiles()) {

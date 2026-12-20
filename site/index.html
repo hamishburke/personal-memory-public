@@ -3,188 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Personal Memory: one place for what’s true about you</title>
-<meta name="description" content="Your facts, health, notes, journal and conversations, kept in your own AWS account. Every app you use can read them and suggest more. You approve every fact.">
-<meta name="theme-color" content="#0E4634">
-<meta property="og:title" content="Personal Memory: one place for what’s true about you">
-<meta property="og:description" content="Your facts, health, notes, journal and conversations, kept in your own AWS account. Every app you use can read them and suggest more. You approve every fact.">
+<title>Personal Memory · One memory for your AI apps</title>
+<meta name="description" content="Keep your facts, notes and health data in your own AWS account. Connect AI assistants through MCP and decide which suggestions become facts.">
+<meta name="theme-color" content="#F2EFE6">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Personal Memory">
+<meta property="og:title" content="Personal Memory · One memory for your AI apps">
+<meta property="og:description" content="Keep your facts, notes and health data in your own AWS account. Connect AI assistants through MCP and decide which suggestions become facts.">
 <meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Personal Memory. One memory for the AI apps you use. A green file box holds index cards and photographs.">
 <meta property="og:url" content="https://memory.hamishburke.com/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://memory.hamishburke.com/">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
-<link rel="stylesheet" href="/styles.css">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@36,450&amp;family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/pages.css">
 <script src="/site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="slab" id="top">
-  <div class="inner">
-    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
-      <nav aria-label="Page"><a href="#works">What it works with</a><a href="/build.html">Build on it</a><a href="#access">Who can do what</a><a href="#questions">Questions</a><a href="/docs/index.html">Docs</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
-    </div>
-    <div class="hero">
-      <div class="lead">
-        <h1 class="big">One place for what’s true about you</h1>
-        <p class="lede">Your facts, health, notes, journal and conversations, kept in your own AWS account. Every app you use can read them and suggest more. You approve every fact.</p>
-        <a class="btn white large" href="/setup.html">Set it up</a>
-      </div>
-      <div>
-        <div class="record-head"><p>An example.<span class="needs-js" hidden> Try deciding.</span></p><p id="waiting" role="status">3 waiting for you</p></div>
-        <!-- site.js shows the buttons; without it this is still a readable example. -->
-        <ul class="record">
-          <li><div><p class="fact">Allergic to penicillin.</p><p class="note">Added by you</p></div></li>
-          <li data-open><div class="from"><span class="dot logo openai"><img src="/logos/openai.svg" alt="" width="64" height="64"></span><div><p class="fact" id="fact-1" tabindex="-1">Works from home on Fridays.</p><p class="note">ChatGPT, from planning a delivery</p></div></div><div class="decide needs-js" hidden><button class="btn quiet" type="button" data-decide="reject" aria-describedby="fact-1">Reject</button><button class="btn" type="button" data-decide="approve" aria-describedby="fact-1">Approve</button></div></li>
-          <li data-open><div class="from"><span class="dot logo"><img src="/logos/claude.svg" alt="" width="64" height="64"></span><div><p class="fact" id="fact-2" tabindex="-1">Saving for a trip to Japan.</p><p class="note">Claude, from something you told it</p></div></div><div class="decide needs-js" hidden><button class="btn quiet" type="button" data-decide="reject" aria-describedby="fact-2">Reject</button><button class="btn" type="button" data-decide="approve" aria-describedby="fact-2">Approve</button></div></li>
-          <li data-open><div class="from"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg></span><div><p class="fact" id="fact-3" tabindex="-1">Doesn’t like mornings.</p><p class="note">A coding assistant, a guess from one late start</p></div></div><div class="decide needs-js" hidden><button class="btn quiet" type="button" data-decide="reject" aria-describedby="fact-3">Reject</button><button class="btn" type="button" data-decide="approve" aria-describedby="fact-3">Approve</button></div></li>
-        </ul>
-      </div>
-    </div>
-  </div>
+<header class="masthead wrap" id="top">
+  <a class="brand" href="/"><img src="/mark.svg" width="30" height="30" alt="">Personal Memory</a>
+  <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" hidden>Menu<span aria-hidden="true"></span></button>
+  <nav id="navigation" aria-label="Main">
+    <a href="/" aria-current="page">Overview</a>
+    <a href="/setup.html">Set up</a>
+    <a href="/build.html">Add a source</a>
+    <a href="/docs/index.html">Docs</a>
+    <a class="github" href="https://github.com/hamishburke/personal-memory-public"><img src="/logos/github.svg" width="18" height="18" alt="">GitHub <svg class="icon" aria-hidden="true"><use href="/icons.svg#external"/></svg></a>
+  </nav>
 </header>
+<main id="main" tabindex="-1" class="wrap desk">
+  <div class="cover">
+    <div class="object"><img src="/archive.webp" width="1254" height="1254" alt="The Personal Memory card file" fetchpriority="high"></div>
+    <div class="cover-copy">
+      <h1 id="above-h">One memory for the AI apps you use.</h1>
+      <p>I built this so I could switch assistants without explaining myself all over again.</p>
+      <p>You run it in your own AWS account. When one app suggests a fact and you approve it, your other connected apps can look it up.</p>
+      <a class="primary" href="/setup.html">Set up your own <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
+    </div>
+  </div>
 
-<main id="main" tabindex="-1" class="wrap">
-<section id="works" class="section near stack" aria-labelledby="works-h">
-  <div class="row end"><h2 id="works-h">Works with what you already use</h2><p>Connect the apps you use and send in what you want kept. Your phone, your assistants and your notes all end up in one place.</p></div>
-  <div class="works">
-    <div class="card group"><div class="group-head"><span class="dot logo"><img src="/logos/mcp.svg" alt="" width="64" height="64"></span><h3>AI apps</h3></div>
-      <ul>
-        <li><strong>Claude</strong><span class="muted">Web, desktop, phone and Claude Duet</span></li>
-        <li><strong>ChatGPT</strong><span class="muted">On plans with developer mode</span></li>
-        <li><strong>Claude Code, Codex, Gemini CLI</strong><span class="muted">With a key, or by signing in where the app offers it</span></li>
-        <li><strong>Cursor, VS Code, Antigravity</strong><span class="muted">With a key, or by signing in where the app offers it</span></li>
-        <li><strong>Hermes Agent and other MCP apps</strong><span class="muted">With a key, on your computer or in the cloud</span></li>
-      </ul></div>
-    <div class="card group"><div class="group-head"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></svg></span><h3>Phones and health</h3></div>
-      <ul>
-        <li><strong>Apple Health on iPhone</strong><span class="muted">A Shortcut, or Health Auto Export</span></li>
-        <li><strong>Health Connect on Android</strong><span class="muted">Through the Health Connect Webhook app</span></li>
-        <li><strong>Workouts</strong><span class="muted">From any of these, or anything that can send them</span></li>
-        <li><strong>Watches, rings and scales</strong><span class="muted">Through your phone, or their own exports</span></li>
-      </ul></div>
-    <div class="card group"><div class="group-head"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8.5L18 6.5V21H6zM9 11h6M9 15h6M9 18.5h3.5"/></svg></span><h3>Notes and writing</h3></div>
-      <ul>
-        <li><strong>Obsidian</strong><span class="muted">New and changed notes, synced on a schedule</span></li>
-        <li><strong>Journals and notes folders</strong><span class="muted">Any folder of Markdown or text</span></li>
-        <li><strong>Links and pages</strong><span class="muted">From the share sheet on iPhone or Android</span></li>
-      </ul></div>
-    <div class="card group"><div class="group-head"><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg></span><h3>Conversations</h3></div>
-      <ul>
-        <li><strong>Claude Code</strong><span class="muted">Every session, saved as it ends</span></li>
-        <li><strong>Other coding assistants</strong><span class="muted">One command per session</span></li>
-        <li><strong>Claude and ChatGPT</strong><span class="muted">A summary, whenever you ask for one</span></li>
-      </ul></div>
-    <div class="card group open"><div class="group-head"><span class="dot open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><h3>Anything else</h3></div>
-      <p>Bank exports, reading highlights, home sensors. Describe what you want to keep, and a skill in the code shows your coding assistant how to build the importer.</p>
-      <a class="btn quiet" href="/build.html">Build your own</a></div>
-  </div>
-</section>
+  <div class="file">
+    <nav class="dividers" aria-label="Explore Personal Memory">
+      <a href="#how-it-works">Example</a>
+      <a href="#works">Connections</a>
+      <a href="#access">Privacy</a>
+      <a href="#questions">Questions</a>
+    </nav>
+    <div class="papers">
+      <section id="how-it-works" class="paper" aria-label="Example memory">
+        <div id="demo">
+          <div class="file-heading">
+            <h2>Keep this fact?</h2>
+            <div class="pager" hidden>
+              <button type="button" data-turn="-1" aria-label="Previous suggestion"><svg class="icon back" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
+              <span id="position">1 of 3</span>
+              <button type="button" data-turn="1" aria-label="Next suggestion"><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
+            </div>
+          </div>
+          <p class="hint">Try it with three made-up conversations. Nothing here is saved.</p>
+          <div id="suggestions">
+            <article>
+              <p class="byline">You told <img src="/logos/claude.svg" width="20" height="20" alt=""><strong>Claude</strong></p>
+              <blockquote>“Have it delivered on Friday. I work from home every Friday.”</blockquote>
+              <p class="proposal">Claude suggests remembering</p>
+              <h3 class="fact" id="fact-1" tabindex="-1">Works from home on Fridays.</h3>
+            </article>
+            <article>
+              <p class="byline">You told <img class="openai" src="/logos/openai.svg" width="42" height="42" alt=""><strong>ChatGPT</strong></p>
+              <blockquote>“Let’s take the train this time. It’s half the price of flying.”</blockquote>
+              <p class="proposal">ChatGPT suggests remembering</p>
+              <h3 class="fact" id="fact-2" tabindex="-1">Always prefers trains to flights.</h3>
+            </article>
+            <article>
+              <p class="byline">You told <svg class="icon" aria-hidden="true"><use href="/icons.svg#terminal"/></svg><strong>your coding assistant</strong></p>
+              <blockquote>“From now on, use UK spelling in all the guides we write.”</blockquote>
+              <p class="proposal">Your coding assistant suggests remembering</p>
+              <h3 class="fact" id="fact-3" tabindex="-1">Uses UK spelling in documentation.</h3>
+            </article>
+          </div>
+          <div class="demo-actions" hidden>
+            <div class="decide">
+              <button type="button" class="primary" data-decide="approve"><svg class="icon" aria-hidden="true"><use href="/icons.svg#check"/></svg>Approve</button>
+              <button type="button" class="secondary" data-decide="reject"><svg class="icon" aria-hidden="true"><use href="/icons.svg#close"/></svg>Reject</button>
+            </div>
+            <div class="outcome" hidden>
+              <strong tabindex="-1" id="decision"></strong>
+              <button type="button" class="text-button" id="next">Next suggestion <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
+            </div>
+            <span class="hint" id="waiting">3 waiting</span>
+          </div>
+          <div class="inventory" id="approved">
+            <h3>Facts your other apps can read</h3>
+            <ul>
+              <li>Uses kilometres for distances.<span>Added by you</span></li>
+            </ul>
+          </div>
+          <div class="paper-end">
+            <a href="/docs/review-facts.html">How approvals work</a>
+            <button class="text-button" data-reset type="button" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#restart"/></svg>Start again</button>
+          </div>
+          <p class="sr-only" role="status" id="demo-status"></p>
+        </div>
+      </section>
 
-<section id="paths" class="section stack" aria-labelledby="paths-h">
-  <div class="row end"><h2 id="paths-h">Set up for your phone</h2><p>A coding assistant sets up the store and asks which of these you have.</p></div>
-  <div class="paths">
-    <div class="tabs needs-js" role="group" aria-label="Phone" hidden><button type="button" aria-pressed="true" data-panel="iphone">iPhone</button><button type="button" aria-pressed="false" data-panel="android">Android</button><button type="button" aria-pressed="false" data-panel="none">No phone</button></div>
-    <div id="panel-iphone" class="card">
-      <h3 class="needs-nojs">iPhone</h3>
-      <ol class="list steps">
-        <li><span class="dot small">1</span><span><strong>Health</strong><span class="muted">A Shortcut sends Apple Health every morning: steps, sleep, heart, weight or any other type.</span></span></li>
-        <li><span class="dot small">2</span><span><strong>Notes and links</strong><span class="muted">A second Shortcut in the share sheet saves anything you share to it.</span></span></li>
-        <li><span class="dot small">3</span><span><strong>Apps</strong><span class="muted">Claude and ChatGPT on the phone use the connector you add on the web.</span></span></li>
-      </ol></div>
-    <div id="panel-android" class="card">
-      <h3 class="needs-nojs">Android</h3>
-      <ol class="list steps">
-        <li><span class="dot small">1</span><span><strong>Health</strong><span class="muted">The Health Connect Webhook app sends steps, sleep, heart, weight and workouts from Health Connect.</span></span></li>
-        <li><span class="dot small">2</span><span><strong>Notes and links</strong><span class="muted">An automation app such as HTTP Shortcuts or Tasker saves what you share to it.</span></span></li>
-        <li><span class="dot small">3</span><span><strong>Apps</strong><span class="muted">Claude and ChatGPT on the phone use the connector you add on the web.</span></span></li>
-      </ol></div>
-    <div id="panel-none" class="card">
-      <h3 class="needs-nojs">No phone</h3>
-      <ol class="list steps">
-        <li><span class="dot small">1</span><span><strong>Apps</strong><span class="muted">Your assistants read and suggest facts from any computer.</span></span></li>
-        <li><span class="dot small">2</span><span><strong>Notes</strong><span class="muted">A folder sync keeps your Obsidian vault or journal in step.</span></span></li>
-        <li><span class="dot small">3</span><span><strong>Review</strong><span class="muted">Approve facts on the dashboard in any browser.</span></span></li>
-      </ol></div>
-  </div>
-  <a class="btn" href="/setup.html">Set it up</a>
-</section>
+      <section id="works" class="paper" aria-labelledby="works-h">
+        <h2 id="works-h">Connections</h2>
+        <p>Personal Memory uses the Model Context Protocol (MCP) to connect to assistants. <a href="#access">Check what apps can read</a> before connecting one.</p>
+        <h3>Assistants</h3>
+        <div class="link-list">
+          <a href="/docs/connect-claude-and-chatgpt.html#claude"><img src="/logos/claude.svg" width="22" height="22" alt=""><span><strong>Claude</strong>Web, desktop and phone via a remote connector</span></a>
+          <a href="/docs/connect-claude-and-chatgpt.html#chatgpt"><img class="openai" src="/logos/openai.svg" width="46" height="46" alt=""><span><strong>ChatGPT</strong>Web only, where your plan allows custom MCP servers</span></a>
+          <a href="/docs/connect-with-a-key.html"><img src="/logos/mcp.svg" width="22" height="22" alt=""><span><strong>Claude Code and other MCP apps</strong>Each app can use its own key or supported browser sign-in</span></a>
+        </div>
+        <details>
+          <summary>What about my coding tools?</summary>
+          <p>Claude Code has connected to a deployed store. For Codex, Gemini CLI, Cursor, VS Code, Antigravity and Hermes Agent, check whether your version supports <a href="/docs/connect-with-a-key.html">remote MCP with a header</a> or <a href="/docs/connect-claude-and-chatgpt.html#desktop">browser sign-in</a>. These client setups still need live checks.</p>
+          <p>A <a href="/docs/coding-sessions.html">Claude Code hook</a> can archive sessions as they finish. Other coding tools can send a session file, or you can ask a connected app to save a summary. Neither is searchable through the memory tools.</p>
+        </details>
+        <div id="paths">
+          <h3 id="paths-h">Notes and health</h3>
+          <div class="switcher" role="group" aria-label="Phone" hidden>
+            <button type="button" aria-pressed="true" data-panel="iphone" aria-controls="panel-iphone">iPhone</button>
+            <button type="button" aria-pressed="false" data-panel="android" aria-controls="panel-android">Android</button>
+            <button type="button" aria-pressed="false" data-panel="none" aria-controls="panel-none">No phone</button>
+          </div>
+          <div class="device-guides">
+            <div id="panel-iphone">
+              <h4 class="fallback">iPhone</h4>
+              <p>Use an <a href="/docs/apple-health-shortcut.html">Apple Health Shortcut</a> for steps and sleep or try <a href="/docs/health-auto-export.html">Health Auto Export</a>. A <a href="/docs/share-sheet.html#iphone">share-sheet Shortcut</a> sends notes and links.</p>
+              <p class="hint">Steps and sleep have been checked on an iPhone. Health Auto Export and the share sheet still need a live test.</p>
+            </div>
+            <div id="panel-android">
+              <h4 class="fallback">Android</h4>
+              <p>Use <a href="/docs/health-connect.html">Health Connect Webhook</a> for readings and workouts. Set up <a href="/docs/share-sheet.html#android">HTTP Shortcuts or Tasker</a> to share notes and links.</p>
+              <p class="hint">The health importer has been tested with sample data. The Android steps still need a test on a phone.</p>
+            </div>
+            <div id="panel-none">
+              <h4 class="fallback">No phone</h4>
+              <p>Use a browser or <a href="/docs/review-facts.html#cli">the command line</a> to approve suggestions. Your computer can send a notes folder, a journal export or saved coding sessions.</p>
+            </div>
+          </div>
+        </div>
+        <div class="link-list">
+          <a href="/docs/notes-folder.html"><img src="/logos/obsidian.svg" width="23" height="23" alt=""><span><strong>Obsidian, journals and text folders</strong>Sync new and changed Markdown or text files</span></a>
+          <a href="/docs/readings-and-workouts.html"><svg class="icon" aria-hidden="true"><use href="/icons.svg#heart"/></svg><span><strong>Workouts and readings</strong>Via your watch, ring or scale’s phone app, or a script</span></a>
+        </div>
+        <div class="paper-end"><a href="/build.html">Add your own source</a><a href="/docs/import-memories.html">Import existing memories</a></div>
+      </section>
 
-<section class="section row" aria-labelledby="above-h">
-  <div class="lead">
-    <h2 id="above-h">It sits above the apps you use</h2>
-    <p class="lede">You keep files in a drive so that any program can open them. This does the same for what’s true about you. Change assistants and the next one already has the facts.</p>
-  </div>
-  <div class="wide scroll" tabindex="0" role="region" aria-labelledby="above-h">
-    <table class="compare">
-      <thead><tr><td></td><th scope="col">An app’s built-in memory, usually</th><th scope="col">Personal Memory</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Who holds it</th><td class="soft">The company behind the app</td><td>You, in your AWS account</td></tr>
-        <tr><th scope="row">What can use it</th><td class="soft">That app</td><td>Any app you connect</td></tr>
-        <tr><th scope="row">Who decides what’s true</th><td class="soft">The app, as you chat</td><td>You, one fact at a time</td></tr>
-        <tr><th scope="row">When you switch</th><td class="soft">The next app starts over</td><td>Nothing moves</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
+      <section id="access" class="paper" aria-labelledby="access-h">
+        <h2 id="access-h">Who can read what?</h2>
+        <p>Self-hosting gives the project maintainer no access to your AWS account. An app’s provider can receive the information the app reads.</p>
+        <p><strong>Approval applies to facts.</strong> Connected apps can also read shared notes and links, health summaries and workouts without your approval for each item. Note searches cover the newest 300 items.</p>
+        <table class="permissions">
+          <caption class="sr-only">Permissions by role</caption>
+          <thead><tr><td></td><th scope="col">You</th><th scope="col">App</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Approve facts</th><td>Yes</td><td>No</td><td>No</td></tr>
+            <tr><th scope="row">Suggest facts</th><td>Yes</td><td>Yes</td><td>No</td></tr>
+            <tr><th scope="row">Read approved facts</th><td>Yes</td><td>Yes</td><td>No</td></tr>
+            <tr><th scope="row">Add records</th><td>Yes</td><td>Session notes</td><td>Yes</td></tr>
+            <tr><th scope="row">Read raw files</th><td>Yes</td><td>No</td><td>No</td></tr>
+          </tbody>
+        </table>
+        <p class="hint">A source, such as a phone Shortcut, has a separate key for sending data. Keep your owner access out of apps.</p>
+        <h3 id="kept"><span id="kept-h">When a fact changes</span></h3>
+        <p>Suppose you switch your work-from-home day. Approve a replacement and apps can look up the new day. The old one stays in your history.</p>
+        <dl class="history">
+          <div><dt>Approved</dt><dd>Works from home on Fridays.</dd></div>
+          <div><dt>Replaced</dt><dd><s>Works from home on Mondays.</s></dd></div>
+        </dl>
+        <p>Original uploads and fact history are kept, including rejected suggestions. Leave out anything you might need to erase.</p>
+        <div class="paper-end"><a href="/docs/mcp-tools.html">All app permissions</a><a href="/docs/keys.html">Revoke a key</a></div>
+      </section>
 
-<section id="kept" class="section stack" aria-labelledby="kept-h">
-  <h2 id="kept-h">Old facts stay underneath the new ones</h2>
-  <ul class="card history">
-    <li><span>Lives in Bristol.</span><span class="muted">Approved August 2026</span></li>
-    <li class="old"><span>Lives in Leeds.</span><span class="muted">Approved February 2024, replaced August 2026</span></li>
-  </ul>
-  <div class="thirds">
-    <div><h3>Facts, with their history</h3><p>When something changes, you approve the new fact and the old one stays underneath. You can always see what was true, and when.</p></div>
-    <div><h3>Originals, as they arrived</h3><p>Health readings, notes and conversations are stored before anything interprets them. The running service has no permission to delete them.</p></div>
-    <div><h3>Nothing locked in</h3><p>Everything is in open file formats, in your own storage. You can read it without this software, or point something else at it.</p></div>
+      <section id="questions" class="paper" aria-labelledby="questions-h">
+        <h2 id="questions-h">Questions</h2>
+        <details open>
+          <summary>Why use this if my app already has memory?</summary>
+          <p>Built-in memory lives with the app. Here, several assistants can ask the same store about you. Connect a new app and ask it to look up your preferences. There’s no separate copy to keep in sync.</p>
+          <p>Apps choose when to call tools. You may need to <a href="/docs/connect-with-a-key.html#instructions">give yours instructions</a>. Its built-in memory settings still apply.</p>
+        </details>
+        <details>
+          <summary>Can I try it without AWS?</summary>
+          <p>Yes. <a href="/docs/try-it-locally.html">Run it locally</a> with Node 22 or newer and sample data. Files stay in a folder on your computer. The AWS setup gives remote apps a shared address.</p>
+        </details>
+        <details>
+          <summary>How much does it cost?</summary>
+          <p>The software is open source. AWS bills you for usage. With email alerts enabled, the default monthly budget for the deployment region is US$5. That figure sets the <a href="/docs/alerts.html#spending">warning threshold</a>. Actual charges can be higher or lower.</p>
+        </details>
+        <details id="outlast">
+          <summary id="outlast-h">What if MCP goes away?</summary>
+          <p>The <a href="https://modelcontextprotocol.io/docs/getting-started/intro">Model Context Protocol</a> is an open standard AI apps use to call tools. If it changes, apps may need a new connection. Your files, imports, approvals and command line work independently of MCP.</p>
+        </details>
+        <details>
+          <summary>Can I delete or export my data?</summary>
+          <p>The service keeps raw inputs and fact history in S3. Removing a fact stops it being current. It doesn’t erase the history. <a href="/docs/review-facts.html#cli">Export the fact log</a> as JSON Lines, read health tables as Parquet or download the compressed originals.</p>
+        </details>
+        <details>
+          <summary>How much has been tested?</summary>
+          <p>This is a working proof of concept for one person per deployment. Claude Code, transcript uploads and an iPhone Shortcut have been used with real data. Other clients, phone automations and cross-account backups still need more live testing. See <a href="https://github.com/hamishburke/personal-memory-public#whats-verified">what’s verified</a>.</p>
+        </details>
+        <details>
+          <summary>What if development stops?</summary>
+          <p>Your deployment has no dependency on a server run by the project. You’re responsible for updates, your AWS account and <a href="/docs/backups.html">backups</a>. Changes to cloud services or apps may require maintenance.</p>
+        </details>
+        <div class="paper-end"><a href="/docs/why-i-built-this.html">Research behind the design</a><a href="/docs/index.html">All guides</a></div>
+      </section>
+    </div>
   </div>
-</section>
-
-<section id="outlast" class="section stack" aria-labelledby="outlast-h">
-  <div class="row end"><h2 id="outlast-h">Built to outlast MCP</h2><p>MCP is how many AI apps connect to outside data today. If something replaces it, the new way in is added beside it. The facts, the history and the approvals stay where they are.</p></div>
-  <div>
-    <div class="bar"><strong>Your records</strong><span>JSON, JSON Lines and Parquet files, in storage you own</span></div>
-    <ul class="ways-in">
-      <li><span class="dot logo"><img src="/logos/mcp.svg" alt="" width="64" height="64"></span><span><strong>MCP</strong><span class="muted">For AI apps today</span></span></li>
-      <li><span class="dot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l5 5-5 5M13 17h6"/></svg></span><span><strong>Command line</strong><span class="muted">Works without MCP</span></span></li>
-      <li class="next"><span class="dot open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span><strong>Whatever’s next</strong><span class="muted">Added beside the others</span></span></li>
-    </ul>
-  </div>
-</section>
-
-<section id="access" class="section stack" aria-labelledby="access-h">
-  <div class="row end"><h2 id="access-h">Only you can approve a fact</h2><p>Each key can do only what’s listed here. What a connected app reads does go to the company that runs it, so connect the ones you trust.</p></div>
-  <div class="scroll" tabindex="0" role="region" aria-label="Who can do what">
-    <table class="access">
-      <thead><tr><th scope="col">Who</th><th scope="col">Approve a fact</th><th scope="col">Suggest a fact</th><th scope="col">Read your facts</th><th scope="col">Add records</th></tr></thead>
-      <tbody>
-        <tr class="you"><th scope="row">You</th><td class="lit">Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-        <tr><th scope="row">An app you connect</th><td class="no">No</td><td>Yes</td><td>Yes</td><td>Session notes</td></tr>
-        <tr><th scope="row">A source you add</th><td class="no">No</td><td class="no">No</td><td class="no">No</td><td>Yes</td></tr>
-        <tr><th scope="row">Us, when you run it</th><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="no">No</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<section id="questions" class="section row" aria-labelledby="questions-h">
-  <h2 id="questions-h" class="side">Questions</h2>
-  <div class="wider answers">
-    <div><h3>What will AWS cost me?</h3><p>It depends how much you use it, and AWS bills you directly. AWS can email you as spending nears a monthly limit, which is US$5 unless you change it. The email is a warning and doesn’t stop the spending.</p></div>
-    <div><h3>How do I get my data out?</h3><p>It’s already in your account. Facts export as JSON Lines, and the originals are compressed files you can read without this software.</p></div>
-    <div><h3>What if you stop developing it?</h3><p>Yours keeps working. It runs in your account and doesn’t depend on any server of ours.</p></div>
-    <div><h3>What is MCP?</h3><p>Model Context Protocol, an open standard for connecting AI apps to outside data. Claude, ChatGPT and most coding assistants support it. It’s one way to reach your records, not the only one.</p></div>
-  </div>
-</section>
 </main>
-
-<footer class="slab foot">
-  <div class="inner">
-    <div class="foot-lead"><p>Free to run in your own AWS account</p><a class="btn white large" href="/setup.html">Set it up</a></div>
-    <div class="legal"><img class="aws" src="/logos/powered-by-aws-white.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p><a href="https://github.com/hamishburke/personal-memory-public">Code on GitHub</a></div>
-  </div>
+<footer class="site-footer wrap">
+  <nav aria-label="Project">
+    <a href="/docs/why-i-built-this.html">Why I built this</a>
+    <a href="/docs/try-it-locally.html">Run locally</a>
+    <a href="https://github.com/hamishburke/personal-memory-public/blob/main/LICENSE">AGPL 3.0 licence</a>
+    <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a>
+  </nav>
+  <img src="/logos/powered-by-aws.png" width="80" height="29" alt="Powered by AWS">
+  <small>Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</small>
 </footer>
 </body>
 </html>

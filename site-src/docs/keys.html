@@ -1,13 +1,13 @@
 <!--
-{"title": "Keys: create, replace and revoke", "pageTitle": "Keys: create, replace and revoke them in Personal Memory", "description": "Personal Memory gives every app and device its own key with one scope: mcp, ingest or owner. How to create, list, replace and revoke them without breaking anything.", "group": "Get started", "order": 3, "updated": "2026-12-20"}
+{"title": "Keys: create, replace and revoke", "pageTitle": "Keys: create, replace and revoke them in Personal Memory", "description": "Create separate keys for apps, sources and owner review. Learn what each key allows and how to replace or revoke one without interrupting other connections.", "group": "Get started", "order": 3, "updated": "2026-12-20"}
 -->
-<p>Every app, device and script that talks to your store has its own key, and each key has one scope. A key’s label, such as <code>claude-code</code> or <code>iphone</code>, is recorded beside everything it sends, so an app can’t claim to be you.</p>
+<p>Give each app, device or script that uses a key a separate one. A label such as <code>claude-code</code> identifies the key. Its scope determines the actions it permits. Apps using Google sign-in can connect without a key.</p>
 
 <div class="scroll" tabindex="0" role="region" aria-label="Key scopes"><table>
   <thead><tr><th scope="col">Scope</th><th scope="col">Can</th><th scope="col">Can’t</th></tr></thead>
   <tbody>
-    <tr><th scope="row"><code>mcp</code></th><td>Read your facts, search, read health summaries and shared items, suggest facts, save session notes</td><td>Approve a fact, or read raw data</td></tr>
-    <tr><th scope="row"><code>ingest</code></th><td>Add records: health readings, notes, transcripts</td><td>Read anything, or approve anything</td></tr>
+    <tr><th scope="row"><code>mcp</code></th><td>Read facts, health summaries, workouts and shared items, search, suggest facts and save session notes</td><td>Approve a fact, or read raw data</td></tr>
+    <tr><th scope="row"><code>ingest</code></th><td>Add records: health readings, notes, transcripts</td><td>Read stored records back or approve facts</td></tr>
     <tr><th scope="row"><code>owner</code></th><td>Open the token review page and approve or reject facts</td><td>Use the MCP or ingest routes</td></tr>
   </tbody>
 </table></div>

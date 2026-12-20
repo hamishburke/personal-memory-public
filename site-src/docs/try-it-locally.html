@@ -1,7 +1,7 @@
 <!--
-{"title": "Try it on your own computer", "description": "Run Personal Memory locally with Node and no AWS account: create keys, start the dev server on 127.0.0.1:8787 and connect Claude Code over HTTP or stdio.", "group": "Get started", "order": 2, "updated": "2026-12-20"}
+{"title": "Try it on your own computer", "description": "Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.", "group": "Get started", "order": 2, "updated": "2026-12-20"}
 -->
-<p>The same code that runs in AWS also runs on your computer against a plain folder. You don’t need an AWS account for this, so it’s the quickest way to see how it works before you <a href="/docs/set-up.html">deploy it</a>.</p>
+<p>Try the tools against a folder on your computer with made-up records. You can do this without AWS. Use a fresh checkout to keep test keys separate from any you plan to <a href="/docs/set-up.html">deploy</a>.</p>
 
 <h2 id="install">1. Install and check</h2>
 <p>You need Node 22 or newer.</p>
@@ -12,23 +12,23 @@ npm run check</code></pre>
 <p><code>npm run check</code> type-checks the code, builds the AWS template and runs the tests, including an end-to-end run of the official MCP client against the real handlers.</p>
 
 <h2 id="keys">2. Create keys</h2>
-<pre><code>npm run pm -- tokens new claude-code --scope mcp
-npm run pm -- tokens new iphone --scope ingest</code></pre>
-<p>Without <code>--save</code>, each key is printed once. Copy it somewhere safe. Only its SHA-256 hash is written to the git-ignored <code>deploy.config.json</code>.</p>
+<pre><code>npm run pm -- tokens new local-app --scope mcp --save
+npm run pm -- tokens new local-source --scope ingest --save</code></pre>
+<p>The development server needs one app key and one source key. <code>--save</code> stores them under <code>~/.config/personal-memory/tokens.json</code> without displaying them. Only hashes go into <code>deploy.config.json</code>. If you just want the stdio connection, skip to <a href="#connect">step 4</a>.</p>
 
 <h2 id="start">3. Start the server</h2>
 <pre><code>npm run dev</code></pre>
 <p>It listens on <code>http://127.0.0.1:8787</code>, and data lands in <code>.data/store/</code>. It behaves like the deployed version, including the upload links and storage events, so the same <a href="/docs/apple-health-shortcut.html">ingest routes</a> work.</p>
 
 <h2 id="connect">4. Connect Claude Code</h2>
-<p>Over HTTP, with the MCP key from step 2:</p>
+<p>For HTTP, enter the server address and the app key from step 2 in your client’s private configuration. Here’s the command format. Keep real keys out of chat and shell history.</p>
 <pre><code>claude mcp add --transport http memory http://127.0.0.1:8787/mcp --header "Authorization: Bearer &lt;mcp key&gt;"</code></pre>
 <p>Or over stdio, which needs no key or running server:</p>
 <pre><code>claude mcp add memory -- npx tsx /absolute/path/to/personal-memory-public/src/local/stdio.ts</code></pre>
-<p>Any other app that can add an MCP server works the same way. <a href="/docs/mcp-tools.html">What connected apps can do</a> lists the tools it gets.</p>
+<p>Check which transports your client supports. <a href="/docs/mcp-tools.html">What connected apps can do</a> lists the tools it gets.</p>
 
 <h2 id="owner">5. Approve facts from the command line</h2>
-<p>Locally there’s no review page, so you approve from the owner command line:</p>
+<p>Use the owner commands from the same checkout. Leave off <code>--aws</code> to work with the local folder.</p>
 <pre><code>npm run pm -- facts pending
 npm run pm -- facts approve &lt;id&gt;</code></pre>
-<p>Per-sample health data is allowed locally. In the cloud it’s off, so only daily summaries leave AWS.</p>
+<p>The local server can return individual health readings. The default cloud setup groups readings by day or night and can return individual workouts. An app can send the information it reads to its provider, even when the store is local.</p>
