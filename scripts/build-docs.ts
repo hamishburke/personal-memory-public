@@ -9,7 +9,7 @@ const SOURCE = join(ROOT, 'site-src', 'docs');
 const SITE = join(ROOT, 'site');
 
 /** Sidebar and index order. Every article names one of these. */
-export const GROUPS = ['Get started', 'Connect your apps', 'Bring data in', 'Look after your store', 'About'] as const;
+export const GROUPS = ['Get started', 'Connect your apps', 'Bring data in', 'Look after your store', 'Compare and evaluate', 'About'] as const;
 
 export interface Article {
   slug: string;

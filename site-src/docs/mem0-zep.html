@@ -1,0 +1,12 @@
+<!--
+{"title": "Personal Memory vs Mem0 vs Zep and Graphiti", "pageTitle": "Personal Memory vs Mem0 vs Zep and Graphiti", "description": "Choose between a personal MCP store, a memory library and a temporal graph. See who runs each system and what you would need to build yourself.", "group": "Compare and evaluate", "order": 2, "updated": "2026-12-21"}
+-->
+<p>For one person who wants to approve what several assistants remember, start with Personal Memory. For memory inside an app you build, look at Mem0. For questions that depend on how people, events and relationships change over time, evaluate Graphiti or Zep.</p>
+<h2 id="mem0">When would I choose Mem0?</h2>
+<p>Imagine a writing app that remembers a different house style for each customer. <a href="https://docs.mem0.ai/open-source/overview">Mem0 Open Source</a> exposes add and search operations from Python and TypeScript and can also run as a server. You decide when the app saves context and how it scopes the lookup. Check the configured extraction and embedding providers before sending sensitive text. Running the library locally doesn’t guarantee every model call stays local.</p>
+<h2 id="zep">What is the difference between Zep and Graphiti?</h2>
+<p><a href="https://help.getzep.com/graphiti/getting-started/overview">Graphiti</a> is the open-source graph framework. It tracks relationships over time and supports hybrid retrieval. Zep provides managed infrastructure around context graphs. Compare the framework with the managed service separately when evaluating hosting and operating costs.</p>
+<p>For example, a support agent might need to know which team owned a ticket when a customer complained, even though ownership changed later. The links between teams, tickets and events are part of the answer.</p>
+<h2 id="personal">Where does Personal Memory fit?</h2>
+<p>For a single owner, a fact can instead name the statement it replaces, who suggested it and when it became true. A lookup can use a date. <a href="/docs/review-facts.html">The owner decides</a> whether the change enters current use. There is no built-in customer tenancy layer. Search uses words and a small synonym list, so <a href="/docs/recall-benchmark.html#misses">a paraphrase can miss</a>.</p>
+<p>For a fair trial, give each candidate the same dated corrections and inspect the returned records before scoring any generated answer. This project’s comparison is based on the linked documentation. It makes no cross-product performance claim.</p>

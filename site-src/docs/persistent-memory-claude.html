@@ -1,0 +1,13 @@
+<!--
+{"title": "How to give Claude persistent memory with MCP", "pageTitle": "How to give Claude persistent memory with MCP", "description": "Choose between a local Claude Code connection and a remote Claude connector. Test a preference in a fresh conversation and inspect the tool result.", "group": "Connect your apps", "order": 1.1, "updated": "2026-12-21"}
+-->
+<p>If you want Claude to remember a preference across projects, decide where it should live. A local MCP server keeps the record on your computer. A remote server lets you use the same record from supported devices and other assistants. Claude’s own memory remains separate.</p>
+<h2 id="local">For Claude Code on one computer</h2>
+<p>Follow the <a href="/docs/try-it-locally.html#install">local install steps</a>. From the checkout, register a server using the installed TypeScript runner and an absolute path. This example uses a Unix shell.</p>
+<pre><code>claude mcp add memory -- "$PWD/node_modules/.bin/tsx" "$PWD/src/local/stdio.ts"</code></pre>
+<p>Claude Code starts the process when needed. Keep the checkout in place and use the same folder for owner commands. Local records can still reach the model provider if the client reads them.</p>
+<h2 id="remote">For Claude on the web</h2>
+<p><a href="/docs/set-up.html">Deploy your store</a> and follow the <a href="/docs/connect-claude-and-chatgpt.html#claude">remote connector instructions</a>. Check <a href="https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities">Anthropic’s connector requirements</a> if the option is missing. A web connector can’t reach a stdio process inside your laptop.</p>
+<h2 id="verify">Will it remember in another chat?</h2>
+<p>Pick a preference worth keeping. For example, ask Claude to propose “Use metric units in recipes” with <code>propose_fact</code>. <a href="/docs/review-facts.html">Approve it</a>, then start a fresh chat. Ask Claude to search for “metric units” with <code>search_memory</code> and show the returned ID. Compare it with the approved fact.</p>
+<p>If the ID matches but the next recipe still uses cups, check <a href="/docs/connect-with-a-key.html#instructions">when Claude calls the tool</a>. Archiving a <a href="/docs/coding-sessions.html">Claude Code transcript</a> alone won’t add a searchable preference.</p>

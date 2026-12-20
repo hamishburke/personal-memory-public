@@ -1,0 +1,12 @@
+<!--
+{"title": "How much does self-hosted AI memory cost on AWS?", "pageTitle": "How much does self-hosted AI memory cost on AWS?", "description": "Separate the encryption key, storage, requests and optional backups. Estimate a month of Personal Memory usage and check the result against your bill.", "group": "Compare and evaluate", "order": 4, "updated": "2026-12-21"}
+-->
+<p>Running the local example requires no AWS account. In AWS, Personal Memory creates one customer-managed encryption key. <a href="https://aws.amazon.com/kms/pricing/">AWS lists US$1 per month</a> for the initial key, prorated hourly, before credits, taxes, rotations and usage. That is one line of the bill. The default US$5 alert is a warning threshold.</p>
+<h2 id="workload">What does a light month look like?</h2>
+<p>Take a hypothetical 30-day month with one phone upload and ten MCP requests a day. That gives 30 uploads and 300 MCP requests. At 100 KB per compressed upload you add 3 MB of raw data. At the same pace, 12 such months add 36 MB. This excludes derived files, history, chats and backups.</p>
+<ul><li><strong>Storage.</strong> Check existing bytes as well as new uploads. Original files accumulate. An extra copy adds storage in its destination.</li>
+<li><strong>Requests.</strong> An upload can trigger multiple storage, encryption and compute operations. A single chat can make several tool calls. Count requests separately from conversations.</li>
+<li><strong>Queries and monitoring.</strong> Check Athena data scanned, CloudWatch alarms and logs, and any data transfer. The scheduled freshness check runs even on quiet days.</li></ul>
+<h2 id="measure">How do I find my actual cost?</h2>
+<ol><li>Use <a href="/docs/dashboard.html">System → Stored files</a> for a storage estimate. It covers part of the bill.</li><li>Open <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html">AWS Cost Explorer</a> for a complete month. Group by service, check the deployment region and account for other workloads and credits. Check backup regions separately.</li><li>Compare the next month with the first. Look for one-off imports before projecting a recurring monthly cost. Use the <a href="https://calculator.aws/">AWS Pricing Calculator</a> for regional estimates before deployment.</li></ol>
+<p>Key rotation can add charges. Data resources are retained when the stack is removed, so check the bill again if you stop running the service. <a href="/docs/alerts.html#spending">Set up a spending alert</a> before a large import.</p>

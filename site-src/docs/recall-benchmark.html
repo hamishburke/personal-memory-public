@@ -1,0 +1,26 @@
+<!--
+{"title": "How often does Personal Memory find the right fact?", "pageTitle": "How often does Personal Memory find the right fact?", "description": "Two local MCP clients, ten synthetic records and 18 searches. See the cases that worked, the three that missed and how to repeat the test.", "group": "Compare and evaluate", "order": 3, "updated": "2026-12-21"}
+-->
+<p>Personal Memory returned the exact expected set of records in <strong>15 of 18 searches</strong>. Nine of twelve searches with a target found it. All six searches that should have returned nothing came back empty. The three misses all used different wording from the stored fact.</p>
+<h2 id="results">What did the second client retrieve?</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Results by query type"><table>
+<thead><tr><th scope="col">Query type</th><th scope="col">Exact sets</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><th scope="row">Same words</th><td>4 / 4</td><td>“station names” matched the rail preference.</td></tr>
+<tr><th scope="row">Singular and plural</th><td>2 / 2</td><td>“journey” found “journeys”.</td></tr>
+<tr><th scope="row">Configured synonyms</th><td>3 / 3</td><td>“workout” found “gym”.</td></tr>
+<tr><th scope="row">Other paraphrases</th><td>0 / 3</td><td>“cycling” missed “bicycle”.</td></tr>
+<tr><th scope="row">Records outside current use</th><td>4 / 4</td><td>Expired, future, pending and retracted records stayed out.</td></tr>
+<tr><th scope="row">Unrelated subjects</th><td>2 / 2</td><td>“surfboard” and “violin lessons” returned nothing.</td></tr>
+</tbody></table></div>
+<h2 id="misses">Why did three searches fail?</h2>
+<p>The <a href="https://github.com/hamishburke/personal-memory-public/blob/main/src/core/search.ts">search code</a> compares words, handles some endings and recognises a short list of synonyms. It doesn’t infer that “public transport on workdays” refers to a weekday tram or that “boarding location for trains” might relate to station names. The third miss was “cycling”. Try the nouns used in the original statement before assuming a fact is absent.</p>
+<h2 id="repeat">Repeat the experiment</h2>
+<pre><code>git clone https://github.com/hamishburke/personal-memory-public
+cd personal-memory-public
+npm ci
+npm run benchmark:memory</code></pre>
+<p>Use Node 22 or newer. The <a href="https://github.com/hamishburke/personal-memory-public/blob/main/scripts/benchmark-memory.ts">benchmark script</a> creates an empty temporary folder. One MCP client proposes ten statements. The owner service approves nine and retracts one. A second client calls <code>search_memory</code> as of 1 June 2026. A match requires all expected IDs and no extras. The script prints every query and removes the temporary folder.</p>
+<p>In one local run on Node 26.12.1, the median lookup took 0.98 ms and the 95th percentile took 1.08 ms. These are 100 repeated searches for “station names” after five warm-ups, over an in-memory transport with local file storage. They exclude network, model, authentication handshake and AWS cold-start time.</p>
+<h2 id="limits">What can this tell me?</h2>
+<p>The cases were written alongside the implementation and deliberately exercise known synonyms. This small test can catch changes in retrieval. It cannot estimate real-world accuracy, predict whether an assistant will use the tool or establish that one commercial app performs better than another. For a live check, <a href="/docs/shared-ai-memory.html#try">compare fact IDs across two apps</a>.</p>

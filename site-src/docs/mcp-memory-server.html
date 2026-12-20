@@ -1,0 +1,14 @@
+<!--
+{"title": "What is an MCP memory server?", "pageTitle": "What is an MCP memory server?", "description": "Follow a single preference from a chat to storage and back. Learn how MCP tools differ from built-in memory, a transcript archive and a notes search.", "group": "Get started", "order": 0.25, "updated": "2026-12-21"}
+-->
+<p>An MCP memory server is a program that lets an AI app save or retrieve information across conversations through the <a href="https://modelcontextprotocol.io/docs/getting-started/intro">Model Context Protocol</a>. MCP defines how the client and server communicate. The server decides how long to keep data, how to find it and who can change it.</p>
+<h2 id="request">What happens when I say “remember this”?</h2>
+<p>Take “Always include the platform number if the timetable lists it.” In Personal Memory the client can call <code>propose_fact</code> with a statement and evidence. You approve it separately. A second client can call <code>search_memory</code> for “platform number” and receive the approved statement and its ID.</p>
+<p>If the assistant never calls the tool, the server receives nothing. If the second app only asks about “train departures”, a keyword search may miss the preference. See <a href="/docs/recall-benchmark.html">the three paraphrases that failed our test</a>.</p>
+<h2 id="types">Where should context live?</h2>
+<ul><li><strong>Built-in memory</strong> is convenient when one app already does what you need.</li>
+<li><strong>A notes search</strong> retrieves passages you wrote. It can preserve detail that a short fact loses.</li>
+<li><strong>A transcript archive</strong> preserves conversations. In this project those files stay outside MCP search.</li>
+<li><strong>A shared fact store</strong> gives multiple clients a common record that you can correct in one place.</li></ul>
+<h2 id="transport">Do I need a public server?</h2>
+<p>No. A desktop client can launch a <a href="/docs/try-it-locally.html">local stdio process</a>. A web app usually needs a reachable remote server with authentication. <a href="/docs/open-source-ai-memory.html">Compare designs</a> before deciding which client should be allowed to write.</p>

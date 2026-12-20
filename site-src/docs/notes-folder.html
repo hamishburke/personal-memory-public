@@ -1,8 +1,12 @@
 <!--
-{"title": "Sync an Obsidian vault, journal or notes folder", "pageTitle": "Sync an Obsidian vault or notes folder to Personal Memory", "description": "Send new and changed Markdown or text notes from an Obsidian vault, journal export or any folder to your store with push-folder.mjs, on a schedule.", "group": "Bring data in", "order": 5, "updated": "2026-12-21"}
+{"title": "Sync an Obsidian vault, journal or notes folder", "pageTitle": "Connect Obsidian to Claude and ChatGPT with an MCP notes search", "description": "Send new and changed Markdown or text notes from an Obsidian vault, journal export or any folder to your store with push-folder.mjs, on a schedule.", "group": "Bring data in", "order": 5, "updated": "2026-12-21"}
 -->
 <p>A small script in the code, <code>hooks/push-folder.mjs</code>, sends a folder of Markdown or text files to your store. It works with an Obsidian vault, a journal app’s Markdown export, or any folder of notes. Connected apps then find the notes with <code>search_captures</code>. It needs only Node 22.</p>
 <p>Before sending a whole vault, <a href="/docs/ai-memory-privacy.html#example">decide which parts of a note you want apps to see</a>.</p>
+
+<h2 id="assistants">How do Claude and ChatGPT find a note?</h2>
+<p><a href="/docs/connect-claude-and-chatgpt.html">Connect both apps to the same store</a>. After the first real upload, ask each to call <code>search_captures</code> with a distinctive phrase from a recent note. Compare the item IDs and excerpts. The clients read the uploaded copy. They can’t edit your Obsidian file through this tool.</p>
+<p>For a small trial, <a href="/docs/personal-knowledge-base.html">start with a separate folder</a> and keep the rest of the vault out.</p>
 
 <h2 id="steps">Set it up</h2>
 <ol>

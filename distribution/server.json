@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.hamishburke/personal-memory",
+  "title": "Personal Memory",
+  "description": "Local MCP memory for one owner with reviewable facts, shared notes and health summaries.",
+  "repository": {
+    "url": "https://github.com/hamishburke/personal-memory-public",
+    "source": "github"
+  },
+  "websiteUrl": "https://memory.hamishburke.com/",
+  "version": "0.1.0",
+  "packages": [{
+    "registryType": "npm",
+    "identifier": "@hamishburke/personal-memory-mcp",
+    "version": "0.1.0",
+    "transport": { "type": "stdio" },
+    "environmentVariables": [{
+      "name": "PM_DATA_DIR",
+      "description": "Absolute path to a dedicated local Personal Memory store. Use a fresh folder to try it.",
+      "isRequired": true,
+      "format": "filepath"
+    }]
+  }]
+}

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Query Apple Health and Android Health Connect data with MCP</title>
+<title>Ask ChatGPT about Apple Health or Android Health Connect via MCP</title>
 <meta name="description" content="Send readings from your phone to Personal Memory, then use MCP to check daily steps, sleep by night and individual workouts in a connected AI app.">
 <meta name="theme-color" content="#F2EFE6">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Personal Memory">
-<meta property="og:title" content="Query Apple Health and Android Health Connect data with MCP">
+<meta property="og:title" content="Ask ChatGPT about Apple Health or Android Health Connect via MCP">
 <meta property="og:description" content="Send readings from your phone to Personal Memory, then use MCP to check daily steps, sleep by night and individual workouts in a connected AI app.">
 <meta property="og:image" content="https://memory.hamishburke.com/social.png">
 <meta property="og:image:width" content="1200">
@@ -45,11 +45,14 @@
 <a class="doc-home" href="/docs/index.html"><svg class="icon" aria-hidden="true"><use href="/icons.svg#book"/></svg> All guides</a>
 <button class="guide-toggle" aria-controls="guide-list" aria-expanded="false" hidden>Browse guides <svg class="icon" aria-hidden="true"><use href="/icons.svg#down"/></svg></button>
 <div id="guide-list"><h2>Get started</h2><ul><li><a href="/docs/shared-ai-memory.html">How can Claude and ChatGPT share memory?</a></li>
+<li><a href="/docs/mcp-memory-server.html">What is an MCP memory server?</a></li>
 <li><a href="/docs/ai-memory-privacy.html">What can an AI app read from self-hosted memory?</a></li>
 <li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li>
 <li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li>
 <li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
 <h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li>
+<li><a href="/docs/persistent-memory-claude.html">How to give Claude persistent memory with MCP</a></li>
+<li><a href="/docs/self-hosted-memory-chatgpt.html">Can I self-host memory for ChatGPT?</a></li>
 <li><a href="/docs/connect-with-a-key.html">Connect an MCP app with a key</a></li>
 <li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li>
 <li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
@@ -58,6 +61,7 @@
 <li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li>
 <li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li>
 <li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li>
+<li><a href="/docs/personal-knowledge-base.html">Build a personal AI knowledge base from your own notes</a></li>
 <li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li>
 <li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li>
 <li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li>
@@ -67,6 +71,10 @@
 <li><a href="/docs/alerts.html">Alerts and freshness checks</a></li>
 <li><a href="/docs/backups.html">Backups and a second copy</a></li>
 <li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>Compare and evaluate</h2><ul><li><a href="/docs/open-source-ai-memory.html">Which open-source AI memory tool fits your project?</a></li>
+<li><a href="/docs/mem0-zep.html">Personal Memory vs Mem0 vs Zep and Graphiti</a></li>
+<li><a href="/docs/recall-benchmark.html">How often does Personal Memory find the right fact?</a></li>
+<li><a href="/docs/aws-cost.html">How much does self-hosted AI memory cost on AWS?</a></li></ul>
 <h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul></div>
 </nav>
 <main id="main" tabindex="-1" class="doc">
@@ -77,6 +85,9 @@
   </header>
   <article>
 <p>Your phone sends readings to your own AWS account. A connected assistant queries that copy through Personal Memory. It can’t open the health database on your phone, so its answer can only be as recent as the last successful upload.</p>
+
+<h2 id="chatgpt">How do I connect Apple Health to ChatGPT?</h2>
+<p>First check that your ChatGPT account can <a href="/docs/self-hosted-memory-chatgpt.html#requirements">connect to a custom MCP server</a>. Then use an iPhone Shortcut to send only the metrics you want to keep to your AWS store. Connect ChatGPT to the store with <code>HostedMcpUrl</code>. The phone’s ingest key stays on the phone. ChatGPT receives the results it queries, which can include individual workouts.</p>
 
 <h2 id="source">How do I get readings into the store?</h2>
 <ul>
@@ -106,7 +117,8 @@
   <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
   <a class="next-guide" href="/docs/apple-health-shortcut.html"><span>Next guide<strong>Send Apple Health data with a free Shortcut</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
-<nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#source">How do I get readings into the store?</a></li>
+<nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#chatgpt">How do I connect Apple Health to ChatGPT?</a></li>
+<li><a href="#source">How do I get readings into the store?</a></li>
 <li><a href="#prompt">What should I ask the assistant?</a></li>
 <li><a href="#sample">What does a result look like?</a></li>
 <li><a href="#gaps">Why is a day missing?</a></li></ul></nav>
