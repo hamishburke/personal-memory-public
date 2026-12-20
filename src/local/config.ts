@@ -41,6 +41,12 @@ export interface DeployConfig {
   secondCopy?: { account: string; region: string; bucketArn?: string; keyArn?: string };
   /** Where freshness alerts and alarms are emailed. Optional; SNS asks you to confirm it once. */
   alertEmail?: string;
+  /**
+   * Which daily freshness checks to run, by name (src/monitor/freshness.ts):
+   * shortcuts-push, steps, sleep, transcripts. Leave it out to run all of them.
+   * Each assumes a source, so drop the ones you don't use, or alerts arrive daily.
+   */
+  freshnessChecks?: string[];
   /** Monthly spending alert for this deployment's region, in USD (default 5, 0 turns it off). Needs alertEmail. */
   monthlyBudgetUsd?: number;
 }

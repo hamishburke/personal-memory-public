@@ -7,6 +7,19 @@ import { readFileSync } from 'node:fs';
 const { region = 'ap-southeast-6', stackName = 'PersonalMemory' } = JSON.parse(
   readFileSync(new URL('../deploy.config.json', import.meta.url), 'utf8'),
 );
+// Opens a page in the default browser on macOS, Windows or Linux. If that fails,
+// prints the address instead, so the rest still runs.
+function openInBrowser(url) {
+  const [cmd, args] =
+    process.platform === 'darwin' ? ['open', [url]]
+    : process.platform === 'win32' ? ['rundll32', ['url.dll,FileProtocolHandler', url]]
+    : ['xdg-open', [url]];
+  try {
+    execFileSync(cmd, args, { stdio: 'ignore' });
+  } catch {
+    console.log('Open this address in your browser: ' + url);
+  }
+}
 // Optional: the Google Cloud project to open, e.g. node scripts/connect-google.mjs my-project
 const project = process.argv[2];
 const who = execFileSync('aws', ['sts', 'get-caller-identity', '--query', 'Arn', '--output', 'text'], {
@@ -30,9 +43,9 @@ if (!id) {
   );
   console.log('Authorised JavaScript origins (no trailing slash): ' + origin);
   console.log('Leave redirect URIs empty. Copy the public Client ID, NOT the secret.');
-  execFileSync('open', [
+  openInBrowser(
     'https://console.cloud.google.com/auth/clients/create' + (project ? `?project=${encodeURIComponent(project)}` : ''),
-  ]);
+  );
   const input = createInterface({ input: process.stdin, output: process.stdout, terminal: false });
   try {
     id = (await input.question('Public client ID: ')).trim();
@@ -55,4 +68,4 @@ if (!page.ok || !(await page.text()).includes('data-nonce=')) throw Error('Sign-
 console.log(
   'Client ID registered. Finish sign-in with your personal Google account. Google may take a few minutes to apply the origin.',
 );
-execFileSync('open', [origin]);
+openInBrowser(origin);

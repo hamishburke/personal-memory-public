@@ -176,6 +176,8 @@ describe('stack', () => {
     expect(vars.PM_MCP_TOKENS).toBeUndefined();
     expect(vars.PM_INGEST_TOKENS).toBeUndefined();
     expect(vars.PM_OWNER_TOKENS).toBeUndefined();
+    // No freshnessChecks in the config: every check runs, so the variable is left out.
+    expect(vars.PM_FRESHNESS_CHECKS).toBeUndefined();
     // Without Google sign-in there is no dashboard, so the email links to the token review page.
     const reviewApi = Object.keys(t.findResources('AWS::ApiGatewayV2::Api')).find((k) => k.startsWith('ReviewApi'))!;
     expect(JSON.stringify(vars.PM_REVIEW_URL)).toContain(reviewApi);

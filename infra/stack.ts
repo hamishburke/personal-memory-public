@@ -20,6 +20,7 @@ import * as sns from 'aws-cdk-lib/aws-sns';
 import * as subs from 'aws-cdk-lib/aws-sns-subscriptions';
 import type { Construct } from 'constructs';
 import type { DeployConfig } from '../src/local/config.ts';
+import { checksToEnv } from '../src/monitor/freshness.ts';
 import { replicateTo } from './copy-stack.ts';
 import { FUNCTIONS, installRelease, type FunctionName, type Release } from './release.ts';
 
@@ -178,7 +179,12 @@ export class PersonalMemoryStack extends cdk.Stack {
       timeout: cdk.Duration.seconds(60),
       logGroup: new logs.LogGroup(this, 'FreshnessLogs', { retention: logs.RetentionDays.ONE_MONTH, removalPolicy: cdk.RemovalPolicy.DESTROY }),
       // PM_REVIEW_URL, the link in the email, is added once the review surface is known (below).
-      environment: { ...common.environment, PM_ALERT_TOPIC: alerts.topicArn },
+      environment: {
+        ...common.environment,
+        PM_ALERT_TOPIC: alerts.topicArn,
+        // Only set when the owner chose: unset runs every check, as before.
+        ...(config.freshnessChecks ? { PM_FRESHNESS_CHECKS: checksToEnv(config.freshnessChecks) } : {}),
+      },
     });
     // Reads series rows and lists key names (raw objects are dated by their ULID); never reads raw bodies.
     // It also counts pending proposals so the owner learns there is something to review.

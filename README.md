@@ -4,6 +4,8 @@
 
 A personal memory that's yours to keep: one store, in your own AWS account, for the raw record of your life (health data, notes, transcripts). Apps can read it over MCP, an open standard, but it doesn't depend on any of them. It keeps that record forever, and builds a small set of facts about you on top of it that you approve.
 
+It isn't tied to one setup. Any phone or none, any AI app that supports MCP, and anything you can get out as text or a file: health readings, journal entries, notes, an Obsidian vault, conversations. The examples below use the developer's own setup (an iPhone, Claude and Claude Code). [docs/apps.md](docs/apps.md) and [docs/phones.md](docs/phones.md) cover the others, and the [setup skill](.claude/skills/setup/SKILL.md) asks a coding assistant to fit the install to yours.
+
 **Status:** a working proof of concept, built for one person per deployment. You run it in your own AWS account, and AWS bills you directly. See [what's verified](#whats-verified).
 
 ![Architecture: an iPhone Shortcut, a Claude Code hook and MCP clients call an API Gateway in your AWS account, which routes to an ingest Lambda and an MCP Lambda backed by S3, DynamoDB and Athena](docs/architecture.svg)
@@ -51,13 +53,14 @@ Per-sample health data is off in the cloud (`allowRawHealth: false`), so only su
 
 | Source | How | Guide |
 |---|---|---|
+| Health readings from any phone or device | Anything that can make a web request posts readings to `/ingest/shortcuts` in a simple JSON shape. Android has no step-by-step guide yet. | [docs/phones.md](docs/phones.md) |
 | Apple Health (free) | An iPhone Shortcut posts samples to `/ingest/shortcuts` every morning. `?dryRun=1` checks a Shortcut without storing anything. Bodies over 5 MB go through `/ingest/shortcuts/upload`, a presigned S3 link. | [docs/iphone-shortcuts.md](docs/iphone-shortcuts.md) |
 | Apple Health (paid) | Health Auto Export's REST API automation posts to `/ingest/apple-health`. | [below](#health-auto-export) |
-| Notes, links and pages | A Shortcut in the iPhone share sheet posts to `/ingest/capture`. | [docs/iphone-shortcuts.md](docs/iphone-shortcuts.md#save-something-from-the-share-sheet) |
+| Notes, links, pages and journal entries | Anything that can make a web request posts text or a link to `/ingest/capture`: an iPhone share-sheet Shortcut, an Android automation app, a script. | [docs/phones.md](docs/phones.md#notes-links-journal-entries) |
 | Claude Code transcripts | A SessionEnd hook uploads each transcript through a presigned S3 link. | [below](#claude-code-hook) |
 | Any other harness | `node hooks/push-transcript.mjs --harness <name> --session-id <id> --file <path>` | |
 | Notes from hosted agents | The `log_session_summary` tool. | |
-| Anything else | Tell a coding assistant what you want to keep. The `add-source` skill shows it how to build, test and deploy the importer. | [the skill](.claude/skills/add-source/SKILL.md) |
+| An Obsidian vault, a notes folder, exports, anything else | Tell a coding assistant what you want to keep. The `add-source` skill shows it how to build, test and deploy the importer. | [the skill](.claude/skills/add-source/SKILL.md) |
 
 ## Run it locally
 
@@ -120,7 +123,7 @@ cp deploy.config.example.json deploy.config.json
 
    Close the file before the next step, which writes to it.
 
-3. **Create your tokens.** `--save` writes each one to `~/.config/personal-memory/tokens.json` (readable only by you) instead of printing it, so it doesn't end up in an assistant's chat history. The live check looks for the first two by these names.
+3. **Create your tokens.** These four are the developer's own setup: Claude Code, its transcript hook, an iPhone and the review page. Make the ones that fit yours instead: one `mcp` key for each app that connects with a key ([docs/apps.md](docs/apps.md)), and one `ingest` key for each thing that sends data ([docs/phones.md](docs/phones.md)). `--save` writes each one to `~/.config/personal-memory/tokens.json` (readable only by you) instead of printing it, so it doesn't end up in an assistant's chat history. The live check looks for the first two by these names.
 
 ```bash
 npm run pm -- tokens new claude-code --scope mcp --save
@@ -182,12 +185,16 @@ claude mcp add --transport http personal-memory <McpUrl> --header "Authorization
 
 Lambda Function URLs aren't available in ap-southeast-6, which is why the stack uses an API Gateway HTTP API; see [docs/mcp-on-lambda.md](docs/mcp-on-lambda.md).
 
+### Connect other apps
+
+Codex, Gemini CLI, Cursor, Antigravity, Hermes Agent and other apps that can add a remote MCP server with a header use `McpUrl` and a key of their own, like Claude Code. [docs/apps.md](docs/apps.md) has the details and which ones have been tried.
+
 ### Connect Claude and ChatGPT on the web
 
 These sign in with Google instead of a token, so they need one extra setup:
 
 1. Add `"webOwner": "you@example.com"` to `deploy.config.json`, using the one Google address that may sign in, and run `npm run deploy` again. This also deploys a private web dashboard.
-2. Run `node scripts/connect-google.mjs` in your own terminal. It opens Google Cloud, shows the address to register there, and asks for the public client ID. It needs a Mac, because it opens your browser with `open`.
+2. Run `node scripts/connect-google.mjs` in your own terminal. It opens Google Cloud, shows the address to register there, and asks for the public client ID. It opens your browser on macOS, Windows or Linux, and prints the address instead if it can't.
 3. In Claude or ChatGPT, add the `HostedMcpUrl` output as a connector and sign in.
 
 [docs/web-access.md](docs/web-access.md) has the details, including where each app keeps its connector settings.
@@ -204,6 +211,8 @@ Set `alertEmail` in `deploy.config.json` and deploy; SNS sends one email asking 
   | `steps` | 36 h since the newest sample | Pushes arrive without steps |
   | `sleep` | 48 h | Two nights without the watch, or the Sleep block broke |
   | `transcripts` | 72 h | No Claude Code session saved |
+
+  These checks assume an iPhone Shortcut and Claude Code. If you don't use one, list only the checks you want in `deploy.config.json`, for example `"freshnessChecks": ["transcripts"]`, or `[]` for none, and redeploy.
 
 - **A fact proposal is waiting.** The same daily check counts pending proposals and emails you the review URL. The count only: no proposal text ever reaches an email.
 
@@ -307,7 +316,10 @@ docs/          guides, decisions and the roadmap
 - [docs/roadmap.md](docs/roadmap.md): what's left to do, in order.
 - [docs/runbook.md](docs/runbook.md): redeploying, replacing a token, the second copy, restoring, adding a source.
 - [docs/mcp-tools.md](docs/mcp-tools.md): each MCP tool, what it costs, and whether it stays.
+- [docs/apps.md](docs/apps.md): connecting any AI app, and which have been tried.
+- [docs/phones.md](docs/phones.md): sending health readings, notes and journal entries from an iPhone, an Android phone, a script or nothing at all.
 - [docs/iphone-shortcuts.md](docs/iphone-shortcuts.md): build the free Apple Health Shortcut, and the share-sheet one.
+- [.claude/skills/setup/SKILL.md](.claude/skills/setup/SKILL.md): the setup skill. It asks about your phone, apps and data, and sets up only those.
 - [docs/decisions.md](docs/decisions.md): where and why this departs from the design doc.
 - [docs/mcp-on-lambda.md](docs/mcp-on-lambda.md): MCP Streamable HTTP on Lambda, what was tested.
 - [docs/install-file.md](docs/install-file.md): the ready-made install file, for setting up without Node or CDK, and how to move an existing store to it. Not released yet.

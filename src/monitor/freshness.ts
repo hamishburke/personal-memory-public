@@ -50,6 +50,33 @@ export const DEFAULT_CHECKS: FreshnessCheck[] = [
   },
 ];
 
+/**
+ * The checks to run, by name. Each check assumes a source (an iPhone
+ * Shortcut, Claude Code), so a store that doesn't use that source leaves its
+ * check out with `freshnessChecks` in deploy.config.json. Undefined means all
+ * of them; an empty list means none, so only waiting proposals are emailed.
+ */
+export function selectChecks(names?: readonly string[]): FreshnessCheck[] {
+  if (names === undefined) return DEFAULT_CHECKS;
+  const known = new Set(DEFAULT_CHECKS.map((c) => c.name));
+  const unknown = names.filter((n) => !known.has(n));
+  if (unknown.length) throw new Error(`Unknown freshness check: ${unknown.join(', ')}. Known: ${[...known].join(', ')}.`);
+  return DEFAULT_CHECKS.filter((c) => names.includes(c.name));
+}
+
+/** The list as the Lambda gets it in PM_FRESHNESS_CHECKS: comma-separated, or `none`. */
+export function checksToEnv(names: readonly string[]): string {
+  const checks = selectChecks(names);
+  return checks.length ? checks.map((c) => c.name).join(',') : 'none';
+}
+
+/** Reads PM_FRESHNESS_CHECKS. Unset means every check, as before the setting existed. */
+export function checksFromEnv(value: string | undefined): FreshnessCheck[] {
+  if (value === undefined || value === '') return DEFAULT_CHECKS;
+  if (value.trim() === 'none') return [];
+  return selectChecks(value.split(',').map((n) => n.trim()).filter(Boolean));
+}
+
 export interface FreshnessResult {
   name: string;
   ok: boolean;

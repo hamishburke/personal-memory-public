@@ -26,12 +26,14 @@
     <div class="builder">
       <div class="lead"><h1>Say what you want to keep</h1><p class="lede">If you can get it as text or a file, you can keep it here. The code comes with a skill that shows a coding assistant how to build the importer, so you only describe the result.</p></div>
       <div>
-        <div class="tabs needs-js" role="group" aria-label="Examples" hidden><button type="button" aria-pressed="true" data-example="reading">Reading highlights</button><button type="button" aria-pressed="false" data-example="bank">Bank statements</button><button type="button" aria-pressed="false" data-example="home">Home sensors</button></div>
+        <div class="tabs needs-js" role="group" aria-label="Examples" hidden><button type="button" aria-pressed="true" data-example="vault">Obsidian vault</button><button type="button" aria-pressed="false" data-example="journal">Journal</button><button type="button" aria-pressed="false" data-example="reading">Reading highlights</button><button type="button" aria-pressed="false" data-example="bank">Bank statements</button><button type="button" aria-pressed="false" data-example="home">Home sensors</button></div>
         <div class="try">
-          <p id="example-reading">Use the add-source skill in my Personal Memory repo. I want to keep my e-reader highlights, which I can export as a text file. Show me a dry run with a real file before you save or deploy anything.</p>
+          <p id="example-vault">Use the add-source skill in my Personal Memory repo. I want to keep my Obsidian vault, a folder of Markdown notes. Send new and changed notes once a day with each note’s title, folder and text, and leave out the folders I name. Show me a dry run with a few real notes before you save or deploy anything.</p>
+          <p id="example-journal" hidden>Use the add-source skill in my Personal Memory repo. I write a journal on my phone and want each entry kept, with its date. Find the simplest way to send entries as I write them. Show me a dry run before you save or deploy anything.</p>
+          <p id="example-reading" hidden>Use the add-source skill in my Personal Memory repo. I want to keep my e-reader highlights, which I can export as a text file. Show me a dry run with a real file before you save or deploy anything.</p>
           <p id="example-bank" hidden>Use the add-source skill in my Personal Memory repo. I want to send a CSV from my bank each month and keep the date, amount and category. Leave account numbers out. Show me a dry run before you save or deploy anything.</p>
           <p id="example-home" hidden>Use the add-source skill in my Personal Memory repo. I want the hourly temperature and humidity from my home automation system, which can make a web request. Show me a dry run before you save or deploy anything.</p>
-          <button class="btn needs-js" type="button" id="copy-example" data-copy="example-reading" hidden>Copy prompt</button>
+          <button class="btn needs-js" type="button" id="copy-example" data-copy="example-vault" hidden>Copy prompt</button>
         </div>
       </div>
     </div>
@@ -48,7 +50,7 @@
   </ol>
 </section>
 <section class="section near row" aria-labelledby="send-h">
-  <div class="side lead"><h2 id="send-h" class="mid">Or send it something now</h2><p>Text and links need no importer. Any script, shortcut or automation that can make a web request will do. Take off <code>?dryRun=1</code> when it looks right.</p></div>
+  <div class="side lead"><h2 id="send-h" class="mid">Or send it something now</h2><p>Text, links and journal entries need no importer. Anything that can make a web request will do: a Shortcut on an iPhone, an automation app such as Tasker or HTTP Shortcuts on Android, a script, a home server. Take off <code>?dryRun=1</code> when it looks right.</p></div>
   <pre class="wider">curl "$CAPTURE_URL?dryRun=1" \
   -H "Authorization: Bearer $SOURCE_KEY" \
   -H "Content-Type: application/json" \

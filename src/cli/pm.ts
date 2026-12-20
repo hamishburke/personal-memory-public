@@ -19,7 +19,7 @@ import { SeriesStore } from '../storage/series.ts';
 import { CONFIG_PATH, LOCAL_DATA_DIR, TOKENS_PATH, loadConfig, forgetSavedTokens, rotateSavedToken, saveConfig, saveToken } from '../local/config.ts';
 import { localDeps } from '../local/deps.ts';
 import { movePlan } from './move.ts';
-import { checkFreshness, formatReport } from '../monitor/freshness.ts';
+import { checkFreshness, formatReport, selectChecks } from '../monitor/freshness.ts';
 
 const HELP = `pm: owner tools for personal memory. Local folder by default; add --aws for the deployed stack.
 
@@ -268,7 +268,11 @@ async function main(): Promise<void> {
     const s = await stores();
     const report = await checkFreshness(
       { blobs: s.blobs, series: s.series, facts: s.facts },
-      { timeZone: loadConfig().timeZone, reviewUrl: flags.aws ? (await stackOutputs()).ReviewUrl : undefined },
+      {
+        timeZone: loadConfig().timeZone,
+        checks: selectChecks(loadConfig().freshnessChecks),
+        reviewUrl: flags.aws ? (await stackOutputs()).ReviewUrl : undefined,
+      },
     );
     if (flags.json) return console.log(JSON.stringify({ ...report, checked: Date.now(), report: formatReport(report).body }));
     console.log(formatReport(report).body);

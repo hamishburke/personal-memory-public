@@ -4,7 +4,7 @@ The host is the CloudFormation `WebOrigin` output. Keep the original bearer endp
 
 ## Bootstrap
 
-With the owner signed in, `node scripts/connect-google.mjs` on the Mac opens the Google project and prints the exact JavaScript origin. Register only that base origin; no redirect URL or secret is needed at Google. The helper writes only the public client ID to `config:google` in the web session table and verifies the page. Sign in and verify the facts list and dashboard actions. A check of the sign-in page is not proof of Google sign-in. The dashboard uses a secure host-only cookie with a 12-hour expiry, not an MCP token. Use Sign out to close that session. Treat the phone as an owner device.
+With the owner signed in, `node scripts/connect-google.mjs` in the owner's own terminal opens the Google project and prints the exact JavaScript origin. Register only that base origin; no redirect URL or secret is needed at Google. The helper writes only the public client ID to `config:google` in the web session table and verifies the page. Sign in and verify the facts list and dashboard actions. A check of the sign-in page is not proof of Google sign-in. The dashboard uses a secure host-only cookie with a 12-hour expiry, not an MCP token. Use Sign out to close that session. Treat the phone as an owner device.
 
 ## Claude and ChatGPT
 
