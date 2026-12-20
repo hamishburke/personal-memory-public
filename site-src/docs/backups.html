@@ -1,0 +1,57 @@
+<!--
+{"title": "Backups and a second copy", "pageTitle": "Backups for Personal Memory: second copy and encrypted archives", "description": "How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.", "group": "Look after your store", "order": 4, "updated": "2026-12-20"}
+-->
+<p>Only two things in your store can’t be rebuilt: the raw data as it arrived, under <code>raw/</code>, and the fact log, under <code>facts/log/</code>. Everything else, the facts table, the health series and search, is rebuilt from those two. So backups are about keeping those two safe, in layers.</p>
+
+<h2 id="built-in">What’s protected already</h2>
+<ul>
+  <li>Raw data and fact events are written once and never overwritten. No part of the running system has permission to delete them.</li>
+  <li>The bucket is versioned, and the bucket, facts table and encryption key are kept even if the stack is deleted.</li>
+  <li>Raw data moves to cheaper storage (Glacier Instant Retrieval) after 90 days, and stays instantly readable.</li>
+</ul>
+<p>What that doesn’t cover: one set of admin credentials for your AWS account can still delete everything. The next two layers cover that.</p>
+
+<h2 id="second-copy">A second copy in another AWS account</h2>
+<p>The store copies every new object under <code>raw/</code> and <code>facts/</code> into a bucket in a second AWS account, in another region. The store can add to the copy but can’t read it or delete from it, deletes are never passed on, and Object Lock keeps each object for a year unless someone with admin access to the second account deliberately bypasses it.</p>
+<ol>
+  <li>Make a second AWS account with its own sign-in. Keep that sign-in off the computer you use every day.</li>
+  <li>Add it to <code>deploy.config.json</code>, with a region other than the store’s:
+<pre><code>"secondCopy": { "account": "&lt;copy-account-id&gt;", "region": "&lt;copy-region&gt;" }</code></pre></li>
+  <li>Signed in to the <strong>second</strong> account, bootstrap it and deploy the copy:
+<pre><code>npx cdk bootstrap aws://&lt;copy-account-id&gt;/&lt;copy-region&gt;
+PM_STORE_ACCOUNT=&lt;store-account-id&gt; npx cdk deploy PersonalMemoryCopy</code></pre></li>
+  <li>Add its two outputs to <code>secondCopy</code>: <code>CopyBucketArn</code> as <code>bucketArn</code>, and <code>CopyKeyArn</code> as <code>keyArn</code>.</li>
+  <li>Signed in to the <strong>store’s</strong> account again, run <code>npm run deploy</code>. New objects are copied from now on.</li>
+  <li>Copy what was already there, once: in the S3 console, open <strong>Batch Operations</strong> → <strong>Create job</strong>, choose <strong>Create manifest using S3 Replication configuration</strong>, pick the data bucket and choose <strong>Replicate</strong>. AWS charges for the job and for each object.</li>
+  <li>Check an object’s <strong>Replication status</strong> says <code>COMPLETED</code>, and that the same key is in the copy.</li>
+</ol>
+<p class="aside">These steps are tested in code, but nobody has run them between two real accounts yet.</p>
+
+<h3 id="restore">Restore from the copy</h3>
+<p>Practise this before you need it. Signed in to the second account, download <code>raw/</code> and <code>facts/</code> into a new, empty, private folder, keeping the paths, then rebuild the facts and series from that folder:</p>
+<pre><code>aws s3 sync s3://&lt;copy-bucket&gt;/ /absolute/path/to/new-store</code></pre>
+<p>Point the owner commands at a separate working copy of that folder, never at the live store, and without <code>--aws</code>:</p>
+<pre><code>export PM_DATA_DIR=/absolute/path/to/working-copy
+npm run pm -- facts rebuild
+npm run pm -- series rebuild</code></pre>
+<p>Then compare with the live store: the number of facts by status, and daily steps for a few days you choose. A rebuild that finishes isn’t proof on its own.</p>
+
+<h2 id="archive">An encrypted archive you can restore without AWS</h2>
+<p><code>scripts/archive.py</code> turns a local copy of <code>raw/</code> and <code>facts/log/</code> into one encrypted file, using GnuPG and your public key. Only the matching private key can read it, and it restores with standard tools, without AWS or this software. It needs Python 3.9 or newer and GnuPG.</p>
+<pre><code>python3 scripts/archive.py save /private/snapshot /separate/backup.tar.gpg &lt;FULL_PUBLIC_KEY_FINGERPRINT&gt;
+python3 scripts/archive.py restore /separate/backup.tar.gpg /private/new-store</code></pre>
+<ul>
+  <li>The archive is an OpenPGP-encrypted tar with a <code>sha256.json</code> list of every file’s hash. Restore checks every hash before it writes anything out.</li>
+  <li>Use a public key you’ve verified, in a keyring that holds only public keys. Keep the private recovery key away from AWS, the computer that writes the backups and the backup media, and don’t use a key you could lose along with an account.</li>
+  <li>The script works on a complete local copy that you supply. It doesn’t download from S3, check that your copy is complete, run on a schedule or send the archive anywhere.</li>
+  <li>Check every new backup by restoring it somewhere separate and comparing counts with the source.</li>
+</ul>
+
+<h2 id="dashboard">Backup status on the dashboard</h2>
+<p>If you keep encrypted snapshots as releases in a private GitHub repository, the dashboard’s backup card can show whether they’re on schedule. That repository and the workflow that makes the snapshots are yours to set up: they aren’t included in the code. The card expects:</p>
+<ul>
+  <li>a latest release tagged <code>snapshot-&lt;number&gt;-&lt;number&gt;</code> with a <code>snapshot.tar.gpg</code> file;</li>
+  <li>a repository variable <code>BACKUP_ENABLED</code> set to <code>true</code>, and an active <code>weekly.yml</code> workflow;</li>
+  <li><code>backupRepo</code> in <code>deploy.config.json</code>. For the dashboard on the web, also <code>backupRepoId</code>, and a <code>report.yml</code> workflow in that repository that sends the status, as in <a href="/docs/dashboard.html#reports">the dashboard’s reports</a>.</li>
+</ul>
+<p>An enabled schedule and a release no older than eight days shows as “On schedule”. The card reads release details only, never the archive, and it isn’t a restore test.</p>

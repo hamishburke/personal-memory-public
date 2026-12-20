@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send Android Health Connect data to Personal Memory</title>
+<meta name="description" content="Use the free Health Connect Webhook app to send steps, sleep, heart rate, body measurements and workouts from Samsung Health, Fitbit and other Android apps.">
+<meta name="theme-color" content="#0E4634">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Personal Memory">
+<meta property="og:title" content="Send Android Health Connect data to Personal Memory">
+<meta property="og:description" content="Use the free Health Connect Webhook app to send steps, sleep, heart rate, body measurements and workouts from Samsung Health, Fitbit and other Android apps.">
+<meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:url" content="https://memory.hamishburke.com/docs/health-connect.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://memory.hamishburke.com/docs/health-connect.html">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Send Android health data with Health Connect","description":"Use the free Health Connect Webhook app to send steps, sleep, heart rate, body measurements and workouts from Samsung Health, Fitbit and other Android apps.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/health-connect.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Send Android health data with Health Connect","item":"https://memory.hamishburke.com/docs/health-connect.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="slab doc-head">
+  <div class="inner">
+    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
+      <nav aria-label="Site"><a href="/docs/index.html">Docs</a><a href="/setup.html">Set it up</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
+    </div>
+    <div class="doc-title"><p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Bring data in</p><h1>Send Android health data with Health Connect</h1><p class="lede">Use the free Health Connect Webhook app to send steps, sleep, heart rate, body measurements and workouts from Samsung Health, Fitbit and other Android apps.</p></div>
+  </div>
+</header>
+<div class="wrap doc-layout">
+<nav class="doc-nav" aria-label="Docs">
+<a class="doc-home" href="/docs/index.html">All docs</a>
+<h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li><li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li><li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
+<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li><li><a href="/docs/connect-with-a-key.html">Connect any MCP app with a key</a></li><li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li><li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li><li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li><li><a href="/docs/health-connect.html" aria-current="page">Send Android health data with Health Connect</a></li><li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li><li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li><li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li><li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li><li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li><li><a href="/docs/dashboard.html">The dashboard</a></li><li><a href="/docs/alerts.html">Alerts and freshness checks</a></li><li><a href="/docs/backups.html">Backups and a second copy</a></li><li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul>
+</nav>
+<main id="main" tabindex="-1" class="doc">
+<article>
+<p>On Android, Health Connect gathers data from Samsung Health, Fitbit, Google Fit and many other health apps. <a href="https://github.com/mcnaveen/health-connect-webhook">Health Connect Webhook</a>, a free and open-source app, reads it and posts it to your store, so this one route covers all of them.</p>
+
+<h2 id="steps">Set it up</h2>
+<ol>
+  <li>Make an ingest key called <code>android</code> and deploy:
+<pre><code>npm run pm -- tokens new android --scope ingest --save
+npm run deploy</code></pre></li>
+  <li>Install Health Connect Webhook and give it access to the types you want to keep.</li>
+  <li>Add a webhook. Use the <code>HealthConnectUrl</code> output (from <code>npm run pm -- outputs</code>) as the address, followed by <code>?dryRun=1</code> for now.</li>
+  <li>Add a header <code>Authorization</code> with the value <code>Bearer </code> followed by your key.</li>
+  <li>Choose JSON and sync once by hand. The reply says how many readings and workouts the store understood, and what it skipped and why. Nothing is stored yet.</li>
+  <li>Remove <code>?dryRun=1</code> and turn on background sync.</li>
+</ol>
+
+<h2 id="what">What it keeps</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="What Health Connect data is kept as"><table>
+  <thead><tr><th scope="col">Health Connect</th><th scope="col">Kept as</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Steps, distance, active and total calories</th><td><code>step_count</code>, <code>distance</code> (km), <code>active_energy</code>, <code>total_energy</code></td></tr>
+    <tr><th scope="row">Heart rate, resting heart rate, HRV</th><td><code>heart_rate</code>, <code>resting_heart_rate</code>, <code>heart_rate_variability</code></td></tr>
+    <tr><th scope="row">Sleep, with stages</th><td><code>sleep_analysis</code>, read into nights like Apple Health’s</td></tr>
+    <tr><th scope="row">Exercise</th><td>Workouts</td></tr>
+    <tr><th scope="row">Weight, body fat, lean and bone mass, height</th><td><code>weight_body_mass</code>, <code>body_fat_percentage</code>, <code>lean_body_mass</code>, <code>bone_mass</code>, <code>height</code></td></tr>
+    <tr><th scope="row">Blood pressure, glucose, oxygen, temperature, breathing</th><td><code>blood_pressure_systolic</code> and <code>_diastolic</code>, <code>blood_glucose</code>, <code>blood_oxygen_saturation</code>, <code>body_temperature</code>, <code>respiratory_rate</code></td></tr>
+    <tr><th scope="row">Hydration, BMR, VO2 max, mindfulness</th><td><code>dietary_water</code>, <code>basal_metabolic_rate</code>, <code>vo2_max</code>, <code>mindful_minutes</code></td></tr>
+  </tbody>
+</table></div>
+<p>The metric names are the same as Apple Health’s, so apps read both the same way. Cycle tracking, sexual activity and nutrition are stored as they arrived but never turned into anything an app can read, and neither are the titles and notes of mindfulness sessions. Every push is kept raw first, so a later version can read more with <code>pm series rebuild</code>.</p>
+
+<h2 id="alerts">Get told if it stops</h2>
+<p>Add <code>"health-connect-push"</code> to <code>freshnessChecks</code> in <code>deploy.config.json</code> and redeploy. The daily check then emails you when nothing has arrived for 36 hours. See <a href="/docs/alerts.html">Alerts</a>.</p>
+
+<h2 id="tested">What’s been tested</h2>
+<p>The route reads the app’s documented format, and the tests cover a sample sync from raw data to what apps read. It hasn’t been tried with a real phone yet, so check the dry-run reply carefully the first time.</p>
+</article>
+<p class="doc-meta">Checked against the code on 20 December 2026. Something wrong or out of date? <a href="https://github.com/hamishburke/personal-memory-public/issues">Open an issue on GitHub</a>.</p>
+</main>
+</div>
+<footer class="wrap small-foot"><img class="aws" src="/logos/powered-by-aws.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p></footer>
+</body>
+</html>

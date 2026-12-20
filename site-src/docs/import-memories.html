@@ -1,0 +1,26 @@
+<!--
+{"title": "Bring over what an AI app already remembers", "pageTitle": "Import your Claude or ChatGPT memories into Personal Memory", "description": "Use the import_memories prompt to move what Claude, ChatGPT or another app already knows about you into Personal Memory as suggestions you approve one by one.", "group": "Connect your apps", "order": 3, "updated": "2026-12-20"}
+-->
+<p>The apps you already use have built up their own memory of you. The import prompt asks a connected app to turn what it can see into suggested facts. Nothing is saved as a fact until you approve it.</p>
+
+<h2 id="steps">Import from an app</h2>
+<ol>
+  <li><a href="/docs/connect-claude-and-chatgpt.html">Connect the app</a> first, and check it can read your context.</li>
+  <li>Start the import. Where the app shows MCP prompts, choose <strong>import_memories</strong> (“Import my full personal record”). Where it only shows tools, copy the prompt from <strong>Connections → Copy import prompt</strong> on the <a href="/docs/dashboard.html">dashboard</a> and paste it into a new chat. The dashboard’s <strong>Home</strong> offers the same thing as “Bring over what it already knows”.</li>
+  <li>The app compares what it knows with what’s already in your store, then shows a numbered preview. Read it all. Confirm the whole preview once, or say which items to keep.</li>
+  <li>The app sends each confirmed item as a suggestion, tagged with where it came from, such as <code>import:claude-memory</code>.</li>
+  <li><a href="/docs/review-facts.html">Approve or reject them</a>. With many to get through, Claude and ChatGPT can <a href="/docs/review-facts.html#with-an-app">help you sort them</a>.</li>
+</ol>
+
+<h2 id="what">What the prompt asks for</h2>
+<p>It asks the app for everything it can actually see about you, including sensitive personal history, so that your record is complete. It also tells the app to:</p>
+<ul>
+  <li>say what it can and can’t see, and not claim full coverage when history is missing;</li>
+  <li>keep dates and changes over time, and never invent a date;</li>
+  <li>mark a claim that conflicts with an existing fact for your review, instead of replacing it;</li>
+  <li>never include passwords, keys, recovery codes or confidential material it isn’t allowed to share;</li>
+  <li>wait for your confirmation before sending anything.</li>
+</ul>
+<p>The prompt can’t reach memory an app keeps hidden from you, and it doesn’t run by itself. If an app can’t see something, give it the information or an export yourself.</p>
+
+<p class="callout">Even a suggestion you reject stays in your store’s history, because nothing is deleted. Read the preview before you confirm, and leave out anything you don’t want kept.</p>

@@ -1,0 +1,58 @@
+/* The docs pages. Loaded after /styles.css, and only by pages under /docs/. Built by scripts/build-docs.ts. */
+.doc-head{padding-bottom:clamp(28px,3.5vw,44px)}
+.doc-title{max-width:46em;margin-top:clamp(28px,4vw,56px)}
+.doc-title h1{font-size:clamp(34px,4vw,54px)}
+.doc-title .lede{margin-top:14px;max-width:36em}
+.crumbs{margin-bottom:14px;font-size:16px;color:var(--slab-muted)}
+.crumbs a{color:#fff}
+
+.doc-layout{display:flex;flex-wrap:wrap;align-items:flex-start;gap:40px 64px;padding-top:48px}
+.doc-nav{display:block;flex:1 1 240px;max-width:300px;font-size:16px;line-height:1.35}
+.doc-nav h2{margin:26px 0 6px;font-size:13px;line-height:1.3;letter-spacing:.07em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.doc-nav a{display:block;padding:6px 0;text-decoration:none}
+.doc-nav a:hover{text-decoration:underline}
+.doc-nav a[aria-current]{font-weight:700;color:var(--slab)}
+.doc-home{font-weight:600}
+@media(max-width:899px){.doc-nav{order:2;max-width:none;padding:8px 24px 20px;border-radius:20px;background:var(--surface)}}
+@media(min-width:900px){.doc-nav{position:sticky;top:24px;max-height:calc(100vh - 48px);overflow-y:auto}}
+
+.doc{flex:3 1 min(560px,100%);min-width:0;max-width:780px;font-size:18px}
+.doc a{color:var(--slab)}
+.doc h2{margin:52px 0 14px;font-size:clamp(26px,2.6vw,34px);line-height:1.15;letter-spacing:-.02em}
+.doc article>h2:first-child{margin-top:0}
+.doc h3{margin:34px 0 10px;font-size:21px}
+.doc h2[id],.doc h3[id]{scroll-margin-top:24px}
+.doc p,.doc ul,.doc ol,.doc pre,.doc .scroll,.doc .callout,.doc .aside{margin-bottom:18px}
+.doc p,.doc li{max-width:40em}
+.doc ul{padding-left:24px;list-style:disc}
+.doc ol{padding-left:26px;list-style:decimal}
+.doc li{margin-bottom:8px}
+.doc li>ul,.doc li>ol,.doc li>pre{margin-top:8px;margin-bottom:8px}
+.doc li::marker{color:var(--muted)}
+.doc :not(pre)>code{padding:1px 6px;border:1px solid var(--line);border-radius:6px;background:var(--sunk);white-space:normal;overflow-wrap:anywhere}
+.doc pre{padding:18px 22px;border-radius:14px;font-size:15px}
+.doc table{font-size:16px}
+.doc th,.doc td{padding:13px 16px;vertical-align:top}
+.doc tr>:first-child{padding-left:20px}
+.doc thead th{font-weight:600;color:var(--text)}
+.doc tbody th{font-size:16px;font-weight:600}
+.doc td{font-weight:400}
+.doc .scroll{border:1px solid var(--line)}
+.doc .scroll table{min-width:520px}
+/* Pink means it needs you: something that can't be undone, or a step that's yours. */
+.callout{padding:18px 22px;border-radius:16px;background:var(--pink);color:var(--text)}
+.callout a{color:var(--text)}
+.aside{padding:18px 22px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.doc .refs li{margin-bottom:14px}
+.doc-meta{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:15px;color:var(--muted)}
+
+.doc-index{max-width:none}
+.doc-group+.doc-group{margin-top:48px}
+.doc-group h2{margin:0 0 16px}
+.doc .doc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:16px;padding:0;list-style:none}
+.doc-cards li{margin:0;max-width:none}
+.doc-card{display:flex;flex-direction:column;gap:6px;height:100%;padding:22px 24px;color:var(--text);text-decoration:none}
+.doc .doc-card{color:var(--text)}
+.doc-card strong{font-size:19px;line-height:1.25}
+.doc-card .muted{font-size:16px;line-height:1.4}
+.doc-card:hover strong{text-decoration:underline}

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backups for Personal Memory: second copy and encrypted archives</title>
+<meta name="description" content="How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.">
+<meta name="theme-color" content="#0E4634">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Personal Memory">
+<meta property="og:title" content="Backups for Personal Memory: second copy and encrypted archives">
+<meta property="og:description" content="How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.">
+<meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:url" content="https://memory.hamishburke.com/docs/backups.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://memory.hamishburke.com/docs/backups.html">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Backups and a second copy","description":"How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/backups.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Backups and a second copy","item":"https://memory.hamishburke.com/docs/backups.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="slab doc-head">
+  <div class="inner">
+    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
+      <nav aria-label="Site"><a href="/docs/index.html">Docs</a><a href="/setup.html">Set it up</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
+    </div>
+    <div class="doc-title"><p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Look after your store</p><h1>Backups and a second copy</h1><p class="lede">How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.</p></div>
+  </div>
+</header>
+<div class="wrap doc-layout">
+<nav class="doc-nav" aria-label="Docs">
+<a class="doc-home" href="/docs/index.html">All docs</a>
+<h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li><li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li><li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
+<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li><li><a href="/docs/connect-with-a-key.html">Connect any MCP app with a key</a></li><li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li><li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li><li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li><li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li><li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li><li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li><li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li><li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li><li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li><li><a href="/docs/dashboard.html">The dashboard</a></li><li><a href="/docs/alerts.html">Alerts and freshness checks</a></li><li><a href="/docs/backups.html" aria-current="page">Backups and a second copy</a></li><li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul>
+</nav>
+<main id="main" tabindex="-1" class="doc">
+<article>
+<p>Only two things in your store can’t be rebuilt: the raw data as it arrived, under <code>raw/</code>, and the fact log, under <code>facts/log/</code>. Everything else, the facts table, the health series and search, is rebuilt from those two. So backups are about keeping those two safe, in layers.</p>
+
+<h2 id="built-in">What’s protected already</h2>
+<ul>
+  <li>Raw data and fact events are written once and never overwritten. No part of the running system has permission to delete them.</li>
+  <li>The bucket is versioned, and the bucket, facts table and encryption key are kept even if the stack is deleted.</li>
+  <li>Raw data moves to cheaper storage (Glacier Instant Retrieval) after 90 days, and stays instantly readable.</li>
+</ul>
+<p>What that doesn’t cover: one set of admin credentials for your AWS account can still delete everything. The next two layers cover that.</p>
+
+<h2 id="second-copy">A second copy in another AWS account</h2>
+<p>The store copies every new object under <code>raw/</code> and <code>facts/</code> into a bucket in a second AWS account, in another region. The store can add to the copy but can’t read it or delete from it, deletes are never passed on, and Object Lock keeps each object for a year unless someone with admin access to the second account deliberately bypasses it.</p>
+<ol>
+  <li>Make a second AWS account with its own sign-in. Keep that sign-in off the computer you use every day.</li>
+  <li>Add it to <code>deploy.config.json</code>, with a region other than the store’s:
+<pre><code>"secondCopy": { "account": "&lt;copy-account-id&gt;", "region": "&lt;copy-region&gt;" }</code></pre></li>
+  <li>Signed in to the <strong>second</strong> account, bootstrap it and deploy the copy:
+<pre><code>npx cdk bootstrap aws://&lt;copy-account-id&gt;/&lt;copy-region&gt;
+PM_STORE_ACCOUNT=&lt;store-account-id&gt; npx cdk deploy PersonalMemoryCopy</code></pre></li>
+  <li>Add its two outputs to <code>secondCopy</code>: <code>CopyBucketArn</code> as <code>bucketArn</code>, and <code>CopyKeyArn</code> as <code>keyArn</code>.</li>
+  <li>Signed in to the <strong>store’s</strong> account again, run <code>npm run deploy</code>. New objects are copied from now on.</li>
+  <li>Copy what was already there, once: in the S3 console, open <strong>Batch Operations</strong> → <strong>Create job</strong>, choose <strong>Create manifest using S3 Replication configuration</strong>, pick the data bucket and choose <strong>Replicate</strong>. AWS charges for the job and for each object.</li>
+  <li>Check an object’s <strong>Replication status</strong> says <code>COMPLETED</code>, and that the same key is in the copy.</li>
+</ol>
+<p class="aside">These steps are tested in code, but nobody has run them between two real accounts yet.</p>
+
+<h3 id="restore">Restore from the copy</h3>
+<p>Practise this before you need it. Signed in to the second account, download <code>raw/</code> and <code>facts/</code> into a new, empty, private folder, keeping the paths, then rebuild the facts and series from that folder:</p>
+<pre><code>aws s3 sync s3://&lt;copy-bucket&gt;/ /absolute/path/to/new-store</code></pre>
+<p>Point the owner commands at a separate working copy of that folder, never at the live store, and without <code>--aws</code>:</p>
+<pre><code>export PM_DATA_DIR=/absolute/path/to/working-copy
+npm run pm -- facts rebuild
+npm run pm -- series rebuild</code></pre>
+<p>Then compare with the live store: the number of facts by status, and daily steps for a few days you choose. A rebuild that finishes isn’t proof on its own.</p>
+
+<h2 id="archive">An encrypted archive you can restore without AWS</h2>
+<p><code>scripts/archive.py</code> turns a local copy of <code>raw/</code> and <code>facts/log/</code> into one encrypted file, using GnuPG and your public key. Only the matching private key can read it, and it restores with standard tools, without AWS or this software. It needs Python 3.9 or newer and GnuPG.</p>
+<pre><code>python3 scripts/archive.py save /private/snapshot /separate/backup.tar.gpg &lt;FULL_PUBLIC_KEY_FINGERPRINT&gt;
+python3 scripts/archive.py restore /separate/backup.tar.gpg /private/new-store</code></pre>
+<ul>
+  <li>The archive is an OpenPGP-encrypted tar with a <code>sha256.json</code> list of every file’s hash. Restore checks every hash before it writes anything out.</li>
+  <li>Use a public key you’ve verified, in a keyring that holds only public keys. Keep the private recovery key away from AWS, the computer that writes the backups and the backup media, and don’t use a key you could lose along with an account.</li>
+  <li>The script works on a complete local copy that you supply. It doesn’t download from S3, check that your copy is complete, run on a schedule or send the archive anywhere.</li>
+  <li>Check every new backup by restoring it somewhere separate and comparing counts with the source.</li>
+</ul>
+
+<h2 id="dashboard">Backup status on the dashboard</h2>
+<p>If you keep encrypted snapshots as releases in a private GitHub repository, the dashboard’s backup card can show whether they’re on schedule. That repository and the workflow that makes the snapshots are yours to set up: they aren’t included in the code. The card expects:</p>
+<ul>
+  <li>a latest release tagged <code>snapshot-&lt;number&gt;-&lt;number&gt;</code> with a <code>snapshot.tar.gpg</code> file;</li>
+  <li>a repository variable <code>BACKUP_ENABLED</code> set to <code>true</code>, and an active <code>weekly.yml</code> workflow;</li>
+  <li><code>backupRepo</code> in <code>deploy.config.json</code>. For the dashboard on the web, also <code>backupRepoId</code>, and a <code>report.yml</code> workflow in that repository that sends the status, as in <a href="/docs/dashboard.html#reports">the dashboard’s reports</a>.</li>
+</ul>
+<p>An enabled schedule and a release no older than eight days shows as “On schedule”. The card reads release details only, never the archive, and it isn’t a restore test.</p>
+</article>
+<p class="doc-meta">Checked against the code on 20 December 2026. Something wrong or out of date? <a href="https://github.com/hamishburke/personal-memory-public/issues">Open an issue on GitHub</a>.</p>
+</main>
+</div>
+<footer class="wrap small-foot"><img class="aws" src="/logos/powered-by-aws.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p></footer>
+</body>
+</html>

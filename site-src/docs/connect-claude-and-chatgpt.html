@@ -1,0 +1,63 @@
+<!--
+{"title": "Connect Claude, ChatGPT and other apps with Google sign-in", "pageTitle": "Connect Claude and ChatGPT to Personal Memory with Google sign-in", "description": "Turn on Google sign-in, then add the HostedMcpUrl in Claude, ChatGPT or apps on your computer such as Claude Code, Codex and Cursor.", "group": "Connect your apps", "order": 1, "updated": "2026-12-20"}
+-->
+<p>Claude and ChatGPT can’t hold a key, so they connect with OAuth, and you prove it’s you by signing in with Google. Apps on your computer that sign in to MCP servers can use the same route through your browser. Turning this on also deploys your private <a href="/docs/dashboard.html">dashboard</a>, where you approve facts.</p>
+
+<div class="scroll" tabindex="0" role="region" aria-label="Which apps sign in"><table>
+  <thead><tr><th scope="col">App</th><th scope="col">Address</th><th scope="col">How</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Claude on the web, desktop and phone</th><td><code>HostedMcpUrl</code></td><td>Signs in with Google</td></tr>
+    <tr><th scope="row">ChatGPT, on plans with developer mode</th><td><code>HostedMcpUrl</code></td><td>Signs in with Google</td></tr>
+    <tr><th scope="row">Apps on your computer: Claude Code, Codex, Gemini CLI, Cursor, VS Code and others</th><td><code>HostedMcpUrl</code></td><td>Signs in with Google, through your browser</td></tr>
+    <tr><th scope="row">Another web app that signs in to MCP servers</th><td><code>HostedMcpUrl</code></td><td>Signs in once you list it in your config</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="turn-on">1. Turn on Google sign-in, once</h2>
+<p>You need a deployed store (see <a href="/docs/set-up.html">Set up Personal Memory</a>), a Google account, and a Google Cloud project to hold the sign-in client. Your personal account is fine.</p>
+<ol>
+  <li>Add the one Google address that may sign in to <code>deploy.config.json</code>, then deploy:
+<pre><code>"webOwner": "you@example.com"</code></pre>
+<pre><code>npm run deploy</code></pre>
+  Keep this setting every time you redeploy. It’s separate from <code>alertEmail</code>.</li>
+  <li>Run the helper in your own terminal:
+<pre><code>node scripts/connect-google.mjs</code></pre>
+  It checks you aren’t signed in to AWS as root, opens Google Auth Platform in your browser on macOS, Windows or Linux (or prints the address if it can’t), and shows the exact address to register.</li>
+  <li>In Google, create a <strong>Web application</strong> client. Add the printed address under <strong>Authorised JavaScript origins</strong>, with no trailing slash. Leave redirect URIs empty.</li>
+  <li>Copy the public <strong>Client ID</strong> into the helper. Never the client secret: nothing here needs it. The helper saves only the public ID, checks the sign-in page and opens it.</li>
+  <li>Sign in with your Google address. Google can take a few minutes to apply a new origin.</li>
+</ol>
+<p class="aside">Sign-in uses a verified Google ID token. It never asks for access to your Gmail, Drive or any other Google data, and no Google credentials are stored.</p>
+
+<h2 id="claude">2. Add it to Claude</h2>
+<ol>
+  <li>Find <code>HostedMcpUrl</code> with <code>npm run pm -- outputs</code>. It’s the <code>WebOrigin</code> address followed by <code>/mcp</code>. Don’t use <code>McpUrl</code>, which needs a key.</li>
+  <li>In Claude, open <strong>Settings → Connectors → Add custom connector</strong> and paste <code>HostedMcpUrl</code>.</li>
+  <li>Sign in with Google when asked, check the app the page names, and allow it.</li>
+</ol>
+<p>Connectors you add on claude.ai also show up in Claude’s desktop and phone apps.</p>
+
+<h2 id="chatgpt">3. Add it to ChatGPT</h2>
+<p>Open <strong>Settings → Apps → Developer mode</strong> and create an app, if your plan offers it. Paste <code>HostedMcpUrl</code>, then sign in with Google and allow it.</p>
+
+<h2 id="desktop">Apps on your computer</h2>
+<p>Add <code>HostedMcpUrl</code> as a remote MCP server in the app, and choose OAuth if it asks. The app opens a sign-in page in your browser. The page calls it “an app on your computer”, because it returns to an address on your own machine (<code>http://localhost:…</code> or <code>http://127.0.0.1:…</code>), so the code it’s given can only reach a program on the computer where you signed in.</p>
+<p class="callout">Allow it only when you’ve just started connecting an app yourself. All apps connected this way share the label <code>desktop-app</code> in a fact’s history. If you want to tell them apart, <a href="/docs/connect-with-a-key.html">give each one a key</a> instead.</p>
+
+<h2 id="other-web-apps">Another web app</h2>
+<p>Only Claude’s and ChatGPT’s own return addresses, and addresses on your own computer, are accepted out of the box. To add another web app, put its exact return address in <code>deploy.config.json</code> under a name of your choice, and deploy. The app’s own MCP guide gives the address.</p>
+<pre><code>"oauthApps": { "cursor-web": "https://www.cursor.com/agents/mcp/oauth/callback" }</code></pre>
+<p>If an app shows a return address you didn’t expect, stop rather than adding a wildcard.</p>
+
+<h2 id="check">4. Check it</h2>
+<p>Ask the app to look up your context before it writes anything. Then <a href="/docs/import-memories.html">bring over what it already knows</a>, if you like. Each app is authorised separately, and you can disconnect one in its own settings without affecting the others.</p>
+
+<h2 id="how-long">How long a connection lasts</h2>
+<ul>
+  <li>An app’s access lasts an hour and renews itself. If it hasn’t been used for 30 days, connect it again.</li>
+  <li>A dashboard sign-in lasts 12 hours. Use <strong>Sign out</strong> to end it sooner.</li>
+  <li>To turn off sign-in entirely, remove the <code>config:google</code> item from the table named in the <code>WebSessionTable</code> output. Apps that use keys aren’t affected. Use a new Google client ID if you turn it back on, so earlier connections can’t come back.</li>
+</ul>
+
+<h2 id="extra-tools">Extra tools in Claude and ChatGPT</h2>
+<p>Claude and ChatGPT connected this way get two tools that other apps don’t: <code>review_backlog</code> and <code>prepare_review_batch</code>. They let an app go through your pending suggestions with you and hand you a link to approve a batch on the dashboard. The app still can’t approve anything itself. <a href="/docs/review-facts.html#with-an-app">Approve and reject facts</a> explains how.</p>

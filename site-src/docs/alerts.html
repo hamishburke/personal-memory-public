@@ -1,0 +1,42 @@
+<!--
+{"title": "Alerts and freshness checks", "pageTitle": "Alerts and freshness checks in Personal Memory", "description": "Get an email when a source goes quiet, facts are waiting, something fails or spending passes your limit. Choose which daily checks run with freshnessChecks.", "group": "Look after your store", "order": 3, "updated": "2026-12-20"}
+-->
+<p>Set <code>alertEmail</code> in <code>deploy.config.json</code> and deploy. AWS sends one email asking you to confirm the subscription. After that, you get an email in these cases, and only then, so silence means everything is fine.</p>
+
+<h2 id="quiet">A source goes quiet</h2>
+<p>A check runs every day at 12:00 in your time zone and emails you only if something is stale. These four run unless you choose others:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Daily checks"><table>
+  <thead><tr><th scope="col">Check</th><th scope="col">Stale after</th><th scope="col">Usually means</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>shortcuts-push</code></th><td>28 hours with no push</td><td>The morning Shortcut didn’t run</td></tr>
+    <tr><th scope="row"><code>steps</code></th><td>36 hours since the newest sample</td><td>Pushes arrive without steps</td></tr>
+    <tr><th scope="row"><code>sleep</code></th><td>48 hours</td><td>Two nights without the watch, or the Sleep block broke</td></tr>
+    <tr><th scope="row"><code>transcripts</code></th><td>72 hours</td><td>No Claude Code session saved</td></tr>
+    <tr><th scope="row"><code>health-connect-push</code></th><td>36 hours</td><td>Health Connect Webhook stopped syncing. Off unless you choose it.</td></tr>
+  </tbody>
+</table></div>
+<p>The limits are set so that a skipped morning run is caught the same day, but one night without the watch, or a few days without Claude Code, isn’t. The check reads only file names and the derived daily figures, never your raw data.</p>
+
+<h3 id="choose">Choose the checks that fit your setup</h3>
+<p>The default four assume an iPhone Shortcut and Claude Code. If you don’t use one, you’d be told every day that it’s overdue. List only the checks you want and redeploy:</p>
+<pre><code>"freshnessChecks": ["health-connect-push", "transcripts"]</code></pre>
+<p>An empty list, <code>[]</code>, turns the source checks off. You’re still emailed when facts are waiting.</p>
+
+<h2 id="waiting">Facts are waiting</h2>
+<p>The same daily check counts pending suggestions and emails you the <code>ReviewUrl</code> link. Only the number is sent: no suggestion’s text ever goes into an email.</p>
+
+<h2 id="fails">Something fails</h2>
+<ul>
+  <li>Any function throws an error, checked hourly.</li>
+  <li>The API returns 5 or more server errors in 5 minutes.</li>
+  <li>The API returns 200 or more client errors in an hour, which usually means someone probing the address, or a revoked key still in use.</li>
+  <li>The daily check itself hasn’t run for two days, so you’re never left trusting a silence that means nothing.</li>
+</ul>
+
+<h2 id="spending">Spending passes your limit</h2>
+<p>An AWS Budget for your store’s region emails you at 80% and 100% of actual spend, and when the month’s forecast passes 100%. The limit is <code>monthlyBudgetUsd</code>, US$5 unless you change it. It’s a warning and doesn’t stop the spending.</p>
+<p>The budget lives in a small <code>PersonalMemoryBudget</code> stack: in your own region for Ohio and Sydney, and in us-east-1 everywhere else. Set <code>monthlyBudgetUsd</code> to 0 to leave it out. If it’s already deployed, run <code>npx cdk destroy PersonalMemoryBudget</code> first. It can’t be created in Stockholm, so set a spend limit in AWS Settings there instead.</p>
+
+<h2 id="on-demand">Check now</h2>
+<pre><code>npm run pm -- freshness --aws</code></pre>
+<p>This prints the same report and exits with 1 if anything is stale. A recent upload doesn’t prove recent readings, so check steps and sleep separately from the push. To test the email itself, invoke the function named in the <code>FreshnessFunctionName</code> output with <code>{"notify": "always"}</code>.</p>

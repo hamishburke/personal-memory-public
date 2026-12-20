@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Claude Code or any MCP app to Personal Memory with a key</title>
+<meta name="description" content="Add your Personal Memory store to Claude Code, Codex, Cursor, Antigravity, Hermes Agent or any app that can send an Authorization header to a remote MCP server.">
+<meta name="theme-color" content="#0E4634">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Personal Memory">
+<meta property="og:title" content="Connect Claude Code or any MCP app to Personal Memory with a key">
+<meta property="og:description" content="Add your Personal Memory store to Claude Code, Codex, Cursor, Antigravity, Hermes Agent or any app that can send an Authorization header to a remote MCP server.">
+<meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:url" content="https://memory.hamishburke.com/docs/connect-with-a-key.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://memory.hamishburke.com/docs/connect-with-a-key.html">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Connect any MCP app with a key","description":"Add your Personal Memory store to Claude Code, Codex, Cursor, Antigravity, Hermes Agent or any app that can send an Authorization header to a remote MCP server.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/connect-with-a-key.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Connect any MCP app with a key","item":"https://memory.hamishburke.com/docs/connect-with-a-key.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="slab doc-head">
+  <div class="inner">
+    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
+      <nav aria-label="Site"><a href="/docs/index.html">Docs</a><a href="/setup.html">Set it up</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
+    </div>
+    <div class="doc-title"><p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Connect your apps</p><h1>Connect any MCP app with a key</h1><p class="lede">Add your Personal Memory store to Claude Code, Codex, Cursor, Antigravity, Hermes Agent or any app that can send an Authorization header to a remote MCP server.</p></div>
+  </div>
+</header>
+<div class="wrap doc-layout">
+<nav class="doc-nav" aria-label="Docs">
+<a class="doc-home" href="/docs/index.html">All docs</a>
+<h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li><li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li><li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
+<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li><li><a href="/docs/connect-with-a-key.html" aria-current="page">Connect any MCP app with a key</a></li><li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li><li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li><li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li><li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li><li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li><li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li><li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li><li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li><li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li><li><a href="/docs/dashboard.html">The dashboard</a></li><li><a href="/docs/alerts.html">Alerts and freshness checks</a></li><li><a href="/docs/backups.html">Backups and a second copy</a></li><li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul>
+</nav>
+<main id="main" tabindex="-1" class="doc">
+<article>
+<p>Any app that can add a remote MCP server with a header can connect with a key. It talks to the <code>McpUrl</code> output and sends the key in an <code>Authorization</code> header. This works without Google sign-in, and the app can run anywhere, on your laptop or on a server, as long as it can reach the address.</p>
+<p>Many apps on your computer, such as Claude Code, Codex, Gemini CLI, Cursor and VS Code, can also <a href="/docs/connect-claude-and-chatgpt.html">sign in with Google</a> instead, if you’ve turned that on.</p>
+
+<h2 id="steps">Connect an app</h2>
+<ol>
+  <li>Make a key just for that app, named after it, then deploy:
+<pre><code>npm run pm -- tokens new codex --scope mcp --save
+npm run deploy</code></pre></li>
+  <li>Find the address with <code>npm run pm -- outputs</code>. It’s the <code>McpUrl</code> line, ending in <code>/mcp</code>.</li>
+  <li>In the app, add a remote MCP server (Streamable HTTP) with that address, and a header <code>Authorization</code> whose value is <code>Bearer </code> followed by the key. The key is in <code>~/.config/personal-memory/tokens.json</code> under <code>mcp:&lt;name&gt;</code>. Where the app can read the key from an environment variable, use that, so the key stays out of its config file.</li>
+  <li>Start a new conversation and ask it something that needs your context. Or ask it to suggest a made-up fact, then <a href="/docs/review-facts.html">reject it</a>.</li>
+</ol>
+<p>Copy the key yourself rather than asking an assistant to print it. Anything an assistant prints ends up in its chat history.</p>
+
+<h2 id="claude-code">Claude Code, in one command</h2>
+<p>This reads the key from the file and keeps it off the screen:</p>
+<pre><code>claude mcp add --transport http personal-memory &lt;McpUrl&gt; --header "Authorization: Bearer $(node -p 'require(process.env.HOME+"/.config/personal-memory/tokens.json")["mcp:claude-code"]')" &gt; /dev/null</code></pre>
+<p>To also keep Claude Code’s conversations, set up the <a href="/docs/coding-sessions.html">SessionEnd hook</a>. It uses a separate ingest key.</p>
+
+<h2 id="why-one-each">Why each app gets its own key</h2>
+<p>The key’s label is recorded as the author of every fact the app suggests, so you can always see which app said what. You can also <a href="/docs/keys.html">revoke one app’s key</a> without touching the others. Claude Code has been used this way with real data. Other apps use the same route but haven’t been tried yet, so check the first connection with something simple.</p>
+
+<h2 id="local-only">Apps that only run local servers</h2>
+<p>Point them at the stdio server, as in <a href="/docs/try-it-locally.html#connect">Try it on your own computer</a>. It reads a folder on your computer, not the store in AWS.</p>
+
+<h2 id="instructions">Tell the app when to use it</h2>
+<p>Connected apps don’t always reach for your facts on their own. Apps that support MCP prompts get <code>personal_memory_guidance</code>, a short set of instructions on when to look things up and how to suggest facts. For other apps, copy the same text from <strong>Connections → Copy personal instructions</strong> on the <a href="/docs/dashboard.html">dashboard</a> into the app’s own instructions, then start a new chat.</p>
+
+<p class="callout">What an app reads from your store goes to the company that runs it. Connect the ones you trust, and revoke the keys of apps you stop using.</p>
+</article>
+<p class="doc-meta">Checked against the code on 20 December 2026. Something wrong or out of date? <a href="https://github.com/hamishburke/personal-memory-public/issues">Open an issue on GitHub</a>.</p>
+</main>
+</div>
+<footer class="wrap small-foot"><img class="aws" src="/logos/powered-by-aws.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p></footer>
+</body>
+</html>

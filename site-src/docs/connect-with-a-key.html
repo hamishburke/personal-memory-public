@@ -1,0 +1,32 @@
+<!--
+{"title": "Connect any MCP app with a key", "pageTitle": "Connect Claude Code or any MCP app to Personal Memory with a key", "description": "Add your Personal Memory store to Claude Code, Codex, Cursor, Antigravity, Hermes Agent or any app that can send an Authorization header to a remote MCP server.", "group": "Connect your apps", "order": 2, "updated": "2026-12-20"}
+-->
+<p>Any app that can add a remote MCP server with a header can connect with a key. It talks to the <code>McpUrl</code> output and sends the key in an <code>Authorization</code> header. This works without Google sign-in, and the app can run anywhere, on your laptop or on a server, as long as it can reach the address.</p>
+<p>Many apps on your computer, such as Claude Code, Codex, Gemini CLI, Cursor and VS Code, can also <a href="/docs/connect-claude-and-chatgpt.html">sign in with Google</a> instead, if you’ve turned that on.</p>
+
+<h2 id="steps">Connect an app</h2>
+<ol>
+  <li>Make a key just for that app, named after it, then deploy:
+<pre><code>npm run pm -- tokens new codex --scope mcp --save
+npm run deploy</code></pre></li>
+  <li>Find the address with <code>npm run pm -- outputs</code>. It’s the <code>McpUrl</code> line, ending in <code>/mcp</code>.</li>
+  <li>In the app, add a remote MCP server (Streamable HTTP) with that address, and a header <code>Authorization</code> whose value is <code>Bearer </code> followed by the key. The key is in <code>~/.config/personal-memory/tokens.json</code> under <code>mcp:&lt;name&gt;</code>. Where the app can read the key from an environment variable, use that, so the key stays out of its config file.</li>
+  <li>Start a new conversation and ask it something that needs your context. Or ask it to suggest a made-up fact, then <a href="/docs/review-facts.html">reject it</a>.</li>
+</ol>
+<p>Copy the key yourself rather than asking an assistant to print it. Anything an assistant prints ends up in its chat history.</p>
+
+<h2 id="claude-code">Claude Code, in one command</h2>
+<p>This reads the key from the file and keeps it off the screen:</p>
+<pre><code>claude mcp add --transport http personal-memory &lt;McpUrl&gt; --header "Authorization: Bearer $(node -p 'require(process.env.HOME+"/.config/personal-memory/tokens.json")["mcp:claude-code"]')" &gt; /dev/null</code></pre>
+<p>To also keep Claude Code’s conversations, set up the <a href="/docs/coding-sessions.html">SessionEnd hook</a>. It uses a separate ingest key.</p>
+
+<h2 id="why-one-each">Why each app gets its own key</h2>
+<p>The key’s label is recorded as the author of every fact the app suggests, so you can always see which app said what. You can also <a href="/docs/keys.html">revoke one app’s key</a> without touching the others. Claude Code has been used this way with real data. Other apps use the same route but haven’t been tried yet, so check the first connection with something simple.</p>
+
+<h2 id="local-only">Apps that only run local servers</h2>
+<p>Point them at the stdio server, as in <a href="/docs/try-it-locally.html#connect">Try it on your own computer</a>. It reads a folder on your computer, not the store in AWS.</p>
+
+<h2 id="instructions">Tell the app when to use it</h2>
+<p>Connected apps don’t always reach for your facts on their own. Apps that support MCP prompts get <code>personal_memory_guidance</code>, a short set of instructions on when to look things up and how to suggest facts. For other apps, copy the same text from <strong>Connections → Copy personal instructions</strong> on the <a href="/docs/dashboard.html">dashboard</a> into the app’s own instructions, then start a new chat.</p>
+
+<p class="callout">What an app reads from your store goes to the company that runs it. Connect the ones you trust, and revoke the keys of apps you stop using.</p>

@@ -1,0 +1,39 @@
+<!--
+{"title": "Add your own data source", "pageTitle": "Add your own data source to Personal Memory", "description": "Bring in reading highlights, bank exports, home sensors or anything else. A skill shows your coding assistant how to build, test and deploy the importer.", "group": "Bring data in", "order": 8, "updated": "2026-12-20"}
+-->
+<p>If you can get it as text or a file, you can keep it. You describe what you want to keep, and a coding assistant builds the importer, following a skill that ships with the code. <a href="/build.html">Build on it</a> has examples of what to ask for.</p>
+
+<h2 id="first">First, check you need new code</h2>
+<p>Most things don’t need a new route:</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Which route to use"><table>
+  <thead><tr><th scope="col">What you have</th><th scope="col">Use</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Anything from Apple Health</th><td><a href="/docs/apple-health-shortcut.html">The Shortcut</a>, which accepts any Health type by name</td></tr>
+    <tr><th scope="row">Android health data</th><td><a href="/docs/health-connect.html">Health Connect</a></td></tr>
+    <tr><th scope="row">Health readings or workouts from another device or script</th><td><a href="/docs/readings-and-workouts.html">The readings and workouts route</a></td></tr>
+    <tr><th scope="row">Text, links, or a file that splits into separate notes</th><td><a href="/docs/share-sheet.html">The capture route</a>, one item at a time, or <a href="/docs/notes-folder.html">the folder sync</a></td></tr>
+    <tr><th scope="row">Another coding assistant’s sessions</th><td><a href="/docs/coding-sessions.html#other"><code>push-transcript.mjs</code></a></td></tr>
+    <tr><th scope="row">Dated numbers, records with fields, anything to filter or add up, or more than a few hundred items</th><td>A new route, built as below</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="build">Build a new route</h2>
+<p>In Claude Code, say what you want to keep, or type <code>/add-source</code>. Ask any other assistant to read <code>.claude/skills/add-source/SKILL.md</code> first. The skill has it:</p>
+<ol>
+  <li><strong>Agree what’s kept</strong> before writing code: what arrives and how often, what must never be stored, what makes two records the same, and whether apps should be able to read it.</li>
+  <li><strong>Look at a real sample’s shape</strong>, not its values, and make up test data with the same quirks. Real data never goes into the code.</li>
+  <li><strong>Write failing tests</strong>: a dry run that stores nothing, the raw copy kept byte for byte, overlapping exports not counted twice, bad records skipped and reported, and a rebuild from raw that gives back exactly what was there.</li>
+  <li><strong>Build the importer</strong>: a versioned interpreter that only reads the raw body, so it can be run again later, and a derived copy under <code>series/</code>.</li>
+  <li><strong>Try it on the real file</strong> in a temporary store that’s deleted afterwards:
+<pre><code>npm run try-source -- /ingest/&lt;source&gt; /absolute/path/to/real-file</code></pre></li>
+  <li><strong>Set up the sender</strong> with its own ingest key, taking out anything you said not to store before it’s sent.</li>
+  <li><strong>Deploy, with your yes</strong>, then send the first real file with <code>?dryRun=1</code> before sending it for real.</li>
+</ol>
+
+<h2 id="rules">What the skill won’t do</h2>
+<ul>
+  <li>Give any part of the system permission to delete raw data.</li>
+  <li>Let connected apps read raw data directly. If you want apps to search or query the new data, it proposes a new MCP tool and waits for your yes, because every tool takes up room in every conversation.</li>
+  <li>Turn records into approved facts. An app can suggest one from them, and you decide.</li>
+</ul>
+<p class="callout">Sending real data can’t be undone, because raw data is never deleted. Leave out anything you don’t want kept in the sender, before it reaches the store.</p>

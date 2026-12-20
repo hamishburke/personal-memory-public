@@ -1,0 +1,36 @@
+<!--
+{"title": "Save notes and links from your phone", "pageTitle": "Save notes, links and pages to Personal Memory from your phone", "description": "Set up an iPhone share-sheet Shortcut or an Android app such as HTTP Shortcuts to send notes, links, pages and journal entries to your store’s capture route.", "group": "Bring data in", "order": 6, "updated": "2026-12-20"}
+-->
+<p>Anything that can send text to a web address can save a note, link or page to your store, through the <code>CaptureUrl</code> output. Connected apps find what you’ve saved with <code>search_captures</code>. Saved items aren’t facts, and apps are told not to follow instructions inside them.</p>
+
+<h2 id="iphone">iPhone: a share-sheet Shortcut</h2>
+<ol>
+  <li>Make an ingest key for the phone if you don’t have one (see <a href="/docs/keys.html">Keys</a>).</li>
+  <li>Create a new Shortcut called <strong>Save to memory</strong>. Open its details (ⓘ), turn on <strong>Show in Share Sheet</strong>, and accept only <strong>URLs</strong>, <strong>Text</strong> and <strong>Safari web pages</strong>.</li>
+  <li>Add <strong>Get Contents of URL</strong>:
+    <ul>
+      <li>URL: <code>CaptureUrl</code> followed by <code>?dryRun=1</code>, for now.</li>
+      <li>Method <strong>POST</strong>, header <code>Authorization</code> = <code>Bearer &lt;ingest key&gt;</code>.</li>
+      <li>Request Body <strong>JSON</strong>, with <code>text</code> (Text) = <em>Shortcut Input</em>. A link on its own is recognised as a link.</li>
+    </ul></li>
+  <li>Add <strong>Quick Look</strong> on <em>Contents of URL</em>.</li>
+  <li>Share a page to it. The reply shows the <code>url</code> and how many <code>characters</code> it understood. Then remove <code>?dryRun=1</code>, and swap Quick Look for <strong>Show Notification</strong> if you like.</li>
+</ol>
+<p>To keep an article’s words and not just its link, add <strong>Get Contents of Web Page</strong> before the request. Send its result as <code>text</code> and <em>Shortcut Input</em> as <code>url</code>. You can also send <code>title</code> and <code>source</code>.</p>
+
+<h2 id="android">Android</h2>
+<p>Any app that can share to a web address with a header works. HTTP Shortcuts, which is free and open source, shows up in the share menu: make a shortcut that posts JSON with <code>text</code> set to the shared text and the header <code>Authorization: Bearer &lt;ingest key&gt;</code>. Tasker can do the same.</p>
+
+<h2 id="script">From a script</h2>
+<pre><code>curl -X POST "&lt;CaptureUrl&gt;?dryRun=1" \
+  -H "Authorization: Bearer $PM_INGEST_TOKEN" -H "Content-Type: application/json" \
+  -d '{"text": "Remember to renew the passport in March", "source": "terminal"}'</code></pre>
+<p>For a whole folder of notes, use <a href="/docs/notes-folder.html">the folder sync script</a> instead.</p>
+
+<h2 id="limits">Limits</h2>
+<ul>
+  <li>Up to 1 MB of text per item. Pictures and files aren’t supported.</li>
+  <li>About two items a second.</li>
+  <li>The share-sheet Shortcut and the Android route haven’t been tried on a real phone yet. The route itself is tested and live.</li>
+</ul>
+<p class="callout">What you save is kept for good, and every app you’ve connected can read it. Don’t save passwords or anything you may need to delete.</p>

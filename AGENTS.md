@@ -32,6 +32,7 @@ Run `npm run check` before every commit. A change isn't done until it passes.
 - **Time:** times are stored as UTC epoch ms. Days and nights are computed in `PM_TIME_ZONE` (`Pacific/Auckland`). Use `parseBound`, `formatLocal` and `startOfLocalDay` in `src/core/time.ts`; never parse `YYYY-MM-DD` with `new Date()`.
 - **Request size:** a direct POST must stay under 5 MB, because the Lambda event is capped at 6 MB and escaped JSON counts double. Bigger bodies need a presigned upload (`/ingest/shortcuts/upload`).
 - **Infra:** everything is in `infra/stack.ts`, except the spending alert in `infra/budget-stack.ts` (its region comes from `budgetRegion`). Deploy both with `npm run deploy` (`cdk deploy --all`). Data resources (bucket, table, KMS key) are `RETAIN`. Keep them that way.
+- **Website docs:** each article is `site-src/docs/<slug>.html`, a JSON metadata comment and then the body. Edit that, run `npm run build:docs`, and commit the source and the files it writes in `site/`; a test fails if they differ. Describe only what the code does, and when you change a feature, update its article and its `updated` date.
 - **Decisions:** when you depart from the design or pick between real options, add a numbered entry to `docs/decisions.md`.
 
 ## Secrets and the live stack
@@ -55,6 +56,7 @@ src/local/    dev server (emulates presigned PUTs and S3 events), stdio server
 infra/        CDK stack, and the installer that ships in the ready-made template
 docs/         decisions, guides, and the roadmap (roadmap.md)
 site/         the public website: plain HTML, CSS and JavaScript, no build step
+site-src/     the docs articles; `npm run build:docs` writes site/docs/, sitemap.xml, robots.txt and llms.txt
 site-infra/   hosting for that website only; separate from the memory stacks
 ```
 

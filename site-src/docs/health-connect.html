@@ -1,0 +1,37 @@
+<!--
+{"title": "Send Android health data with Health Connect", "pageTitle": "Send Android Health Connect data to Personal Memory", "description": "Use the free Health Connect Webhook app to send steps, sleep, heart rate, body measurements and workouts from Samsung Health, Fitbit and other Android apps.", "group": "Bring data in", "order": 3, "updated": "2026-12-20"}
+-->
+<p>On Android, Health Connect gathers data from Samsung Health, Fitbit, Google Fit and many other health apps. <a href="https://github.com/mcnaveen/health-connect-webhook">Health Connect Webhook</a>, a free and open-source app, reads it and posts it to your store, so this one route covers all of them.</p>
+
+<h2 id="steps">Set it up</h2>
+<ol>
+  <li>Make an ingest key called <code>android</code> and deploy:
+<pre><code>npm run pm -- tokens new android --scope ingest --save
+npm run deploy</code></pre></li>
+  <li>Install Health Connect Webhook and give it access to the types you want to keep.</li>
+  <li>Add a webhook. Use the <code>HealthConnectUrl</code> output (from <code>npm run pm -- outputs</code>) as the address, followed by <code>?dryRun=1</code> for now.</li>
+  <li>Add a header <code>Authorization</code> with the value <code>Bearer </code> followed by your key.</li>
+  <li>Choose JSON and sync once by hand. The reply says how many readings and workouts the store understood, and what it skipped and why. Nothing is stored yet.</li>
+  <li>Remove <code>?dryRun=1</code> and turn on background sync.</li>
+</ol>
+
+<h2 id="what">What it keeps</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="What Health Connect data is kept as"><table>
+  <thead><tr><th scope="col">Health Connect</th><th scope="col">Kept as</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Steps, distance, active and total calories</th><td><code>step_count</code>, <code>distance</code> (km), <code>active_energy</code>, <code>total_energy</code></td></tr>
+    <tr><th scope="row">Heart rate, resting heart rate, HRV</th><td><code>heart_rate</code>, <code>resting_heart_rate</code>, <code>heart_rate_variability</code></td></tr>
+    <tr><th scope="row">Sleep, with stages</th><td><code>sleep_analysis</code>, read into nights like Apple Health’s</td></tr>
+    <tr><th scope="row">Exercise</th><td>Workouts</td></tr>
+    <tr><th scope="row">Weight, body fat, lean and bone mass, height</th><td><code>weight_body_mass</code>, <code>body_fat_percentage</code>, <code>lean_body_mass</code>, <code>bone_mass</code>, <code>height</code></td></tr>
+    <tr><th scope="row">Blood pressure, glucose, oxygen, temperature, breathing</th><td><code>blood_pressure_systolic</code> and <code>_diastolic</code>, <code>blood_glucose</code>, <code>blood_oxygen_saturation</code>, <code>body_temperature</code>, <code>respiratory_rate</code></td></tr>
+    <tr><th scope="row">Hydration, BMR, VO2 max, mindfulness</th><td><code>dietary_water</code>, <code>basal_metabolic_rate</code>, <code>vo2_max</code>, <code>mindful_minutes</code></td></tr>
+  </tbody>
+</table></div>
+<p>The metric names are the same as Apple Health’s, so apps read both the same way. Cycle tracking, sexual activity and nutrition are stored as they arrived but never turned into anything an app can read, and neither are the titles and notes of mindfulness sessions. Every push is kept raw first, so a later version can read more with <code>pm series rebuild</code>.</p>
+
+<h2 id="alerts">Get told if it stops</h2>
+<p>Add <code>"health-connect-push"</code> to <code>freshnessChecks</code> in <code>deploy.config.json</code> and redeploy. The daily check then emails you when nothing has arrived for 36 hours. See <a href="/docs/alerts.html">Alerts</a>.</p>
+
+<h2 id="tested">What’s been tested</h2>
+<p>The route reads the app’s documented format, and the tests cover a sample sync from raw data to what apps read. It hasn’t been tried with a real phone yet, so check the dry-run reply carefully the first time.</p>

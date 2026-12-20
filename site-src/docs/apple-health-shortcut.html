@@ -1,0 +1,76 @@
+<!--
+{"title": "Send Apple Health data with a free Shortcut", "pageTitle": "Send Apple Health data to Personal Memory with a free Shortcut", "description": "Build an iPhone Shortcut that reads Apple Health (steps, sleep, heart rate, weight and more) and posts it to your store every morning.", "group": "Bring data in", "order": 1, "updated": "2026-12-20"}
+-->
+<p>A Shortcut on your iPhone reads Apple Health samples and posts them to your store, and a daily automation runs it. It costs nothing and needs no other app. Use <strong>dry run</strong> while you build it: with <code>?dryRun=1</code> on the address, the store keeps nothing and replies with what it understood.</p>
+
+<h2 id="before">What you need</h2>
+<ul>
+  <li><strong>The address:</strong> the <code>ShortcutsIngestUrl</code> output, from <code>npm run pm -- outputs</code>. It ends in <code>/ingest/shortcuts</code>.</li>
+  <li><strong>A key:</strong> an ingest key for the phone, such as <code>iphone</code> (see <a href="/docs/keys.html">Keys</a>). It starts with <code>pm_ingest_</code>. Copy it to the phone through your password manager or Universal Clipboard. The hex value in <code>deploy.config.json</code> is only its hash.</li>
+</ul>
+
+<h2 id="build">1. Build the Shortcut, starting with steps</h2>
+<p>In Shortcuts, tap <strong>+</strong> and name it <strong>Push health</strong>. Add these actions in order.</p>
+<ol>
+  <li><strong>Find Health Samples</strong>
+    <ul>
+      <li>Type: <strong>Steps</strong>.</li>
+      <li>Filter: <strong>Start Date</strong> · <strong>is in the last</strong> · <strong>7 days</strong>. The overlap with earlier runs is on purpose: the store removes duplicates, and a watch that was away from the phone still gets its samples in.</li>
+      <li>Sort by <strong>Start Date</strong>, <strong>Oldest First</strong>, no limit. If it offers <strong>Group By</strong>, choose <strong>Hour</strong>, which makes far fewer samples.</li>
+    </ul></li>
+  <li><strong>Repeat with Each</strong> item in <em>Health Samples</em>. Inside the loop:
+    <ol>
+      <li><strong>Format Date</strong> of <em>Repeat Item</em> → <strong>Start Date</strong>, as <strong>ISO 8601</strong> with <strong>Include Time</strong> on. Rename the result <code>Start</code>.</li>
+      <li><strong>Format Date</strong> again with <em>Repeat Item</em> → <strong>End Date</strong>. Rename it <code>End</code>.</li>
+      <li><strong>Dictionary</strong> with four Text keys: <code>value</code> → <em>Repeat Item</em> → <strong>Value</strong>; <code>start</code> → <code>Start</code>; <code>end</code> → <code>End</code>; <code>source</code> → <em>Repeat Item</em> → <strong>Source</strong>. A bare <em>Repeat Item</em> sends the whole sample, not its number.</li>
+      <li><strong>Add to Variable</strong>: <em>Dictionary</em> to a variable named <code>samples</code>.</li>
+    </ol></li>
+  <li><strong>Get Contents of URL</strong>
+    <ul>
+      <li>URL: the address followed by <code>?dryRun=1</code>, for now.</li>
+      <li>Method <strong>POST</strong>. Header <code>Authorization</code> = <code>Bearer &lt;your key&gt;</code>. Spell it with a <strong>z</strong>: iOS may autocorrect it to “Authorisation”, and every request then fails with 401.</li>
+      <li>Request Body <strong>JSON</strong>: <code>metric</code> (Text) = <code>Steps</code>, <code>unit</code> (Text) = <code>count</code>, <code>samples</code> = the <code>samples</code> variable itself, and <code>group</code> (Text) = <code>hour</code> if you chose Group by Hour.</li>
+    </ul></li>
+  <li><strong>Quick Look</strong> on <em>Contents of URL</em>.</li>
+</ol>
+<p>Run it. You should see something like this:</p>
+<pre><code>{"dryRun":true,"metrics":24,"skipped":0,"preview":[{"metric":"step_count","units":"count","at":"2026-12-16T20:00:00.000Z","qty":412,"source":"Alex's iPhone"}]}</code></pre>
+<ul>
+  <li><strong><code>metrics</code> is 0 and <code>skipped</code> is more than 0:</strong> read <code>skippedExamples</code>. “start is not ISO 8601 with an offset” means a Format Date action isn’t set to ISO 8601. “sample is not a JSON object” means <code>samples</code> went in as text.</li>
+  <li><strong>The time in <code>preview.at</code> looks hours off:</strong> that’s fine. It’s shown in UTC.</li>
+  <li><strong><code>qty</code> is null:</strong> the <code>value</code> key isn’t getting <strong>Value</strong> from the Repeat Item.</li>
+</ul>
+<p>When it looks right, remove <code>?dryRun=1</code> and run it again. The reply now has a <code>rawKey</code>, which means the data is stored.</p>
+
+<h2 id="more">2. Add more metrics</h2>
+<p>For each extra metric, duplicate actions 1 to 4, clear <code>samples</code> first with <strong>Set Variable</strong> <code>samples</code> to nothing, and change the Type, <code>metric</code> and <code>unit</code>.</p>
+<p class="callout">Copied actions keep pointing at the original block’s variables. In the copy, pick every token again: both Format Date inputs, the Dictionary’s four values and the <code>samples</code> field. Otherwise every sample gets the first block’s dates.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Good metrics to start with"><table>
+  <thead><tr><th scope="col">Health type</th><th scope="col"><code>metric</code></th><th scope="col"><code>unit</code></th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Resting Heart Rate</th><td><code>Resting Heart Rate</code></td><td><code>count/min</code></td></tr>
+    <tr><th scope="row">Heart Rate Variability</th><td><code>Heart Rate Variability</code></td><td><code>ms</code></td></tr>
+    <tr><th scope="row">Weight</th><td><code>Weight</code></td><td><code>kg</code></td></tr>
+    <tr><th scope="row">Body Fat Percentage</th><td><code>Body Fat Percentage</code></td><td><code>%</code></td></tr>
+    <tr><th scope="row">Active Energy (Group by Hour)</th><td><code>Active Energy</code></td><td><code>kcal</code></td></tr>
+    <tr><th scope="row">Sleep</th><td><code>Sleep</code></td><td><code>hr</code></td></tr>
+    <tr><th scope="row">VO2 Max</th><td><code>VO2 Max</code></td><td><code>mL/kg/min</code></td></tr>
+  </tbody>
+</table></div>
+<p>For sleep, set <strong>Group By</strong> to <strong>None</strong> and turn <strong>Fill Missing</strong> off. Each stage (Core, Deep, REM, Awake) arrives as a sample, and apps get one entry per night, labelled with the date you woke up. Skip raw Heart Rate unless Group By is available: a watch records thousands of samples a day, and a loop over that many is slow.</p>
+
+<h2 id="daily">3. Run it every day</h2>
+<p>In Shortcuts, open <strong>Automation</strong> → <strong>+</strong> → <strong>Time of Day</strong>, choose a time, then <strong>Daily</strong> → <strong>Run Immediately</strong> → <strong>Next</strong> → <strong>Run Shortcut</strong> → <em>Push health</em>.</p>
+<p>Pick a time when the phone is usually unlocked, such as 7:30 am. iOS protects Health data while the phone is locked, so a run in the middle of the night may fail. If runs fail, try a trigger you cause yourself, such as <strong>Alarm</strong> → <em>is Stopped</em> or <strong>Charger</strong> → <em>is Disconnected</em>. The daily <a href="/docs/alerts.html">freshness check</a> emails you if a day’s push doesn’t arrive.</p>
+
+<h2 id="backfill">Load your history</h2>
+<p>To load older data, change the filter to <strong>in the last 30 days</strong>, run it by hand, then change it back. A direct post can carry about 5 MB, and anything bigger gets a 413 that says so. For bigger bodies, use the upload route, which takes up to 32 MB:</p>
+<ol>
+  <li><strong>Get Contents of URL</strong>: POST to <code>ShortcutsUploadUrl</code> with <code>?unit=count&amp;group=hour</code>, the <code>Authorization</code> header and no body. Add <code>metric</code> to the query string too if the body won’t have one.</li>
+  <li><strong>Get Dictionary Value</strong> <code>upload</code> from the result, then <code>url</code> from that.</li>
+  <li><strong>Get Contents of URL</strong>: that <code>url</code>, method <strong>PUT</strong>, header <code>If-None-Match</code> = <code>*</code>, and the same JSON body as a normal push.</li>
+</ol>
+<p>The store processes it a few seconds after it lands. There’s no preview in the reply, so check it afterwards by asking an app to query that metric. For years of history, the Health app’s full export is the better route, but there’s no importer for it yet.</p>
+
+<h2 id="tested">What’s been tested</h2>
+<p>The route is tested and live, and real steps and sleep from the Shortcut match the Health app (steps exactly, sleep within two minutes). The upload route is tested, but not yet from a real iPhone Shortcut. Every push is stored raw first, so a better interpreter can read it again later with <code>pm series rebuild</code>.</p>

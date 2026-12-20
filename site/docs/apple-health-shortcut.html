@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send Apple Health data to Personal Memory with a free Shortcut</title>
+<meta name="description" content="Build an iPhone Shortcut that reads Apple Health (steps, sleep, heart rate, weight and more) and posts it to your store every morning.">
+<meta name="theme-color" content="#0E4634">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Personal Memory">
+<meta property="og:title" content="Send Apple Health data to Personal Memory with a free Shortcut">
+<meta property="og:description" content="Build an iPhone Shortcut that reads Apple Health (steps, sleep, heart rate, weight and more) and posts it to your store every morning.">
+<meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:url" content="https://memory.hamishburke.com/docs/apple-health-shortcut.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://memory.hamishburke.com/docs/apple-health-shortcut.html">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Send Apple Health data with a free Shortcut","description":"Build an iPhone Shortcut that reads Apple Health (steps, sleep, heart rate, weight and more) and posts it to your store every morning.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/apple-health-shortcut.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Send Apple Health data with a free Shortcut","item":"https://memory.hamishburke.com/docs/apple-health-shortcut.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="slab doc-head">
+  <div class="inner">
+    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
+      <nav aria-label="Site"><a href="/docs/index.html">Docs</a><a href="/setup.html">Set it up</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
+    </div>
+    <div class="doc-title"><p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Bring data in</p><h1>Send Apple Health data with a free Shortcut</h1><p class="lede">Build an iPhone Shortcut that reads Apple Health (steps, sleep, heart rate, weight and more) and posts it to your store every morning.</p></div>
+  </div>
+</header>
+<div class="wrap doc-layout">
+<nav class="doc-nav" aria-label="Docs">
+<a class="doc-home" href="/docs/index.html">All docs</a>
+<h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li><li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li><li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
+<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li><li><a href="/docs/connect-with-a-key.html">Connect any MCP app with a key</a></li><li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li><li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html" aria-current="page">Send Apple Health data with a free Shortcut</a></li><li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li><li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li><li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li><li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li><li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li><li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li><li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li><li><a href="/docs/dashboard.html">The dashboard</a></li><li><a href="/docs/alerts.html">Alerts and freshness checks</a></li><li><a href="/docs/backups.html">Backups and a second copy</a></li><li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul>
+</nav>
+<main id="main" tabindex="-1" class="doc">
+<article>
+<p>A Shortcut on your iPhone reads Apple Health samples and posts them to your store, and a daily automation runs it. It costs nothing and needs no other app. Use <strong>dry run</strong> while you build it: with <code>?dryRun=1</code> on the address, the store keeps nothing and replies with what it understood.</p>
+
+<h2 id="before">What you need</h2>
+<ul>
+  <li><strong>The address:</strong> the <code>ShortcutsIngestUrl</code> output, from <code>npm run pm -- outputs</code>. It ends in <code>/ingest/shortcuts</code>.</li>
+  <li><strong>A key:</strong> an ingest key for the phone, such as <code>iphone</code> (see <a href="/docs/keys.html">Keys</a>). It starts with <code>pm_ingest_</code>. Copy it to the phone through your password manager or Universal Clipboard. The hex value in <code>deploy.config.json</code> is only its hash.</li>
+</ul>
+
+<h2 id="build">1. Build the Shortcut, starting with steps</h2>
+<p>In Shortcuts, tap <strong>+</strong> and name it <strong>Push health</strong>. Add these actions in order.</p>
+<ol>
+  <li><strong>Find Health Samples</strong>
+    <ul>
+      <li>Type: <strong>Steps</strong>.</li>
+      <li>Filter: <strong>Start Date</strong> · <strong>is in the last</strong> · <strong>7 days</strong>. The overlap with earlier runs is on purpose: the store removes duplicates, and a watch that was away from the phone still gets its samples in.</li>
+      <li>Sort by <strong>Start Date</strong>, <strong>Oldest First</strong>, no limit. If it offers <strong>Group By</strong>, choose <strong>Hour</strong>, which makes far fewer samples.</li>
+    </ul></li>
+  <li><strong>Repeat with Each</strong> item in <em>Health Samples</em>. Inside the loop:
+    <ol>
+      <li><strong>Format Date</strong> of <em>Repeat Item</em> → <strong>Start Date</strong>, as <strong>ISO 8601</strong> with <strong>Include Time</strong> on. Rename the result <code>Start</code>.</li>
+      <li><strong>Format Date</strong> again with <em>Repeat Item</em> → <strong>End Date</strong>. Rename it <code>End</code>.</li>
+      <li><strong>Dictionary</strong> with four Text keys: <code>value</code> → <em>Repeat Item</em> → <strong>Value</strong>; <code>start</code> → <code>Start</code>; <code>end</code> → <code>End</code>; <code>source</code> → <em>Repeat Item</em> → <strong>Source</strong>. A bare <em>Repeat Item</em> sends the whole sample, not its number.</li>
+      <li><strong>Add to Variable</strong>: <em>Dictionary</em> to a variable named <code>samples</code>.</li>
+    </ol></li>
+  <li><strong>Get Contents of URL</strong>
+    <ul>
+      <li>URL: the address followed by <code>?dryRun=1</code>, for now.</li>
+      <li>Method <strong>POST</strong>. Header <code>Authorization</code> = <code>Bearer &lt;your key&gt;</code>. Spell it with a <strong>z</strong>: iOS may autocorrect it to “Authorisation”, and every request then fails with 401.</li>
+      <li>Request Body <strong>JSON</strong>: <code>metric</code> (Text) = <code>Steps</code>, <code>unit</code> (Text) = <code>count</code>, <code>samples</code> = the <code>samples</code> variable itself, and <code>group</code> (Text) = <code>hour</code> if you chose Group by Hour.</li>
+    </ul></li>
+  <li><strong>Quick Look</strong> on <em>Contents of URL</em>.</li>
+</ol>
+<p>Run it. You should see something like this:</p>
+<pre><code>{"dryRun":true,"metrics":24,"skipped":0,"preview":[{"metric":"step_count","units":"count","at":"2026-12-16T20:00:00.000Z","qty":412,"source":"Alex's iPhone"}]}</code></pre>
+<ul>
+  <li><strong><code>metrics</code> is 0 and <code>skipped</code> is more than 0:</strong> read <code>skippedExamples</code>. “start is not ISO 8601 with an offset” means a Format Date action isn’t set to ISO 8601. “sample is not a JSON object” means <code>samples</code> went in as text.</li>
+  <li><strong>The time in <code>preview.at</code> looks hours off:</strong> that’s fine. It’s shown in UTC.</li>
+  <li><strong><code>qty</code> is null:</strong> the <code>value</code> key isn’t getting <strong>Value</strong> from the Repeat Item.</li>
+</ul>
+<p>When it looks right, remove <code>?dryRun=1</code> and run it again. The reply now has a <code>rawKey</code>, which means the data is stored.</p>
+
+<h2 id="more">2. Add more metrics</h2>
+<p>For each extra metric, duplicate actions 1 to 4, clear <code>samples</code> first with <strong>Set Variable</strong> <code>samples</code> to nothing, and change the Type, <code>metric</code> and <code>unit</code>.</p>
+<p class="callout">Copied actions keep pointing at the original block’s variables. In the copy, pick every token again: both Format Date inputs, the Dictionary’s four values and the <code>samples</code> field. Otherwise every sample gets the first block’s dates.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Good metrics to start with"><table>
+  <thead><tr><th scope="col">Health type</th><th scope="col"><code>metric</code></th><th scope="col"><code>unit</code></th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Resting Heart Rate</th><td><code>Resting Heart Rate</code></td><td><code>count/min</code></td></tr>
+    <tr><th scope="row">Heart Rate Variability</th><td><code>Heart Rate Variability</code></td><td><code>ms</code></td></tr>
+    <tr><th scope="row">Weight</th><td><code>Weight</code></td><td><code>kg</code></td></tr>
+    <tr><th scope="row">Body Fat Percentage</th><td><code>Body Fat Percentage</code></td><td><code>%</code></td></tr>
+    <tr><th scope="row">Active Energy (Group by Hour)</th><td><code>Active Energy</code></td><td><code>kcal</code></td></tr>
+    <tr><th scope="row">Sleep</th><td><code>Sleep</code></td><td><code>hr</code></td></tr>
+    <tr><th scope="row">VO2 Max</th><td><code>VO2 Max</code></td><td><code>mL/kg/min</code></td></tr>
+  </tbody>
+</table></div>
+<p>For sleep, set <strong>Group By</strong> to <strong>None</strong> and turn <strong>Fill Missing</strong> off. Each stage (Core, Deep, REM, Awake) arrives as a sample, and apps get one entry per night, labelled with the date you woke up. Skip raw Heart Rate unless Group By is available: a watch records thousands of samples a day, and a loop over that many is slow.</p>
+
+<h2 id="daily">3. Run it every day</h2>
+<p>In Shortcuts, open <strong>Automation</strong> → <strong>+</strong> → <strong>Time of Day</strong>, choose a time, then <strong>Daily</strong> → <strong>Run Immediately</strong> → <strong>Next</strong> → <strong>Run Shortcut</strong> → <em>Push health</em>.</p>
+<p>Pick a time when the phone is usually unlocked, such as 7:30 am. iOS protects Health data while the phone is locked, so a run in the middle of the night may fail. If runs fail, try a trigger you cause yourself, such as <strong>Alarm</strong> → <em>is Stopped</em> or <strong>Charger</strong> → <em>is Disconnected</em>. The daily <a href="/docs/alerts.html">freshness check</a> emails you if a day’s push doesn’t arrive.</p>
+
+<h2 id="backfill">Load your history</h2>
+<p>To load older data, change the filter to <strong>in the last 30 days</strong>, run it by hand, then change it back. A direct post can carry about 5 MB, and anything bigger gets a 413 that says so. For bigger bodies, use the upload route, which takes up to 32 MB:</p>
+<ol>
+  <li><strong>Get Contents of URL</strong>: POST to <code>ShortcutsUploadUrl</code> with <code>?unit=count&amp;group=hour</code>, the <code>Authorization</code> header and no body. Add <code>metric</code> to the query string too if the body won’t have one.</li>
+  <li><strong>Get Dictionary Value</strong> <code>upload</code> from the result, then <code>url</code> from that.</li>
+  <li><strong>Get Contents of URL</strong>: that <code>url</code>, method <strong>PUT</strong>, header <code>If-None-Match</code> = <code>*</code>, and the same JSON body as a normal push.</li>
+</ol>
+<p>The store processes it a few seconds after it lands. There’s no preview in the reply, so check it afterwards by asking an app to query that metric. For years of history, the Health app’s full export is the better route, but there’s no importer for it yet.</p>
+
+<h2 id="tested">What’s been tested</h2>
+<p>The route is tested and live, and real steps and sleep from the Shortcut match the Health app (steps exactly, sleep within two minutes). The upload route is tested, but not yet from a real iPhone Shortcut. Every push is stored raw first, so a better interpreter can read it again later with <code>pm series rebuild</code>.</p>
+</article>
+<p class="doc-meta">Checked against the code on 20 December 2026. Something wrong or out of date? <a href="https://github.com/hamishburke/personal-memory-public/issues">Open an issue on GitHub</a>.</p>
+</main>
+</div>
+<footer class="wrap small-foot"><img class="aws" src="/logos/powered-by-aws.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p></footer>
+</body>
+</html>

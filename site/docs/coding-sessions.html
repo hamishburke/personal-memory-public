@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save Claude Code and coding assistant sessions to Personal Memory</title>
+<meta name="description" content="Keep every Claude Code session with a SessionEnd hook, skip work folders, and send other coding assistants’ sessions with push-transcript.mjs.">
+<meta name="theme-color" content="#0E4634">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Personal Memory">
+<meta property="og:title" content="Save Claude Code and coding assistant sessions to Personal Memory">
+<meta property="og:description" content="Keep every Claude Code session with a SessionEnd hook, skip work folders, and send other coding assistants’ sessions with push-transcript.mjs.">
+<meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:url" content="https://memory.hamishburke.com/docs/coding-sessions.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://memory.hamishburke.com/docs/coding-sessions.html">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Save conversations from coding assistants","description":"Keep every Claude Code session with a SessionEnd hook, skip work folders, and send other coding assistants’ sessions with push-transcript.mjs.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/coding-sessions.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Save conversations from coding assistants","item":"https://memory.hamishburke.com/docs/coding-sessions.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="slab doc-head">
+  <div class="inner">
+    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
+      <nav aria-label="Site"><a href="/docs/index.html">Docs</a><a href="/setup.html">Set it up</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
+    </div>
+    <div class="doc-title"><p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Bring data in</p><h1>Save conversations from coding assistants</h1><p class="lede">Keep every Claude Code session with a SessionEnd hook, skip work folders, and send other coding assistants’ sessions with push-transcript.mjs.</p></div>
+  </div>
+</header>
+<div class="wrap doc-layout">
+<nav class="doc-nav" aria-label="Docs">
+<a class="doc-home" href="/docs/index.html">All docs</a>
+<h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li><li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li><li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
+<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li><li><a href="/docs/connect-with-a-key.html">Connect any MCP app with a key</a></li><li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li><li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li><li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li><li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li><li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li><li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li><li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li><li><a href="/docs/coding-sessions.html" aria-current="page">Save conversations from coding assistants</a></li><li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li><li><a href="/docs/dashboard.html">The dashboard</a></li><li><a href="/docs/alerts.html">Alerts and freshness checks</a></li><li><a href="/docs/backups.html">Backups and a second copy</a></li><li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul>
+</nav>
+<main id="main" tabindex="-1" class="doc">
+<article>
+<p>Conversations with coding assistants are part of the record. They’re kept as raw transcripts, which connected apps can’t read: they’re there for you, and for anything you build later that turns them into suggested facts. Transcripts use an ingest key, not an app key.</p>
+
+<h2 id="claude-code">Claude Code: a SessionEnd hook</h2>
+<ol>
+  <li>Make an ingest key for the hook and deploy:
+<pre><code>npm run pm -- tokens new claude-code-hook --scope ingest --save
+npm run deploy</code></pre></li>
+  <li>Put the <code>ApiUrl</code> output and the key in <code>~/.config/personal-memory/hook.json</code>, then run <code>chmod 600</code> on it:
+<pre><code>{ "url": "https://&lt;api-id&gt;.execute-api.&lt;region&gt;.amazonaws.com", "token": "pm_ingest_…", "skip": ["~/work"] }</code></pre></li>
+  <li>Add the hook to <code>~/.claude/settings.json</code>:
+<pre><code>{
+  "hooks": {
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "node /absolute/path/to/personal-memory-public/hooks/push-transcript.mjs --hook claude-code" }] }
+    ]
+  }
+}</code></pre></li>
+</ol>
+<p>Each transcript goes up through a short-lived upload link, so a long session isn’t limited by the request size.</p>
+
+<h3 id="skip">Leave out work folders</h3>
+<p><code>skip</code> lists folders whose sessions are never uploaded, such as employer or client work. It matches the folder the session ran in and everything below it. To list what <em>is</em> uploaded instead, use <code>"only": [...]</code>. With neither, every session goes up.</p>
+
+<h3 id="queue">If an upload fails</h3>
+<p>The hook never fails a session; errors go to stderr. It queues each session in <code>~/.config/personal-memory/pending.json</code> before uploading, so one that fails, offline or too slow for the hook’s 30-second limit, goes up at the next session end. To see or flush the queue:</p>
+<pre><code>node hooks/push-transcript.mjs --status
+node hooks/push-transcript.mjs --retry</code></pre>
+
+<h2 id="other">Other coding assistants</h2>
+<p>Any assistant that keeps its sessions in a file can send one with the same script:</p>
+<pre><code>node hooks/push-transcript.mjs --harness &lt;name&gt; --session-id &lt;id&gt; --file &lt;path&gt;</code></pre>
+<p>Run it from the assistant’s own end-of-session hook if it has one, or from a scheduled job. Give it its own ingest key, such as <code>codex-hook</code>. The script reads the address and key from <code>hook.json</code>, or from <code>PM_URL</code> and <code>PM_INGEST_TOKEN</code>.</p>
+
+<h2 id="web">Apps with no hooks</h2>
+<p>Claude and ChatGPT on the web can’t save their own transcripts. Ask them to save a summary, and they’ll use the <code>log_session_summary</code> tool, which keeps it word for word.</p>
+
+<h2 id="alerts">Alerts</h2>
+<p>The <code>transcripts</code> freshness check emails you when no Claude Code session has arrived for 72 hours. If you don’t use Claude Code, leave it out of <code>freshnessChecks</code>. See <a href="/docs/alerts.html">Alerts</a>.</p>
+<p class="callout">Every session is uploaded unless you skip its folder, including anything you pasted into it. Don’t paste secrets into sessions.</p>
+</article>
+<p class="doc-meta">Checked against the code on 20 December 2026. Something wrong or out of date? <a href="https://github.com/hamishburke/personal-memory-public/issues">Open an issue on GitHub</a>.</p>
+</main>
+</div>
+<footer class="wrap small-foot"><img class="aws" src="/logos/powered-by-aws.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p></footer>
+</body>
+</html>
