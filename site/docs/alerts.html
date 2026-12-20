@@ -5,48 +5,77 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alerts and freshness checks in Personal Memory</title>
 <meta name="description" content="Get an email when a source goes quiet, facts are waiting, something fails or spending passes your limit. Choose which daily checks run with freshnessChecks.">
-<meta name="theme-color" content="#0E4634">
+<meta name="theme-color" content="#F2EFE6">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Personal Memory">
 <meta property="og:title" content="Alerts and freshness checks in Personal Memory">
 <meta property="og:description" content="Get an email when a source goes quiet, facts are waiting, something fails or spending passes your limit. Choose which daily checks run with freshnessChecks.">
 <meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Personal Memory. One memory for the AI apps you use. A green file box holds index cards and photographs.">
 <meta property="og:url" content="https://memory.hamishburke.com/docs/alerts.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://memory.hamishburke.com/docs/alerts.html">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@36,450&amp;family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/docs/docs.css">
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script src="/site.js" defer></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Alerts and freshness checks","description":"Get an email when a source goes quiet, facts are waiting, something fails or spending passes your limit. Choose which daily checks run with freshnessChecks.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/alerts.html"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Alerts and freshness checks","item":"https://memory.hamishburke.com/docs/alerts.html"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="slab doc-head">
-  <div class="inner">
-    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
-      <nav aria-label="Site"><a href="/docs/index.html">Docs</a><a href="/setup.html">Set it up</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
-    </div>
-    <div class="doc-title"><p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Look after your store</p><h1>Alerts and freshness checks</h1><p class="lede">Get an email when a source goes quiet, facts are waiting, something fails or spending passes your limit. Choose which daily checks run with freshnessChecks.</p></div>
-  </div>
+<header class="masthead wrap" id="top">
+  <a class="brand" href="/"><img src="/mark.svg" width="30" height="30" alt="">Personal Memory</a>
+  <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" hidden>Menu<span aria-hidden="true"></span></button>
+  <nav id="navigation" aria-label="Main">
+    <a href="/">Overview</a>
+    <a href="/setup.html">Set up</a>
+    <a href="/build.html">Add a source</a>
+    <a href="/docs/index.html" aria-current="location">Docs</a>
+    <a class="github" href="https://github.com/hamishburke/personal-memory-public"><img src="/logos/github.svg" width="18" height="18" alt="">GitHub <svg class="icon" aria-hidden="true"><use href="/icons.svg#external"/></svg></a>
+  </nav>
 </header>
 <div class="wrap doc-layout">
-<nav class="doc-nav" aria-label="Docs">
-<a class="doc-home" href="/docs/index.html">All docs</a>
-<h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li><li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li><li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
-<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li><li><a href="/docs/connect-with-a-key.html">Connect any MCP app with a key</a></li><li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li><li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
-<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li><li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li><li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li><li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li><li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li><li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li><li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li><li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
-<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li><li><a href="/docs/dashboard.html">The dashboard</a></li><li><a href="/docs/alerts.html" aria-current="page">Alerts and freshness checks</a></li><li><a href="/docs/backups.html">Backups and a second copy</a></li><li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
-<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul>
+<nav class="doc-nav" aria-label="Guides">
+<a class="doc-home" href="/docs/index.html"><svg class="icon" aria-hidden="true"><use href="/icons.svg#book"/></svg> All guides</a>
+<button class="guide-toggle" aria-controls="guide-list" aria-expanded="false" hidden>Browse guides <svg class="icon" aria-hidden="true"><use href="/icons.svg#down"/></svg></button>
+<div id="guide-list"><h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li>
+<li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li>
+<li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
+<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li>
+<li><a href="/docs/connect-with-a-key.html">Connect an MCP app with a key</a></li>
+<li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li>
+<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li>
+<li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li>
+<li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li>
+<li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li>
+<li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li>
+<li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li>
+<li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li>
+<li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li>
+<li><a href="/docs/dashboard.html">The dashboard</a></li>
+<li><a href="/docs/alerts.html" aria-current="page">Alerts and freshness checks</a></li>
+<li><a href="/docs/backups.html">Backups and a second copy</a></li>
+<li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul></div>
 </nav>
 <main id="main" tabindex="-1" class="doc">
-<article>
-<p>Set <code>alertEmail</code> in <code>deploy.config.json</code> and deploy. AWS sends one email asking you to confirm the subscription. After that, you get an email in these cases, and only then, so silence means everything is fine.</p>
+  <header class="doc-title">
+    <p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Look after your store</p>
+    <h1>Alerts and freshness checks</h1>
+    <p class="lede">Get an email when a source goes quiet, facts are waiting, something fails or spending passes your limit. Choose which daily checks run with freshnessChecks.</p>
+  </header>
+  <article>
+<p>Set <code>alertEmail</code> in <code>deploy.config.json</code> and deploy. Confirm the subscription in the email AWS sends you. Use the <a href="#on-demand">manual check</a> to verify your setup, especially if you expected an alert and didn’t receive one.</p>
 
 <h2 id="quiet">A source goes quiet</h2>
-<p>A check runs every day at 12:00 in your time zone and emails you only if something is stale. These four run unless you choose others:</p>
+<p>The daily check runs at noon in your time zone. The first four source checks are on by default. Choose the ones that match your setup.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Daily checks"><table>
   <thead><tr><th scope="col">Check</th><th scope="col">Stale after</th><th scope="col">Usually means</th></tr></thead>
   <tbody>
@@ -72,20 +101,35 @@
   <li>Any function throws an error, checked hourly.</li>
   <li>The API returns 5 or more server errors in 5 minutes.</li>
   <li>The API returns 200 or more client errors in an hour, which usually means someone probing the address, or a revoked key still in use.</li>
-  <li>The daily check itself hasn’t run for two days, so you’re never left trusting a silence that means nothing.</li>
+  <li>The daily check itself hasn’t run for two days.</li>
 </ul>
 
 <h2 id="spending">Spending passes your limit</h2>
-<p>An AWS Budget for your store’s region emails you at 80% and 100% of actual spend, and when the month’s forecast passes 100%. The limit is <code>monthlyBudgetUsd</code>, US$5 unless you change it. It’s a warning and doesn’t stop the spending.</p>
+<p>With email alerts enabled, <code>monthlyBudgetUsd</code> defaults to US$5. The budget covers spending in the deployment region, which may include other projects. You can get an email when actual charges pass 80% or 100%, or projected charges pass 100%. <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html">AWS Budgets</a> can lag behind usage. The alert sets no cap on your bill.</p>
 <p>The budget lives in a small <code>PersonalMemoryBudget</code> stack: in your own region for Ohio and Sydney, and in us-east-1 everywhere else. Set <code>monthlyBudgetUsd</code> to 0 to leave it out. If it’s already deployed, run <code>npx cdk destroy PersonalMemoryBudget</code> first. It can’t be created in Stockholm, so set a spend limit in AWS Settings there instead.</p>
 
 <h2 id="on-demand">Check now</h2>
 <pre><code>npm run pm -- freshness --aws</code></pre>
 <p>This prints the same report and exits with 1 if anything is stale. A recent upload doesn’t prove recent readings, so check steps and sleep separately from the push. To test the email itself, invoke the function named in the <code>FreshnessFunctionName</code> output with <code>{"notify": "always"}</code>.</p>
-</article>
-<p class="doc-meta">Checked against the code on 20 December 2026. Something wrong or out of date? <a href="https://github.com/hamishburke/personal-memory-public/issues">Open an issue on GitHub</a>.</p>
+  </article>
+  <p class="doc-meta">Checked against the code on 20 December 2026. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
+  <a class="next-guide" href="/docs/backups.html"><span>Next guide<strong>Backups and a second copy</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
+<nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#quiet">A source goes quiet</a></li>
+<li><a href="#waiting">Facts are waiting</a></li>
+<li><a href="#fails">Something fails</a></li>
+<li><a href="#spending">Spending passes your limit</a></li>
+<li><a href="#on-demand">Check now</a></li></ul></nav>
 </div>
-<footer class="wrap small-foot"><img class="aws" src="/logos/powered-by-aws.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p></footer>
+<footer class="site-footer wrap">
+  <nav aria-label="Project">
+    <a href="/docs/why-i-built-this.html">Why I built this</a>
+    <a href="/docs/try-it-locally.html">Run locally</a>
+    <a href="https://github.com/hamishburke/personal-memory-public/blob/main/LICENSE">AGPL 3.0 licence</a>
+    <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a>
+  </nav>
+  <img src="/logos/powered-by-aws.png" width="80" height="29" alt="Powered by AWS">
+  <small>Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</small>
+</footer>
 </body>
 </html>

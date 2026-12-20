@@ -1,23 +1,24 @@
 # Personal Memory
 
-> A personal memory store that runs in your own AWS account. AI apps such as Claude and ChatGPT read it over MCP and can suggest facts; only the owner approves them. Raw data (health readings, notes, transcripts) is kept write-once, and everything else is rebuilt from it. Open source under AGPL-3.0.
+> Personal Memory is an open-source, single-person store in your own AWS account. Connected MCP apps can look up facts, suggest changes, search shared notes and query health summaries and workouts. Only the owner approves facts. Raw inputs and fact history are append-only. AGPL-3.0.
 
 - [Home page](https://memory.hamishburke.com/): what it is
 - [Set it up](https://memory.hamishburke.com/setup.html): the short version
+- [Build a source](https://memory.hamishburke.com/build.html): examples and a dry run
 - [Source code](https://github.com/hamishburke/personal-memory-public)
 
 ## Get started
 
 - [Set up Personal Memory in your AWS account](https://memory.hamishburke.com/docs/set-up.html): Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.
-- [Try it on your own computer](https://memory.hamishburke.com/docs/try-it-locally.html): Run Personal Memory locally with Node and no AWS account: create keys, start the dev server on 127.0.0.1:8787 and connect Claude Code over HTTP or stdio.
-- [Keys: create, replace and revoke](https://memory.hamishburke.com/docs/keys.html): Personal Memory gives every app and device its own key with one scope: mcp, ingest or owner. How to create, list, replace and revoke them without breaking anything.
+- [Try it on your own computer](https://memory.hamishburke.com/docs/try-it-locally.html): Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.
+- [Keys: create, replace and revoke](https://memory.hamishburke.com/docs/keys.html): Create separate keys for apps, sources and owner review. Learn what each key allows and how to replace or revoke one without interrupting other connections.
 
 ## Connect your apps
 
-- [Connect Claude, ChatGPT and other apps with Google sign-in](https://memory.hamishburke.com/docs/connect-claude-and-chatgpt.html): Turn on Google sign-in, then add the HostedMcpUrl in Claude, ChatGPT or apps on your computer such as Claude Code, Codex and Cursor.
-- [Connect any MCP app with a key](https://memory.hamishburke.com/docs/connect-with-a-key.html): Add your Personal Memory store to Claude Code, Codex, Cursor, Antigravity, Hermes Agent or any app that can send an Authorization header to a remote MCP server.
+- [Connect Claude, ChatGPT and other apps with Google sign-in](https://memory.hamishburke.com/docs/connect-claude-and-chatgpt.html): Set up Google sign-in in your AWS account and connect an app through OAuth. Check your plan, the return address and a read-only tool call.
+- [Connect an MCP app with a key](https://memory.hamishburke.com/docs/connect-with-a-key.html): Create an app key and test a remote MCP connection using an Authorization header. Try a Claude Code example and prompt your app to look things up.
 - [Bring over what an AI app already remembers](https://memory.hamishburke.com/docs/import-memories.html): Use the import_memories prompt to move what Claude, ChatGPT or another app already knows about you into Personal Memory as suggestions you approve one by one.
-- [What connected apps can do](https://memory.hamishburke.com/docs/mcp-tools.html): The nine MCP tools every connected app gets, from get_context and propose_fact to the health and workout queries, and what stays out of their reach.
+- [What connected apps can do](https://memory.hamishburke.com/docs/mcp-tools.html): See which facts, notes, workouts and health summaries an app can read through MCP, what it can write, and which decisions need your approval.
 
 ## Bring data in
 
@@ -33,11 +34,11 @@
 ## Look after your store
 
 - [Approve and reject facts](https://memory.hamishburke.com/docs/review-facts.html): Only you can make a suggestion a fact. Approve or reject on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.
-- [The dashboard](https://memory.hamishburke.com/docs/dashboard.html): Your private control panel: facts waiting for you, connections and keys, source freshness, stored files and costs, a read-only query console and backups.
+- [The dashboard](https://memory.hamishburke.com/docs/dashboard.html): Use the dashboard to check facts, connections, sources, stored files and cost estimates. Run read-only queries and review the status of your backups.
 - [Alerts and freshness checks](https://memory.hamishburke.com/docs/alerts.html): Get an email when a source goes quiet, facts are waiting, something fails or spending passes your limit. Choose which daily checks run with freshnessChecks.
 - [Backups and a second copy](https://memory.hamishburke.com/docs/backups.html): How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.
 - [Troubleshooting](https://memory.hamishburke.com/docs/troubleshooting.html): Fixes for common problems: 401 and 413 errors, skipped samples, Google sign-in, apps that ignore your memory, missing health data and unwanted alerts.
 
 ## About
 
-- [Why I built this](https://memory.hamishburke.com/docs/why-i-built-this.html): Why Personal Memory keeps raw data forever, records where facts came from, lets only you approve them and runs in your account, with the research behind it.
+- [Why I built this](https://memory.hamishburke.com/docs/why-i-built-this.html): I wanted to switch assistants without starting from scratch. Here’s why I kept the original records, made suggestions reviewable and put the store in my own account.

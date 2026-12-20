@@ -1,10 +1,10 @@
 <!--
 {"title": "Alerts and freshness checks", "pageTitle": "Alerts and freshness checks in Personal Memory", "description": "Get an email when a source goes quiet, facts are waiting, something fails or spending passes your limit. Choose which daily checks run with freshnessChecks.", "group": "Look after your store", "order": 3, "updated": "2026-12-20"}
 -->
-<p>Set <code>alertEmail</code> in <code>deploy.config.json</code> and deploy. AWS sends one email asking you to confirm the subscription. After that, you get an email in these cases, and only then, so silence means everything is fine.</p>
+<p>Set <code>alertEmail</code> in <code>deploy.config.json</code> and deploy. Confirm the subscription in the email AWS sends you. Use the <a href="#on-demand">manual check</a> to verify your setup, especially if you expected an alert and didn’t receive one.</p>
 
 <h2 id="quiet">A source goes quiet</h2>
-<p>A check runs every day at 12:00 in your time zone and emails you only if something is stale. These four run unless you choose others:</p>
+<p>The daily check runs at noon in your time zone. The first four source checks are on by default. Choose the ones that match your setup.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Daily checks"><table>
   <thead><tr><th scope="col">Check</th><th scope="col">Stale after</th><th scope="col">Usually means</th></tr></thead>
   <tbody>
@@ -30,11 +30,11 @@
   <li>Any function throws an error, checked hourly.</li>
   <li>The API returns 5 or more server errors in 5 minutes.</li>
   <li>The API returns 200 or more client errors in an hour, which usually means someone probing the address, or a revoked key still in use.</li>
-  <li>The daily check itself hasn’t run for two days, so you’re never left trusting a silence that means nothing.</li>
+  <li>The daily check itself hasn’t run for two days.</li>
 </ul>
 
 <h2 id="spending">Spending passes your limit</h2>
-<p>An AWS Budget for your store’s region emails you at 80% and 100% of actual spend, and when the month’s forecast passes 100%. The limit is <code>monthlyBudgetUsd</code>, US$5 unless you change it. It’s a warning and doesn’t stop the spending.</p>
+<p>With email alerts enabled, <code>monthlyBudgetUsd</code> defaults to US$5. The budget covers spending in the deployment region, which may include other projects. You can get an email when actual charges pass 80% or 100%, or projected charges pass 100%. <a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html">AWS Budgets</a> can lag behind usage. The alert sets no cap on your bill.</p>
 <p>The budget lives in a small <code>PersonalMemoryBudget</code> stack: in your own region for Ohio and Sydney, and in us-east-1 everywhere else. Set <code>monthlyBudgetUsd</code> to 0 to leave it out. If it’s already deployed, run <code>npx cdk destroy PersonalMemoryBudget</code> first. It can’t be created in Stockholm, so set a spend limit in AWS Settings there instead.</p>
 
 <h2 id="on-demand">Check now</h2>

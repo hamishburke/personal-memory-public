@@ -3,101 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Why I built Personal Memory: the research behind the design</title>
-<meta name="description" content="Why Personal Memory keeps raw data forever, records where facts came from, lets only you approve them and runs in your account, with the research behind it.">
-<meta name="theme-color" content="#0E4634">
+<title>Why I built Personal Memory and what informed the design</title>
+<meta name="description" content="I wanted to switch assistants without starting from scratch. Here’s why I kept the original records, made suggestions reviewable and put the store in my own account.">
+<meta name="theme-color" content="#F2EFE6">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Personal Memory">
-<meta property="og:title" content="Why I built Personal Memory: the research behind the design">
-<meta property="og:description" content="Why Personal Memory keeps raw data forever, records where facts came from, lets only you approve them and runs in your account, with the research behind it.">
+<meta property="og:title" content="Why I built Personal Memory and what informed the design">
+<meta property="og:description" content="I wanted to switch assistants without starting from scratch. Here’s why I kept the original records, made suggestions reviewable and put the store in my own account.">
 <meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Personal Memory. One memory for the AI apps you use. A green file box holds index cards and photographs.">
 <meta property="og:url" content="https://memory.hamishburke.com/docs/why-i-built-this.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://memory.hamishburke.com/docs/why-i-built-this.html">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@36,450&amp;family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/docs/docs.css">
-<link rel="icon" href="/logo.svg" type="image/svg+xml">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Why I built this","description":"Why Personal Memory keeps raw data forever, records where facts came from, lets only you approve them and runs in your account, with the research behind it.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/why-i-built-this.html"}</script>
+<script src="/site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Why I built this","description":"I wanted to switch assistants without starting from scratch. Here’s why I kept the original records, made suggestions reviewable and put the store in my own account.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/why-i-built-this.html"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Why I built this","item":"https://memory.hamishburke.com/docs/why-i-built-this.html"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="slab doc-head">
-  <div class="inner">
-    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
-      <nav aria-label="Site"><a href="/docs/index.html">Docs</a><a href="/setup.html">Set it up</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
-    </div>
-    <div class="doc-title"><p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> About</p><h1>Why I built this</h1><p class="lede">Why Personal Memory keeps raw data forever, records where facts came from, lets only you approve them and runs in your account, with the research behind it.</p></div>
-  </div>
+<header class="masthead wrap" id="top">
+  <a class="brand" href="/"><img src="/mark.svg" width="30" height="30" alt="">Personal Memory</a>
+  <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" hidden>Menu<span aria-hidden="true"></span></button>
+  <nav id="navigation" aria-label="Main">
+    <a href="/">Overview</a>
+    <a href="/setup.html">Set up</a>
+    <a href="/build.html">Add a source</a>
+    <a href="/docs/index.html" aria-current="location">Docs</a>
+    <a class="github" href="https://github.com/hamishburke/personal-memory-public"><img src="/logos/github.svg" width="18" height="18" alt="">GitHub <svg class="icon" aria-hidden="true"><use href="/icons.svg#external"/></svg></a>
+  </nav>
 </header>
 <div class="wrap doc-layout">
-<nav class="doc-nav" aria-label="Docs">
-<a class="doc-home" href="/docs/index.html">All docs</a>
-<h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li><li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li><li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
-<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li><li><a href="/docs/connect-with-a-key.html">Connect any MCP app with a key</a></li><li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li><li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
-<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li><li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li><li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li><li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li><li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li><li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li><li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li><li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
-<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li><li><a href="/docs/dashboard.html">The dashboard</a></li><li><a href="/docs/alerts.html">Alerts and freshness checks</a></li><li><a href="/docs/backups.html">Backups and a second copy</a></li><li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
-<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html" aria-current="page">Why I built this</a></li></ul>
+<nav class="doc-nav" aria-label="Guides">
+<a class="doc-home" href="/docs/index.html"><svg class="icon" aria-hidden="true"><use href="/icons.svg#book"/></svg> All guides</a>
+<button class="guide-toggle" aria-controls="guide-list" aria-expanded="false" hidden>Browse guides <svg class="icon" aria-hidden="true"><use href="/icons.svg#down"/></svg></button>
+<div id="guide-list"><h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li>
+<li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li>
+<li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
+<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li>
+<li><a href="/docs/connect-with-a-key.html">Connect an MCP app with a key</a></li>
+<li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li>
+<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li>
+<li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li>
+<li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li>
+<li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li>
+<li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li>
+<li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li>
+<li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li>
+<li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li>
+<li><a href="/docs/dashboard.html">The dashboard</a></li>
+<li><a href="/docs/alerts.html">Alerts and freshness checks</a></li>
+<li><a href="/docs/backups.html">Backups and a second copy</a></li>
+<li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html" aria-current="page">Why I built this</a></li></ul></div>
 </nav>
 <main id="main" tabindex="-1" class="doc">
-<article>
-<p>Every AI app I use keeps its own memory of me. Each one decides for itself what’s worth remembering, I can’t easily see or correct what it decided, and when I try a new app it starts from nothing. I wanted one place for what’s true about me that I own, that any app can read, and that outlives whichever app I happen to use this year.</p>
-<p>Before building it, I read what research and existing tools say about memory for AI systems. Each part of the design comes from something in that reading. This page sets out the choices and the sources, so you can check them.</p>
+  <header class="doc-title">
+    <p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> About</p>
+    <h1>Why I built this</h1>
+    <p class="lede">I wanted to switch assistants without starting from scratch. Here’s why I kept the original records, made suggestions reviewable and put the store in my own account.</p>
+  </header>
+  <article>
+<p>Each AI app I used had its own idea of me. If I corrected one of them, the others had no way of knowing. I wanted to make a correction in one place and let whichever assistant I used next look it up.</p>
+<p>Some apps now let you <a href="https://support.claude.com/en/articles/12123587-import-and-export-your-memory-from-claude">move memories between services</a>. That helps when you switch. I wanted to keep using several at once. That’s why Personal Memory has a separate store, a record of where each fact came from and a way for me to check the wording.</p>
 
-<h2 id="separate">Keep storage separate from retrieval</h2>
-<p>Most memory tools mix two jobs: keeping a record, and picking what to show a model right now. The first should last for decades. The second changes every few months, as models and retrieval techniques improve. So the design splits them, the same way event sourcing separates one source of truth from many read models:</p>
+<h2 id="separate">Keep the record separate from the search</h2>
+<p>A note I wrote years ago may still be useful. The way I’d search for it today has probably changed. Personal Memory keeps two kinds of files.</p>
 <ul>
-  <li><strong>Kept forever:</strong> the raw data as it arrived, and the log of every fact event. Neither can be rebuilt, so neither can be deleted.</li>
-  <li><strong>Rebuilt at will:</strong> the facts table, the health series and search. Each is a view over the two above, and can be thrown away and rebuilt when a better way comes along.</li>
+  <li><strong>Originals.</strong> The service keeps each upload and appends every change to the fact log. It has no command to delete those records.</li>
+  <li><strong>Working copies.</strong> The facts table, health summaries and search results come from those records. You can rebuild them if the software changes.</li>
 </ul>
-<p>Research on agent memory points the same way. MemGPT treats a model’s context like an operating system treats memory, moving information between a small fast tier and a large slow one [1]. Generative Agents keep a complete record of experience in plain language and build higher-level reflections from it, retrieving what’s relevant when it’s needed [2]. In both, what the model sees is derived from a fuller record underneath. Personal Memory keeps that record in storage you own, in open formats (JSON, JSON Lines and Parquet), so it can be read without this software.</p>
+<p>MemGPT moves information in and out of a model’s limited working context <a href="#ref-1">[1]</a>. The simulated characters in Generative Agents retrieve memories and reflect on a larger record of their experiences <a href="#ref-2">[2]</a>. The useful idea here is that what an assistant sees at any one time can be a small selection from a longer record.</p>
 
-<h2 id="short">Give apps a short, relevant context</h2>
-<p>It’s tempting to hand a model everything you know about someone. Long contexts don’t work as well as that suggests: models use information at the start and end of a long input far better than information in the middle [3]. So <code>get_context</code> takes an objective and returns a handful of relevant facts, eight by default, instead of the whole store.</p>
+<h2 id="short">How much should an app see at once?</h2>
+<p>In experiments with long inputs, some models had a harder time finding information in the middle than at either end <a href="#ref-3">[3]</a>. So an app can tell <code>get_context</code> what it’s working on. If the task is planning a delivery, a note about which days you work from home may be enough.</p>
+<p>With an objective, the tool returns up to eight matching facts by default. Eight is a design choice. There’s no evidence yet that it’s the best number for this store. An app can <a href="/docs/mcp-tools.html">ask for more</a>.</p>
 
-<h2 id="time">Facts change, so keep their history</h2>
-<p>People move, change jobs and change their minds. LongMemEval, a benchmark for long-term memory in chat assistants, tests exactly these abilities, including knowledge updates, temporal reasoning and knowing when to say “I don’t know”, and found commercial assistants lost about 30% accuracy when information had to be recalled across sustained interactions [4]. Zep’s temporal knowledge graph records when each fact held true separately from when the system learned it, and marks an old fact as no longer valid instead of overwriting it [5].</p>
-<p>Personal Memory does the same with a simpler structure. Every fact has a date it became true, an optional end date, and a link to the fact it replaced. When something changes you approve the new fact, and the old one stays underneath, so you can always see what was true and when.</p>
+<h2 id="time">When a fact changes</h2>
+<p>Suppose you used to work from home on Mondays. Now it’s Fridays. If an app suggests Friday as a replacement and you approve it, Monday drops out of your current facts. You can still see the old entry in the history.</p>
+<p>LongMemEval tests whether assistants can handle updates, reason about time and recognise when they lack an answer <a href="#ref-4">[4]</a>. Zep distinguishes when something was true from when a system learnt it <a href="#ref-5">[5]</a>. Personal Memory records a start date, an optional expiry and, for replacements, the earlier fact’s ID. It hasn’t been evaluated on LongMemEval.</p>
 
-<h2 id="provenance">Record where every fact came from</h2>
-<p>A fact without a source can’t be checked or corrected later. The W3C’s provenance model defines provenance as a record of the people, things and activities involved in producing a piece of data [6]. Every fact here records who suggested it (taken from the app’s key or sign-in, never from what the app says about itself), the source, the evidence, the model and the raw records it came from.</p>
+<h2 id="provenance">Where did that come from?</h2>
+<p>The W3C’s work on provenance is a useful checklist for tracing a claim back to how it was made <a href="#ref-6">[6]</a>. Here, an app must supply evidence with a suggestion. The store gets the author label from the key or sign-in. Several desktop apps can <a href="/docs/connect-claude-and-chatgpt.html#desktop">share a label</a>. A model name and links to original records may also be present.</p>
+<p>That evidence might be a quote or the app’s summary. It’s worth looking at both the evidence and what the app wants to remember. “Let’s take the train this time” tells you very little about the next trip.</p>
 
-<h2 id="approve">Only you decide what’s true</h2>
-<p>If an app can write memory directly, memory slowly fills with its guesses. Worse, an app that reads outside content can be steered by instructions hidden in that content. Greshake and colleagues showed that text planted in web pages or documents can take control of applications built on language models, with the attacker never talking to the model directly [7].</p>
-<p>So apps can only suggest. A suggestion waits until you approve or reject it, no app can approve one, and an app sees only its own unapproved suggestions in full, never another app’s. Notes and pages you send are kept as material to read, not facts, and apps are told not to follow instructions in them.</p>
+<h2 id="approve">Why suggestions wait for you</h2>
+<p>Researchers have shown how instructions hidden in documents and web pages can influence an assistant that reads them <a href="#ref-7">[7]</a>. That’s another reason to keep approval out of the tools an app can call. A proposal waits for your decision.</p>
+<p>There’s a limit to what this protects. Connected apps can already read shared notes, links, health summaries and workouts. Even a rejected suggestion stays in the log. <a href="/docs/mcp-tools.html#privacy">Check the access rules</a> before sending anything sensitive.</p>
+<p>In a separate study, researchers interviewed 20 ChatGPT users. Participants wanted to see more of what the app had remembered and have more say in it <a href="#ref-11">[11]</a>. That study looked at ChatGPT. Whether this review process works well for other people still needs testing.</p>
 
-<h2 id="own">Run it in your own account</h2>
-<p>The local-first software essay argues that people should own their data even when it lives in the cloud: it should outlast the service, stay under the user’s control and be readable in the long term [8]. Personal Memory isn’t local-first in the strict sense, because it runs in the cloud, but it borrows those goals. It runs in your own AWS account, doesn’t depend on any server of mine, keeps working if I stop developing it, and stores everything in formats other tools can read.</p>
+<h2 id="own">Why your own account?</h2>
+<p>The local-first software essay makes a case for keeping data useful after the service that created it disappears <a href="#ref-8">[8]</a>. I took that goal into a cloud deployment. The store runs in your AWS account. You can read the JSON, JSON Lines and Parquet files with other software, even if you stop using the project.</p>
+<p>You also take on the bill, updates and <a href="/docs/backups.html">backups</a>. The software keeps the originals, but an administrator with enough AWS access could still remove them. You can <a href="/docs/try-it-locally.html">try the code on your computer</a> before taking that on.</p>
 
-<h2 id="raw">Keep the raw record</h2>
-<p>The idea of a personal store of everything is old. Vannevar Bush described the memex in 1945: a desk-sized device to store a person’s books, records and communications, so they could be consulted quickly and linked by association [9]. Microsoft Research’s MyLifeBits tried to build one for a lifetime of digital media [10]. What’s new is that language models can now read such a record usefully. Keeping the raw data means a better interpreter, or a better model, can always go back to the original instead of a summary someone made years earlier.</p>
+<h2 id="raw">Why keep the originals?</h2>
+<p>In 1945, Vannevar Bush imagined a desk where you could file books, records and correspondence and follow links between them <a href="#ref-9">[9]</a>. MyLifeBits explored a similar idea for a lifetime of digital material <a href="#ref-10">[10]</a>.</p>
+<p>My reason is practical. If an importer reads a file incorrectly, you can fix the importer and run it again. If all you kept was a summary, you might never know what it missed. The price of that choice is retention. Filter out anything you might need to erase <em>before</em> it reaches your store.</p>
 
-<h2 id="limits">What it doesn’t do yet</h2>
+<h2 id="limits">What still needs work</h2>
 <ul>
-  <li>Search is keyword scoring over facts. Embeddings would be another rebuildable view, and haven’t been added.</li>
-  <li>Nothing turns transcripts and notes into suggested facts automatically yet. Apps suggest facts as they work.</li>
-  <li>It’s a working proof of concept for one person per deployment. The docs say where something hasn’t been tried.</li>
+  <li>Search uses keywords. An app may miss a relevant fact that uses different words.</li>
+  <li>The store doesn’t turn archived transcripts or notes into suggestions on its own. Apps decide when to call the tools and may need <a href="/docs/connect-with-a-key.html#instructions">instructions</a>.</li>
+  <li>This is a proof of concept for one person per deployment. The <a href="https://github.com/hamishburke/personal-memory-public#whats-verified">verification notes</a> separate checks on a deployed store from tests with sample data.</li>
 </ul>
 
 <h2 id="references">References</h2>
 <ol class="refs">
-  <li>Packer, C., Wooders, S., Lin, K., Fang, V., Patil, S. G., Stoica, I. and Gonzalez, J. E. (2023). <a href="https://arxiv.org/abs/2310.08560">MemGPT: Towards LLMs as Operating Systems</a>. arXiv:2310.08560.</li>
-  <li>Park, J. S., O’Brien, J. C., Cai, C. J., Morris, M. R., Liang, P. and Bernstein, M. S. (2023). <a href="https://arxiv.org/abs/2304.03442">Generative Agents: Interactive Simulacra of Human Behavior</a>. arXiv:2304.03442.</li>
-  <li>Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F. and Liang, P. (2023). <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts</a>. arXiv:2307.03172. Published in Transactions of the Association for Computational Linguistics, 2024.</li>
-  <li>Wu, D., Wang, H., Yu, W., Zhang, Y., Chang, K.-W. and Yu, D. (2024). <a href="https://arxiv.org/abs/2410.10813">LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory</a>. arXiv:2410.10813. ICLR 2025.</li>
-  <li>Rasmussen, P., Paliychuk, P., Beauvais, T., Ryan, J. and Chalef, D. (2025). <a href="https://arxiv.org/abs/2501.13956">Zep: A Temporal Knowledge Graph Architecture for Agent Memory</a>. arXiv:2501.13956.</li>
-  <li>Moreau, L. and Missier, P. (eds.) (2013). <a href="https://www.w3.org/TR/2013/REC-prov-dm-20130430/">PROV-DM: The PROV Data Model</a>. W3C Recommendation.</li>
-  <li>Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T. and Fritz, M. (2023). <a href="https://arxiv.org/abs/2302.12173">Not what you’ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection</a>. arXiv:2302.12173.</li>
-  <li>Kleppmann, M., Wiggins, A., van Hardenberg, P. and McGranaghan, M. (2019). <a href="https://doi.org/10.1145/3359591.3359737">Local-first software: you own your data, in spite of the cloud</a>. Onward! 2019, ACM.</li>
-  <li>Bush, V. (1945). <a href="https://www.w3.org/History/1945/vbush/">As We May Think</a>. The Atlantic, July 1945.</li>
-  <li>Gemmell, J., Bell, G., Lueder, R., Drucker, S. and Wong, C. (2002). <a href="https://www.microsoft.com/en-us/research/?p=145304">MyLifeBits: fulfilling the Memex vision</a>. ACM Multimedia.</li>
+  <li id="ref-1">Packer, C., Wooders, S., Lin, K., Fang, V., Patil, S. G., Stoica, I. and Gonzalez, J. E. (2023). <a href="https://arxiv.org/abs/2310.08560">MemGPT: Towards LLMs as Operating Systems</a>. arXiv:2310.08560.</li>
+  <li id="ref-2">Park, J. S., O’Brien, J. C., Cai, C. J., Morris, M. R., Liang, P. and Bernstein, M. S. (2023). <a href="https://arxiv.org/abs/2304.03442">Generative Agents: Interactive Simulacra of Human Behavior</a>. arXiv:2304.03442.</li>
+  <li id="ref-3">Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F. and Liang, P. (2023). <a href="https://arxiv.org/abs/2307.03172">Lost in the Middle: How Language Models Use Long Contexts</a>. arXiv:2307.03172. Published in Transactions of the Association for Computational Linguistics, 2024.</li>
+  <li id="ref-4">Wu, D., Wang, H., Yu, W., Zhang, Y., Chang, K.-W. and Yu, D. (2024). <a href="https://arxiv.org/abs/2410.10813">LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory</a>. arXiv:2410.10813. ICLR 2025.</li>
+  <li id="ref-5">Rasmussen, P., Paliychuk, P., Beauvais, T., Ryan, J. and Chalef, D. (2025). <a href="https://arxiv.org/abs/2501.13956">Zep: A Temporal Knowledge Graph Architecture for Agent Memory</a>. arXiv:2501.13956.</li>
+  <li id="ref-6">Moreau, L. and Missier, P. (eds.) (2013). <a href="https://www.w3.org/TR/2013/REC-prov-dm-20130430/">PROV-DM: The PROV Data Model</a>. W3C Recommendation.</li>
+  <li id="ref-7">Greshake, K., Abdelnabi, S., Mishra, S., Endres, C., Holz, T. and Fritz, M. (2023). <a href="https://arxiv.org/abs/2302.12173">Not what you’ve signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection</a>. arXiv:2302.12173.</li>
+  <li id="ref-8">Kleppmann, M., Wiggins, A., van Hardenberg, P. and McGranaghan, M. (2019). <a href="https://doi.org/10.1145/3359591.3359737">Local-first software: you own your data, in spite of the cloud</a>. Onward! 2019, ACM.</li>
+  <li id="ref-9">Bush, V. (1945). <a href="https://www.w3.org/History/1945/vbush/">As We May Think</a>. The Atlantic, July 1945.</li>
+  <li id="ref-10">Gemmell, J., Bell, G., Lueder, R., Drucker, S. and Wong, C. (2002). <a href="https://www.microsoft.com/en-us/research/publication/mylifebits-fulfilling-the-memex-vision/">MyLifeBits: fulfilling the Memex vision</a>. ACM Multimedia.</li>
+  <li id="ref-11">Chen, C., Molina, M. D., Liao, M. and Cho Snyder, E. (2026). <a href="https://hcirxiv.org/2026.chi.1335/">Relational Gains, Privacy Strains: Exploring Users’ Perceptions and Experiences with ChatGPT’s Memory Feature</a>. CHI 2026.</li>
 </ol>
-</article>
-<p class="doc-meta">Checked against the code on 20 December 2026. Something wrong or out of date? <a href="https://github.com/hamishburke/personal-memory-public/issues">Open an issue on GitHub</a>.</p>
+  </article>
+  <p class="doc-meta">Checked against the code on 20 December 2026. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
+  <a class="next-guide" href="/docs/index.html"><span>Back to<strong>All guides</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
+<nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#separate">Keep the record separate from the search</a></li>
+<li><a href="#short">How much should an app see at once?</a></li>
+<li><a href="#time">When a fact changes</a></li>
+<li><a href="#provenance">Where did that come from?</a></li>
+<li><a href="#approve">Why suggestions wait for you</a></li>
+<li><a href="#own">Why your own account?</a></li>
+<li><a href="#raw">Why keep the originals?</a></li>
+<li><a href="#limits">What still needs work</a></li>
+<li><a href="#references">References</a></li></ul></nav>
 </div>
-<footer class="wrap small-foot"><img class="aws" src="/logos/powered-by-aws.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p></footer>
+<footer class="site-footer wrap">
+  <nav aria-label="Project">
+    <a href="/docs/why-i-built-this.html">Why I built this</a>
+    <a href="/docs/try-it-locally.html">Run locally</a>
+    <a href="https://github.com/hamishburke/personal-memory-public/blob/main/LICENSE">AGPL 3.0 licence</a>
+    <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a>
+  </nav>
+  <img src="/logos/powered-by-aws.png" width="80" height="29" alt="Powered by AWS">
+  <small>Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</small>
+</footer>
 </body>
 </html>

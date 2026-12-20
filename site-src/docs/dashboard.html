@@ -1,12 +1,12 @@
 <!--
-{"title": "The dashboard", "pageTitle": "The Personal Memory dashboard", "description": "Your private control panel: facts waiting for you, connections and keys, source freshness, stored files and costs, a read-only query console and backups.", "group": "Look after your store", "order": 2, "updated": "2026-12-20"}
+{"title": "The dashboard", "pageTitle": "The Personal Memory dashboard", "description": "Use the dashboard to check facts, connections, sources, stored files and cost estimates. Run read-only queries and review the status of your backups.", "group": "Look after your store", "order": 2, "updated": "2026-12-20"}
 -->
 <p>The dashboard is where you look after your store: approve facts, see what’s connected and when each source last sent data, and look inside the data. It runs in one of two places.</p>
 <ul>
   <li><strong>On the web, behind Google sign-in.</strong> Setting <code>webOwner</code> deploys it into your own AWS account. See <a href="/docs/connect-claude-and-chatgpt.html#turn-on">Turn on Google sign-in</a>. A sign-in lasts 12 hours.</li>
   <li><strong>On your computer.</strong> <code>npm run dashboard</code> serves it at <code>http://127.0.0.1:8791</code>, using the AWS session you signed in with (<code>aws login</code>). It creates no AWS resources.</li>
 </ul>
-<p>It looks like this website on purpose. Pink always means something needs you.</p>
+<p>Look for waiting suggestions under <strong>Facts</strong>. Open one to compare the proposed wording with the evidence.</p>
 
 <h2 id="tabs">What each tab does</h2>
 <div class="scroll" tabindex="0" role="region" aria-label="Dashboard tabs"><table>
@@ -26,7 +26,7 @@
 <p>Approving, rejecting and removing a fact go through the same owner commands as the command line, so every change lands in the same history with the same record of who did it. The dashboard never writes to the database or storage directly.</p>
 
 <h2 id="query">The query console</h2>
-<p>Press <strong>Load query builder</strong>, then pick a dataset (<code>health_metrics</code> or <code>health_workouts</code>), what to add up, how to group it and a time range. The SQL it writes is shown underneath. <strong>SQL</strong> mode lets you write your own. Only <code>SELECT</code>, <code>WITH</code>, <code>SHOW</code> and <code>DESCRIBE</code> are allowed, and each query is capped at 1 GB scanned, about half a US cent.</p>
+<p>Press <strong>Load query builder</strong>, then pick a dataset (<code>health_metrics</code> or <code>health_workouts</code>), what to add up, how to group it and a time range. The SQL it writes is shown underneath. <strong>SQL</strong> mode lets you write your own. Only <code>SELECT</code>, <code>WITH</code>, <code>SHOW</code> and <code>DESCRIBE</code> are allowed, and the workgroup sets a scan limit of 1 GB per query. <a href="https://aws.amazon.com/athena/pricing/">Athena charges</a> depend on the region and how much data you scan.</p>
 
 <h2 id="reports">Backup and security reports</h2>
 <p>The backup card and the Security tab read from GitHub. On your computer they use the GitHub CLI (<code>gh</code>). On the web they use daily reports that your own private repositories send, signed by GitHub, with no stored GitHub key: set <code>githubRepo</code> and <code>githubRepoId</code> (and <code>backupRepo</code> and <code>backupRepoId</code>) in <code>deploy.config.json</code>, redeploy, and set the repository variable <code>PM_WEB_ORIGIN</code> in each repository. Both repositories must be private. See <a href="/docs/backups.html#dashboard">Backups</a>.</p>

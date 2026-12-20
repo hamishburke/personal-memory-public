@@ -8,3 +8,6 @@ deploy.config.json
 .claude/settings.local.json
 
 dashboard/dist/
+
+.agents/
+.impeccable/
