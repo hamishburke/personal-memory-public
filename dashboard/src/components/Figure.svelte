@@ -3,7 +3,7 @@
   const parts = $derived(value.split(' '));
 </script>
 <button class="figure" {onclick}>
-  <span>{label}</span><span class="mono" class:quiet={value === '0' || value === 'Unavailable'}>
+  <span>{label}</span><span class="value">
     {parts[0]}{#if parts[1]} <small>{parts[1]}</small>{/if}
   </span>
 </button>

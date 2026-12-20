@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up Personal Memory</title>
+<meta name="description" content="Run Personal Memory in your own AWS account. A coding assistant does the work, and asks before it creates anything.">
+<meta name="theme-color" content="#0E4634">
+<meta property="og:title" content="Set up Personal Memory">
+<meta property="og:description" content="Run Personal Memory in your own AWS account. A coding assistant does the work, and asks before it creates anything.">
+<meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:url" content="https://memory.hamishburke.com/setup.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://memory.hamishburke.com/setup.html">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script src="/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="slab" id="top">
+  <div class="inner">
+    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a><a href="https://github.com/hamishburke/personal-memory-public">Read the code on GitHub</a></div>
+    <div class="row end builder"><h1>Set it up in your own AWS account</h1><p class="lede">The software is free and AWS bills you directly. A coding assistant does the work, and asks before it creates anything.</p></div>
+  </div>
+</header>
+<main id="main" tabindex="-1" class="wrap">
+<ol class="tasks">
+  <li class="card task"><div class="task-head"><span class="dot">1</span><h2>Check you have these</h2></div>
+    <div class="task-body"><ul>
+      <li>An AWS account, in any region it can use. On AWS’s Free plan, the account closes after six months or when the credits run out, so move to the paid plan before you rely on it.</li>
+      <li>The AWS CLI, signed in with admin access and not as root.</li>
+      <li>Node 22 or newer, and a coding assistant that can run commands.</li>
+    </ul></div></li>
+  <li class="card task"><div class="task-head"><span class="dot">2</span><h2>Give your assistant this prompt</h2></div>
+    <div class="task-body"><p id="prompt" class="prompt">Set up Personal Memory in my AWS account. Clone https://github.com/hamishburke/personal-memory-public and follow its README. Check that I have Node 22 or newer and that I’m signed in to the AWS CLI with admin access, not as root. Show me what you’re about to create and wait for my OK, then create the tokens with --save so they never appear in this chat, deploy it with CDK and run the live check. Then walk me through turning on Google sign-in, and tell me the address to open and how to connect my apps myself.</p><button class="btn needs-js" type="button" data-copy="prompt" hidden>Copy prompt</button></div></li>
+  <li class="card task"><div class="task-head"><span class="dot">3</span><h2>Sign in and finish there</h2></div>
+    <div class="task-body"><p>Your assistant gives you the address of your own copy. Google sign-in takes a one-time setup, which the prompt covers. After that, Home walks you through connecting an app, bringing over what it already knows and approving your first facts.</p><p class="muted">You’ll get an email when something is waiting, if you gave an address for alerts.</p></div></li>
+</ol>
+<section class="section near stack" aria-labelledby="ways-h">
+  <div><h2 id="ways-h" class="mid">Three ways to run it</h2><p class="muted">Only the first is ready. The other two are planned, and neither has a price yet.</p></div>
+  <div class="scroll" tabindex="0" role="region" aria-labelledby="ways-h"><table class="plans">
+    <thead><tr><td></td><th scope="col" class="lit">Run it yourself</th><th scope="col">Your AWS, kept updated</th><th scope="col">Fully hosted</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Who holds the data</th><td class="lit">You</td><td class="soft">You</td><td class="soft">We do, on your behalf</td></tr>
+      <tr><th scope="row">Can we see it?</th><td class="lit">No, it never reaches us</td><td class="soft">No, we’d have no access to your account</td><td class="soft">We could, and every access would show in your log</td></tr>
+      <tr><th scope="row">Cost</th><td class="lit">What AWS charges you</td><td class="soft">Not decided, plus AWS</td><td class="soft">Not decided</td></tr>
+      <tr><th scope="row">Updates</th><td class="lit">You redeploy</td><td class="soft">Installed by an updater you control, which you can pause</td><td class="soft">Automatic</td></tr>
+      <tr><th scope="row">If you leave</th><td class="lit">Nothing to do</td><td class="soft">Turn off the updater and it keeps working</td><td class="soft">Export it all, then we delete our copy</td></tr>
+    </tbody></table></div>
+</section>
+</main>
+<footer class="wrap small-foot"><img class="aws" src="/logos/powered-by-aws.png" width="200" height="72" alt="Powered by AWS"><p>Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p></footer>
+</body>
+</html>

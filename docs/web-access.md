@@ -10,7 +10,7 @@ With the owner signed in, `node scripts/connect-google.mjs` on the Mac opens the
 
 Use `HostedMcpUrl` (WebOrigin + `/mcp`) with OAuth, automatic registration/DCR, not the original bearer URL. Claude: Settings → Connectors → Add custom connector. ChatGPT: Settings → Apps → Developer mode → create an app if available on your plan. When using predefined public clients, use `claude` or `chatgpt` with S256 PKCE, no secret. Exact redirects: `https://claude.ai/api/mcp/auth_callback` and `https://chatgpt.com/connector_platform_oauth_redirect` (issuer response parameter enabled). If the host shows a different redirect stop and check the integration rather than allowing wildcards. Authorise each separately. Test `get_context` before writing. Health summaries and session notes are available, but never owner decisions. Granting access lets a client read sensitive personal information. Disconnect unused apps.
 
-Choose the `import_memories` MCP prompt, or copy it from Overview → Connections & stack endpoints if the client only shows tools. The full import prompt opts into a preview of sensitive personal history, not automatic writes. Confirm the whole preview once or select items. Preserve dated changes, source-labelled conflicts and meaningful refinements without superseding current facts. The prompt cannot retrieve hidden host memory or run on install. Supply selected information or an export if needed. Read the preview before confirming. Even rejected proposals remain in the append-only log. Only approve facts in the owner UI. Never use a session note as a bulk import.
+Choose the `import_memories` MCP prompt, or copy it from **Connections** on the dashboard if the client only shows tools. The full import prompt opts into a preview of sensitive personal history, not automatic writes. Confirm the whole preview once or select items. Preserve dated changes, source-labelled conflicts and meaningful refinements without superseding current facts. The prompt cannot retrieve hidden host memory or run on install. Supply selected information or an export if needed. Read the preview before confirming. Even rejected proposals remain in the append-only log. Only approve facts in the owner UI. Never use a session note as a bulk import.
 
 ## Operations
 
@@ -18,7 +18,7 @@ Google login challenges live five minutes; authorisation codes expire in 90 seco
 
 ## Everyday personalisation
 
-Connect the MCP server and enable its read tools. Where the client supports MCP prompts, `personal_memory_guidance` provides optional personal instructions. Otherwise use **Overview → Copy personal instructions**. This is separate from migration and never imports a history. Start a fresh chat after refreshing tools. [Blind client checks](assistant-adoption.md) distinguish advertised behaviour from actual tool selection.
+Connect the MCP server and enable its read tools. Where the client supports MCP prompts, `personal_memory_guidance` provides optional personal instructions. Otherwise use **Connections → Copy personal instructions**. This is separate from migration and never imports a history. Start a fresh chat after refreshing tools. [Blind client checks](assistant-adoption.md) distinguish advertised behaviour from actual tool selection.
 
 ## Reviewing pending memory with Claude or ChatGPT
 

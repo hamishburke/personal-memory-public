@@ -140,17 +140,17 @@ export async function checkFreshness(
 export function formatReport(report: FreshnessReport): { subject: string; body: string } {
   const n = report.stale.length;
   const subject = n
-    ? `personal-memory: ${n} source${n === 1 ? '' : 's'} stale (${report.stale.join(', ')})`.slice(0, 99)
+    ? `Personal Memory: ${n} source${n === 1 ? '' : 's'} overdue (${report.stale.join(', ')})`.slice(0, 99)
     : report.pendingProposals > 0
-      ? `personal-memory: ${report.pendingProposals} proposal${report.pendingProposals === 1 ? '' : 's'} to review`.slice(0, 99)
-      : 'personal-memory: all sources fresh';
+      ? `Personal Memory: ${report.pendingProposals} fact${report.pendingProposals === 1 ? '' : 's'} waiting for you`.slice(0, 99)
+      : 'Personal Memory: every source is up to date';
   const lines = report.results.map((r) => {
     const when = r.newest === null ? 'nothing found in the look-back window' : `last at ${r.newest} (${r.ageHours} h ago, limit ${r.maxAgeHours} h)`;
-    return r.ok ? `${r.name}: ok, ${when}` : `${r.name}: STALE, ${when}\n  ${r.hint}`;
+    return r.ok ? `${r.name}: ok, ${when}` : `${r.name}: OVERDUE, ${when}\n  ${r.hint}`;
   });
   if (report.pendingProposals > 0) {
     lines.push(
-      `proposals: ${report.pendingProposals} waiting for review${report.reviewUrl ? ` — ${report.reviewUrl}` : ''}`,
+      `${report.pendingProposals} fact${report.pendingProposals === 1 ? '' : 's'} waiting for you${report.reviewUrl ? `: ${report.reviewUrl}` : ''}`,
     );
   }
   const body = [`Checked at ${report.checkedAt} (${report.timeZone}).`, '', ...lines, '', 'Sent by the daily freshness check in the PersonalMemory stack.'].join('\n');

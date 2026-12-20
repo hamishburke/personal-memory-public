@@ -13,9 +13,11 @@
     app.notice = '';
     try {
       await action(fact.id, act, reason.trim() || undefined);
-      app.notice = `Fact ${{ approve: 'approved', reject: 'rejected', retract: 'retracted' }[act]}.`;
+      app.notice = `Fact ${{ approve: 'approved', reject: 'rejected', retract: 'removed' }[act]}.`;
       if (app.expanded === fact.id) app.expanded = '';
       await refresh();
+      // The row has gone, so keep keyboard users at the top of what's left.
+      document.getElementById('page-heading')?.focus({ preventScroll: true });
     } catch { problem = 'Change not confirmed. Refresh and check the fact before trying again.'; }
     finally { app.saving = false; }
   }
@@ -28,15 +30,15 @@
     {:else if app.now - app.lastRead > 900000}
       <button onclick={async () => { pending = null; await refresh(); }}>Refresh before changing this fact</button>
     {:else if pending}
-      <span>{pending === 'approve' ? 'Make this fact available to agents?' : pending === 'reject' ? 'Reject this proposal? It will stay in the history.' : 'Remove this fact from active memory? Its history will remain.'}</span>
-      {#if pending !== 'approve'}<input bind:value={reason} aria-label="Optional reason" placeholder="Optional reason" />{/if}
+      <span>{pending === 'reject' ? 'Reject it? It stays in the history.' : 'Remove it? Apps stop seeing it, and its history stays.'}</span>
+      <input bind:value={reason} aria-label="Reason, optional" placeholder="Reason, optional" />
       <button onclick={() => { pending = null; reason = ''; }}>Cancel</button>
-      <button class={pending === 'approve' ? 'primary' : 'danger'} onclick={() => pending && submit(pending)}>Confirm {pending}</button>
+      <button class="danger" onclick={() => pending && submit(pending)}>{pending === 'reject' ? 'Reject' : 'Remove'}</button>
     {:else if fact.status === 'proposed'}
-      <button class="primary" onclick={() => pending = 'approve'}>Approve</button>
       <button onclick={() => pending = 'reject'}>Reject</button>
+      <button class="primary" onclick={() => submit('approve')}>Approve</button>
     {:else}
-      <button onclick={() => pending = 'retract'}>Retract</button>
+      <button onclick={() => pending = 'retract'}>Remove</button>
     {/if}
   </fieldset>
 {/if}

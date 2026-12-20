@@ -19,16 +19,19 @@ Bookmark a tab using its hash. Filters and drafts stay in memory, not in the URL
 
 ## What each tab does
 
-| Tab | What it reads |
+| Tab | What it shows |
 |---|---|
-| **Overview** | Source ages and limits, backup recency, facts, review queue, Lambda errors and links to configuration. Storage loads on demand. |
-| **Lambdas** | Each `PersonalMemory` function: state, runtime, memory, and invocations / errors / average duration over the last 24h (CloudWatch). |
-| **Storage & uploads** | Objects, bytes and an **estimated monthly storage cost** per top-level prefix (`raw/`, `facts/`, `series/`), plus the 30 newest objects. Cost uses the S3 Standard list price for ap-southeast-6 ($0.0262/GB-month); listing is capped at 50k keys. |
-| **Facts & graph** | All facts, filterable by status/category/text. Approve / reject a proposal or retract an active fact. The graph arranges facts by category in rows, with supersede links between them. |
-| **Athena** | A Logs-Insights-style console: a visual **Builder** (dataset, aggregate, measure, group by, filter, order, limit, time range) that writes the SQL for you, a **SQL** mode for raw queries, and results as a table or an interactive chart (bar, line, area, pie, scatter — hover for values, click to pin). **Copy CSV** copies the current result set. Only `SELECT` / `WITH` / `SHOW` / `DESCRIBE` are allowed. |
-| **Security** | Dependabot alerts (open count, severity, package, fixed-in version, and a link to the fixing PR where one exists) plus a local `npm audit`. Local audits need the source checkout. |
+| **Home** | Facts waiting for you, what's connected, the latest approved facts, overdue sources, the backup and errors. An empty store shows the first steps instead. |
+| **Facts** | All facts, by state, category or text. Approve or reject one that's waiting, or remove an approved one. The graph arranges facts by category in rows, with links between a fact and the one it replaced. |
+| **Connections** | The address for your apps, the prompts that go with it, each source's age and limit, and the labels of your keys. |
+| **System → Functions** | Each `PersonalMemory` function: state, runtime, memory, and runs / errors / average duration over the last 24h (CloudWatch). Also the stack's addresses. |
+| **System → Stored files** | Objects, bytes and an **estimated monthly storage cost** per top-level prefix (`raw/`, `facts/`, `series/`), plus the 30 newest objects. Cost uses the S3 Standard list price for ap-southeast-6 ($0.0262/GB-month); listing is capped at 50k keys. |
+| **System → Query** | A Logs-Insights-style console for Athena: a visual **Builder** (dataset, aggregate, measure, group by, filter, order, limit, time range) that writes the SQL for you, a **SQL** mode for raw queries, and results as a table or an interactive chart (bar, line, area, pie, scatter: hover for values, click to pin). **Copy CSV** copies the current result set. Only `SELECT` / `WITH` / `SHOW` / `DESCRIBE` are allowed. |
+| **System → Security** | Dependabot alerts (open count, severity, package, fixed-in version, and a link to the fixing PR where one exists) plus a local `npm audit`. Local audits need the source checkout. |
 
-### Athena tab
+It looks like the website and the sign-in page on purpose. Pink always means something needs you. The words for a fact's state come from `src/core/words.ts`.
+
+### Query
 
 - **Load query builder** explicitly starts schema discovery. Pick a dataset (`health_metrics` or `health_workouts`),
   an aggregate (`sum`/`avg`/`min`/`max`/`count`), a measure, a group-by, an optional
@@ -45,7 +48,7 @@ Bookmark a tab using its hash. Filters and drafts stay in memory, not in the URL
   (e.g. `pm_deploy_check`, written by `live-check --write`) are hidden from the builder so
   test data does not pollute the pickers.
 
-### Security tab
+### Security
 
 - **Dependabot alerts** come from the GitHub API (`gh api …/dependabot/alerts`); each row
   links to the open Dependabot PR that fixes it when one exists, otherwise to the alert.

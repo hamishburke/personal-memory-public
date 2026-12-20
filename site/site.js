@@ -7,11 +7,10 @@ for (const button of document.querySelectorAll('[data-decide]')) {
     const row = button.closest('li');
     const fact = row.querySelector('.fact');
     const approved = button.dataset.decide === 'approve';
-    fact.classList.toggle('pencil', !approved);
-    fact.classList.add(approved ? 'ink' : 'struck');
     row.querySelector('.note').textContent = approved
       ? 'Approved by you'
       : 'Rejected by you. Apps won’t see it as a fact.';
+    row.classList.toggle('rejected', !approved);
     row.removeAttribute('data-open');
     // Move focus before the pressed button goes, so keyboard users keep their place.
     fact.focus({ preventScroll: true });
@@ -21,14 +20,26 @@ for (const button of document.querySelectorAll('[data-decide]')) {
   });
 }
 
-$('copy-prompt').addEventListener('click', async ({ currentTarget: button }) => {
-  const label = 'Copy prompt';
-  try {
-    await navigator.clipboard.writeText($('prompt').textContent);
-    button.textContent = 'Copied';
-  } catch {
-    getSelection().selectAllChildren($('prompt'));
-    button.textContent = 'Selected: press copy';
-  }
-  setTimeout(() => { button.textContent = label; }, 2000);
-});
+for (const tab of document.querySelectorAll('[data-example]')) {
+  tab.addEventListener('click', () => {
+    for (const other of document.querySelectorAll('[data-example]')) {
+      other.setAttribute('aria-pressed', String(other === tab));
+      $(`example-${other.dataset.example}`).hidden = other !== tab;
+    }
+    $('copy-example').dataset.copy = `example-${tab.dataset.example}`;
+  });
+}
+
+for (const button of document.querySelectorAll('[data-copy]')) {
+  button.addEventListener('click', async () => {
+    const source = $(button.dataset.copy);
+    try {
+      await navigator.clipboard.writeText(source.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      getSelection().selectAllChildren(source);
+      button.textContent = 'Selected: press copy';
+    }
+    setTimeout(() => { button.textContent = 'Copy prompt'; }, 2000);
+  });
+}

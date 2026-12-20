@@ -109,7 +109,7 @@ describe('reviewing proposals', () => {
     const html = await res.text();
     expect(html).toContain('Alex drinks two coffees before noon.');
     expect(html).toContain('Evidence for it.');
-    expect(html).toContain('preferences');
+    expect(html).toContain('Preferences');
     await localDeps(root).facts.reject(fact.id);
   });
 
@@ -209,7 +209,7 @@ it('explains disputed approval before an owner acts', async () => {
   const cookie = await signIn();
   const html = await (await fetch(`${url}/`, {headers:{cookie}})).text();
   expect(html).toContain('import:demo');
-  expect(html).toContain('does not grant authority');
+  expect(html).toContain('approving it gives no app permission to act');
   expect(html).toContain('sensitive');
   expect(html).toContain('withholds both');
   expect(html).toContain(a.id);

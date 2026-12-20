@@ -232,7 +232,7 @@ npm run pm -- tokens rotate iphone --scope ingest --save   # then see docs/runbo
 
 The owner approves facts in a browser on the phone, at the `ReviewUrl` output (`npm run pm -- outputs`). It is never an MCP tool and no agent token opens it. Where it goes depends on whether you set up [Google sign-in](docs/web-access.md):
 
-- **With Google sign-in (`webOwner`):** `ReviewUrl` is the dashboard. **Overview → Review queue** lists every pending proposal with its evidence and an Approve and a Reject button. The token review page below isn't deployed.
+- **With Google sign-in (`webOwner`):** `ReviewUrl` is the dashboard. **Home** shows the facts waiting for you, with who suggested each one and why, and an Approve and a Reject button. The token review page below isn't deployed.
 - **Without it:** `ReviewUrl` is a small token review page on its own API, with its own throttle. Make a `phone` token (`npm run pm -- tokens new phone --scope owner --save`, or skip it if you made one when you deployed), copy it from `~/.config/personal-memory/tokens.json` into your password manager, then deploy. Paste it once on the page and the browser keeps a signed session cookie for seven days. The page has no JavaScript, no external assets and a strict content-security policy, and every proposal is HTML-escaped before it is shown.
 
 **Add to Home Screen** in Safari makes either one tap from then on. The daily check emails you when proposals are waiting, with `ReviewUrl` in the message. You can also approve from the CLI (`npm run pm -- facts approve --all`), and `npm run pm -- facts approve --all --dry-run` shows what it would do first.
