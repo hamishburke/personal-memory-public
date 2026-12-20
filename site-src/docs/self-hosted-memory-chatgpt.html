@@ -1,0 +1,13 @@
+<!--
+{"title": "Can I self-host memory for ChatGPT?", "pageTitle": "Can I self-host memory for ChatGPT?", "description": "Host a separate memory server in your AWS account and let ChatGPT query it over MCP. Check connector access, data boundaries and approval before importing.", "group": "Connect your apps", "order": 1.2, "updated": "2026-12-21"}
+-->
+<p>You can host an external store that ChatGPT queries through a custom MCP connection. ChatGPT itself still runs at OpenAI, and this setup doesn’t move its built-in memories or chat history into your account.</p>
+<h2 id="requirements">What do I need before deploying?</h2>
+<p>Check <a href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt">OpenAI’s current plan and workspace requirements</a> on the account you intend to use. If you can’t add a custom server or call write tools, resolve that first. A local stdio command won’t give ChatGPT on the web a remote endpoint.</p>
+<h2 id="first-read">Make a read-only check first</h2>
+<ol><li><a href="/setup.html">Set up Personal Memory</a> and enable <a href="/docs/connect-claude-and-chatgpt.html#turn-on">Google sign-in</a>.</li>
+<li>Use <code>HostedMcpUrl</code> in the <a href="/docs/connect-claude-and-chatgpt.html#chatgpt">ChatGPT connector</a>. Keep your owner key and AWS credentials out of ChatGPT.</li>
+<li>Ask “Use get_context and tell me how many facts came back. Don’t save anything.” Check the tool activity. An empty result on a fresh store is expected.</li></ol>
+<h2 id="import">Do I have to copy my history?</h2>
+<p>No. Start with a single preference. If you need more, <a href="/docs/import-memories.html">preview an import</a>. An app may only see part of its own history. Review the wording before sending proposals because even rejected suggestions stay in the archive.</p>
+<p>Self-hosting controls the store. OpenAI can receive what ChatGPT reads. Check <a href="/docs/ai-memory-privacy.html">the access table</a> before adding notes or health data. To check another assistant against the same record, <a href="/docs/shared-ai-memory.html#try">compare the fact IDs</a>.</p>

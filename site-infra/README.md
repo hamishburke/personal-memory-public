@@ -57,3 +57,17 @@ Record the publication date. The website workflow publishes the HTML. The redire
 | Can an MCP client read my notes before I approve a fact? | `/docs/ai-memory-privacy.html` |
 | How can I query Apple Health or Health Connect data through MCP? | `/docs/health-data-mcp.html` |
 | How can I test an MCP memory server locally without AWS? | `/docs/try-it-locally.html` |
+
+## Add Search Console and Bing to the private report
+
+Create the ignored folder with `mkdir -p .data/discovery`. Export the daily chart for this website only, covering at least the last 56 complete dates for the default comparison. In Google Search Console choose a CSV export, unzip it and use the daily chart file. Keep just one row per date, in YYYY-MM-DD format. Use the English column names below. Additional columns are ignored. Rename a provider’s headers if needed. A table grouped by query or URL cannot substitute for the daily chart.
+
+| Local path | Columns |
+|---|---|
+| `.data/discovery/google.csv` | Date,Clicks,Impressions |
+| `.data/discovery/google-ai.csv` | Date,Clicks,Impressions from the AI features report, if available |
+| `.data/discovery/bing-ai.csv` | Date,Citations from [Bing Webmaster Tools](https://www.bing.com/webmasters/) daily AI reporting |
+
+All three files are optional. Replace a file to refresh its data. Run `npm run site:analytics` for a combined report. To work without AWS, run `npm run site:analytics -- --exports-only` and open `.data/site-visibility.html`. Append `7` to compare two weeks. Missing days stay missing. Click-through rates divide total clicks by total impressions. Providers may use different day boundaries and report with a delay. Never add overlapping Google totals or interpret Bing citations as visits.
+
+Keep exports and generated reports out of the public site. No Google credentials, API keys or raw queries are required.

@@ -1,0 +1,13 @@
+<!--
+{"title": "Build a personal AI knowledge base from your own notes", "pageTitle": "Build a personal AI knowledge base from your own notes", "description": "Start with a few Markdown files, test a lookup and decide which details should become lasting preferences. Keep private folders outside the import.", "group": "Bring data in", "order": 4.5, "updated": "2026-12-21"}
+-->
+<p>Start with one question you regularly answer by reopening a document. For example, “What did I decide about the layout of my workshop?” A short design note can answer that question without turning every sentence into a permanent fact.</p>
+<h2 id="pick">Choose the smallest useful collection</h2>
+<p>Create a separate folder for notes you are comfortable sharing with every connected client. In a test note write a distinctive phrase, such as “blue cabinet beside the workbench”. Keep credentials, private journals and other people’s information outside it. An earlier version remains stored if you edit or delete a file later.</p>
+<h2 id="check">Test the round trip</h2>
+<ol><li>Follow the <a href="/docs/notes-folder.html">folder importer guide</a> and inspect the dry run. No records are saved by the dry run.</li>
+<li>Once you accept permanent storage, send the selected folder. In a connected app, ask for <code>search_captures</code> with “blue cabinet”. Check the excerpt and item ID.</li>
+<li>Ask a question the note can’t answer, such as the cabinet’s width. Check that the assistant says it lacks evidence.</li></ol>
+<h2 id="scale">What happens as my notes grow?</h2>
+<p>Keyword searches cover the newest 300 shared items across sources. Earlier items can still be read by ID. If you need full-text search across thousands of old notes, keep your existing notes index. Use this store for the subset you want assistants to consult.</p>
+<p>For a standing preference, ask the app to propose a short statement and <a href="/docs/review-facts.html">review it separately</a>. Keep the original reasoning in the note. A note never needs fact approval to be readable.</p>

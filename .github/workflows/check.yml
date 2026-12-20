@@ -33,3 +33,5 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run check
+      - run: npm run benchmark:memory
+      - run: npm run build:mcp

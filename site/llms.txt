@@ -10,6 +10,7 @@
 ## Get started
 
 - [How can Claude and ChatGPT share memory?](https://memory.hamishburke.com/docs/shared-ai-memory.html): Connect both apps to one Personal Memory server. Each can look up facts you approve, while its built-in memory and chat history stay separate.
+- [What is an MCP memory server?](https://memory.hamishburke.com/docs/mcp-memory-server.html): Follow a single preference from a chat to storage and back. Learn how MCP tools differ from built-in memory, a transcript archive and a notes search.
 - [What can an AI app read from self-hosted memory?](https://memory.hamishburke.com/docs/ai-memory-privacy.html): Your AWS account holds the records. Connected apps can send retrieved information to their providers. Only facts go through the approval queue.
 - [Set up Personal Memory in your AWS account](https://memory.hamishburke.com/docs/set-up.html): Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.
 - [Try it on your own computer](https://memory.hamishburke.com/docs/try-it-locally.html): Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.
@@ -18,6 +19,8 @@
 ## Connect your apps
 
 - [Connect Claude, ChatGPT and other apps with Google sign-in](https://memory.hamishburke.com/docs/connect-claude-and-chatgpt.html): Set up Google sign-in in your AWS account and connect an app through OAuth. Check your plan, the return address and a read-only tool call.
+- [How to give Claude persistent memory with MCP](https://memory.hamishburke.com/docs/persistent-memory-claude.html): Choose between a local Claude Code connection and a remote Claude connector. Test a preference in a fresh conversation and inspect the tool result.
+- [Can I self-host memory for ChatGPT?](https://memory.hamishburke.com/docs/self-hosted-memory-chatgpt.html): Host a separate memory server in your AWS account and let ChatGPT query it over MCP. Check connector access, data boundaries and approval before importing.
 - [Connect an MCP app with a key](https://memory.hamishburke.com/docs/connect-with-a-key.html): Create an app key and test a remote MCP connection using an Authorization header. Try a Claude Code example and prompt your app to look things up.
 - [Bring over what an AI app already remembers](https://memory.hamishburke.com/docs/import-memories.html): Use the import_memories prompt to move what Claude, ChatGPT or another app already knows about you into Personal Memory as suggestions you approve one by one.
 - [What connected apps can do](https://memory.hamishburke.com/docs/mcp-tools.html): See which facts, notes, workouts and health summaries an app can read through MCP, what it can write, and which decisions need your approval.
@@ -29,6 +32,7 @@
 - [Send Apple Health data with Health Auto Export](https://memory.hamishburke.com/docs/health-auto-export.html): Use Health Auto Export’s REST API automation to post Apple Health metrics and workouts to the HealthIngestUrl, including big backfills in batches.
 - [Send Android health data with Health Connect](https://memory.hamishburke.com/docs/health-connect.html): Use the free Health Connect Webhook app to send steps, sleep, heart rate, body measurements and workouts from Samsung Health, Fitbit and other Android apps.
 - [Send readings and workouts from anything](https://memory.hamishburke.com/docs/readings-and-workouts.html): Any device, app or script that can make a web request can post health readings and workouts to Personal Memory in one simple JSON shape, with a dry run first.
+- [Build a personal AI knowledge base from your own notes](https://memory.hamishburke.com/docs/personal-knowledge-base.html): Start with a few Markdown files, test a lookup and decide which details should become lasting preferences. Keep private folders outside the import.
 - [Sync an Obsidian vault, journal or notes folder](https://memory.hamishburke.com/docs/notes-folder.html): Send new and changed Markdown or text notes from an Obsidian vault, journal export or any folder to your store with push-folder.mjs, on a schedule.
 - [Save notes and links from your phone](https://memory.hamishburke.com/docs/share-sheet.html): Set up an iPhone share-sheet Shortcut or an Android app such as HTTP Shortcuts to send notes, links, pages and journal entries to your store’s capture route.
 - [Save conversations from coding assistants](https://memory.hamishburke.com/docs/coding-sessions.html): Keep every Claude Code session with a SessionEnd hook, skip work folders, and send other coding assistants’ sessions with push-transcript.mjs.
@@ -41,6 +45,13 @@
 - [Alerts and freshness checks](https://memory.hamishburke.com/docs/alerts.html): Get an email when a source goes quiet, facts are waiting, something fails or spending passes your limit. Choose which daily checks run with freshnessChecks.
 - [Backups and a second copy](https://memory.hamishburke.com/docs/backups.html): How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.
 - [Troubleshooting](https://memory.hamishburke.com/docs/troubleshooting.html): Fixes for common problems: 401 and 413 errors, skipped samples, Google sign-in, apps that ignore your memory, missing health data and unwanted alerts.
+
+## Compare and evaluate
+
+- [Which open-source AI memory tool fits your project?](https://memory.hamishburke.com/docs/open-source-ai-memory.html): Compare a local knowledge graph, a library for your own app and a shared MCP server. Choose by who writes a memory and how you correct it.
+- [Personal Memory vs Mem0 vs Zep and Graphiti](https://memory.hamishburke.com/docs/mem0-zep.html): Choose between a personal MCP store, a memory library and a temporal graph. See who runs each system and what you would need to build yourself.
+- [How often does Personal Memory find the right fact?](https://memory.hamishburke.com/docs/recall-benchmark.html): Two local MCP clients, ten synthetic records and 18 searches. See the cases that worked, the three that missed and how to repeat the test.
+- [How much does self-hosted AI memory cost on AWS?](https://memory.hamishburke.com/docs/aws-cost.html): Separate the encryption key, storage, requests and optional backups. Estimate a month of Personal Memory usage and check the result against your bill.
 
 ## About
 

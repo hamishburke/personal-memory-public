@@ -45,11 +45,14 @@
 <a class="doc-home" href="/docs/index.html"><svg class="icon" aria-hidden="true"><use href="/icons.svg#book"/></svg> All guides</a>
 <button class="guide-toggle" aria-controls="guide-list" aria-expanded="false" hidden>Browse guides <svg class="icon" aria-hidden="true"><use href="/icons.svg#down"/></svg></button>
 <div id="guide-list"><h2>Get started</h2><ul><li><a href="/docs/shared-ai-memory.html">How can Claude and ChatGPT share memory?</a></li>
+<li><a href="/docs/mcp-memory-server.html">What is an MCP memory server?</a></li>
 <li><a href="/docs/ai-memory-privacy.html">What can an AI app read from self-hosted memory?</a></li>
 <li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li>
 <li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li>
 <li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
 <h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li>
+<li><a href="/docs/persistent-memory-claude.html">How to give Claude persistent memory with MCP</a></li>
+<li><a href="/docs/self-hosted-memory-chatgpt.html">Can I self-host memory for ChatGPT?</a></li>
 <li><a href="/docs/connect-with-a-key.html">Connect an MCP app with a key</a></li>
 <li><a href="/docs/import-memories.html" aria-current="page">Bring over what an AI app already remembers</a></li>
 <li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
@@ -58,6 +61,7 @@
 <li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li>
 <li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li>
 <li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li>
+<li><a href="/docs/personal-knowledge-base.html">Build a personal AI knowledge base from your own notes</a></li>
 <li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li>
 <li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li>
 <li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li>
@@ -67,6 +71,10 @@
 <li><a href="/docs/alerts.html">Alerts and freshness checks</a></li>
 <li><a href="/docs/backups.html">Backups and a second copy</a></li>
 <li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>Compare and evaluate</h2><ul><li><a href="/docs/open-source-ai-memory.html">Which open-source AI memory tool fits your project?</a></li>
+<li><a href="/docs/mem0-zep.html">Personal Memory vs Mem0 vs Zep and Graphiti</a></li>
+<li><a href="/docs/recall-benchmark.html">How often does Personal Memory find the right fact?</a></li>
+<li><a href="/docs/aws-cost.html">How much does self-hosted AI memory cost on AWS?</a></li></ul>
 <h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul></div>
 </nav>
 <main id="main" tabindex="-1" class="doc">
@@ -78,6 +86,9 @@
   <article>
 <p>The import prompt asks an app to suggest facts from what it can actually see. Check the preview before anything is sent. Suggestions stay in the store even if you reject them. Only approved facts enter current use.</p>
 <p>If you plan to keep using both apps, <a href="/docs/shared-ai-memory.html#compare">compare importing a copy with sharing one store</a> before you start.</p>
+
+<h2 id="trial">How do I migrate without copying everything?</h2>
+<p>Start with one category. Try “Preview only my writing preferences. Exclude names, personal history and client details. Show me the evidence for each suggestion and wait before sending anything.” Remove details from the evidence as well as the statement. Approve a single item, then <a href="/docs/shared-ai-memory.html#try">check its ID in the second app</a> before importing more.</p>
 
 <h2 id="steps">Import from an app</h2>
 <ol>
@@ -104,7 +115,8 @@
   <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
   <a class="next-guide" href="/docs/mcp-tools.html"><span>Next guide<strong>What connected apps can do</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
-<nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#steps">Import from an app</a></li>
+<nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#trial">How do I migrate without copying everything?</a></li>
+<li><a href="#steps">Import from an app</a></li>
 <li><a href="#what">What the prompt asks for</a></li></ul></nav>
 </div>
 <footer class="site-footer wrap">

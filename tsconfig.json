@@ -13,5 +13,5 @@
     "allowImportingTsExtensions": true,
     "types": ["node"]
   },
-  "include": ["src", "infra", "test", "hooks", "scripts", "vitest.config.ts"]
+  "include": ["src", "infra", "test", "hooks", "scripts", "distribution/entry.ts", "vitest.config.ts"]
 }

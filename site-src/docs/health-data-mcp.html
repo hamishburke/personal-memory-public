@@ -1,7 +1,10 @@
 <!--
-{"title":"How do I ask an AI app about my steps and sleep?","pageTitle":"Query Apple Health and Android Health Connect data with MCP","description":"Send readings from your phone to Personal Memory, then use MCP to check daily steps, sleep by night and individual workouts in a connected AI app.","group":"Bring data in","order":0,"updated":"2026-12-21"}
+{"title":"How do I ask an AI app about my steps and sleep?","pageTitle":"Ask ChatGPT about Apple Health or Android Health Connect via MCP","description":"Send readings from your phone to Personal Memory, then use MCP to check daily steps, sleep by night and individual workouts in a connected AI app.","group":"Bring data in","order":0,"updated":"2026-12-21"}
 -->
 <p>Your phone sends readings to your own AWS account. A connected assistant queries that copy through Personal Memory. It can’t open the health database on your phone, so its answer can only be as recent as the last successful upload.</p>
+
+<h2 id="chatgpt">How do I connect Apple Health to ChatGPT?</h2>
+<p>First check that your ChatGPT account can <a href="/docs/self-hosted-memory-chatgpt.html#requirements">connect to a custom MCP server</a>. Then use an iPhone Shortcut to send only the metrics you want to keep to your AWS store. Connect ChatGPT to the store with <code>HostedMcpUrl</code>. The phone’s ingest key stays on the phone. ChatGPT receives the results it queries, which can include individual workouts.</p>
 
 <h2 id="source">How do I get readings into the store?</h2>
 <ul>

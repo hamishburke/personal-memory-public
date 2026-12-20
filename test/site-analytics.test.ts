@@ -1,6 +1,8 @@
+import { tempDir } from './helpers.ts';
+import { daily, discovery } from '../scripts/discovery.ts';
 import { expect, test } from 'vitest';
 import { day, ingest, report } from '../scripts/site-metrics.ts';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 test('separates browser referrals, crawlers and actions without exposing logged data', () => {
@@ -68,4 +70,18 @@ test('compares search and AI visits by canonical sitemap path without disclosing
   const html = report(days);
   expect(html).toContain('/docs/set-up.html</th><td>1</td><td><b>1</b></td><td>0</td><td><b>1</b></td><td>1</td><td><b>2</b></td>');
   expect(html).not.toContain('private-example');
+});
+
+
+test('keeps missing days distinct from zero and calculates CTR from totals', () => {
+  const dir = tempDir();
+  writeFileSync(dir + '/google.csv', '\uFEFFDate,Clicks,Impressions,CTR\r\n2026-01-04,2,"1,000",0.2%\r\n2026-01-03,1,200,0.5%\r\n2026-01-02,0,0,0%');
+  writeFileSync(dir + '/bing-ai.csv', 'Date,Citations,URL\n2026-01-03,9,<private>');
+  const html = discovery(['2026-01-01','2026-01-02','2026-01-03','2026-01-04'],dir);
+  expect(html).toContain('0.25%');
+  expect(html).toContain('Partial coverage');
+  expect(html).toContain('Citations</th><td>—</td><td>9</td>');
+  expect(html).not.toContain('<private>');
+  for (const input of ['2026-02-30,1', '2026-01-01,-2', '2026-01-01,0\n2026-01-01,4'])
+    expect(() => daily('Date,Clicks\n' + input, ['Clicks'])).toThrow();
 });

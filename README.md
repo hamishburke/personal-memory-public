@@ -1,14 +1,44 @@
-# personal-memory
+# Personal Memory
 
-[Personal Memory website](https://memory.hamishburke.com/) · [Share memory across AI apps](https://memory.hamishburke.com/docs/shared-ai-memory.html) · [Setup and guides](https://memory.hamishburke.com/docs/index.html)
+An open-source MCP server for one person to share memory across AI apps. Try it locally with Node.js or run it in your own AWS account.
 
-[Returning after a long break? Open the dashboard and check the archive.](docs/return.md)
+[Try the interactive example](https://memory.hamishburke.com/#how-it-works) · [Connect Claude and ChatGPT](https://memory.hamishburke.com/docs/shared-ai-memory.html) · [Setup guide](https://memory.hamishburke.com/setup.html) · [Compare memory tools](https://memory.hamishburke.com/docs/open-source-ai-memory.html)
 
-A personal memory that's yours to keep: one store, in your own AWS account, for the raw record of your life (health data, notes, transcripts). Apps can read it over MCP, an open standard, but it doesn't depend on any of them. It keeps that record forever, and builds a small set of facts about you on top of it that you approve.
+![Interactive example showing a proposed work-from-home preference and the owner’s Approve and Reject buttons](docs/images/example.png)
 
-It isn't tied to one setup. Any phone or none, any AI app that supports MCP, and anything you can get out as text or a file: health readings, journal entries, notes, an Obsidian vault, conversations. The examples below use the developer's own setup (an iPhone, Claude and Claude Code). [docs/apps.md](docs/apps.md) and [docs/phones.md](docs/phones.md) cover the others, and the [setup skill](.claude/skills/setup/SKILL.md) asks a coding assistant to fit the install to yours.
+Tell one app to include station names in your rail itineraries. It can suggest that preference through `propose_fact`. You review it. Once you approve it, another connected app can find the same fact ID with `search_memory`. Each app decides when to use its tools.
 
-**Status:** a working proof of concept, built for one person per deployment. You run it in your own AWS account, and AWS bills you directly. See [what's verified](#whats-verified).
+## Try it in a temporary folder
+
+Use Node.js 22 or newer. No AWS account, model subscription or personal records are needed for this demo.
+
+```sh
+git clone https://github.com/hamishburke/personal-memory-public
+cd personal-memory-public
+npm ci
+npm run benchmark:memory
+```
+
+Two MCP clients use ten synthetic records. The command prints the expected and actual matches for 18 searches and removes its temporary store. The [published run](https://memory.hamishburke.com/docs/recall-benchmark.html) found nine of twelve target records and correctly returned nothing in six other cases. Try changing “bicycle” to “cycling” to see where keyword retrieval falls short.
+
+| I want to… | Start here |
+|---|---|
+| Connect a desktop app without AWS | [Run locally](#run-it-locally) |
+| Use the same store from several devices | [AWS setup](#deploy-to-aws) and [costs](https://memory.hamishburke.com/docs/aws-cost.html) |
+| Bring in my own records | [Notes and Obsidian](https://memory.hamishburke.com/docs/notes-folder.html) or [Apple Health and Android](https://memory.hamishburke.com/docs/health-data-mcp.html) |
+| Check the evidence | [What’s verified](#whats-verified) and [retrieval tests](docs/recall.md) |
+| Return after a long break | [Open the dashboard and check the archive](docs/return.md) |
+
+**Before you connect an app**, read the [access guide](https://memory.hamishburke.com/docs/ai-memory-privacy.html). Approval applies to facts. Apps can also retrieve shared notes, health summaries and individual workouts. Local clients can access individual readings. Retrieved information may reach the app provider. Raw uploads and fact history, including rejected suggestions, are retained permanently.
+
+<details>
+<summary>See the permissions example</summary>
+
+![Public site example comparing owner, app and source permissions](docs/images/access.png)
+
+</details>
+
+**Status** — working proof of concept for one person per deployment. The examples use the developer’s iPhone, Claude and Claude Code. See [other apps](docs/apps.md), [other phones](docs/phones.md) and the [setup skill](.claude/skills/setup/SKILL.md) for alternatives.
 
 ![Architecture: an iPhone Shortcut, a Claude Code hook and MCP clients call an API Gateway in your AWS account, which routes to an ingest Lambda and an MCP Lambda backed by S3, DynamoDB and Athena](docs/architecture.svg)
 

@@ -89,7 +89,7 @@ export function ingest(days: Days, log: string) {
   }
 }
 
-export function report(days: Days) {
+export function report(days: Days, visibility = '', exportsOnly = false) {
   const dates = [...days.keys()];
   const previous = dates.slice(0, dates.length / 2);
   const current = dates.slice(previous.length);
@@ -117,7 +117,7 @@ export function report(days: Days) {
   const metrics = Object.keys(labels) as (keyof typeof labels)[];
   const missing = dates.filter(date => !days.get(date)!.requests).length;
   const peak = Math.max(0, ...[...days.values()].map(d => d.views));
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+  const header = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Personal Memory · Website analytics</title>
 <style>
 body{margin:40px auto;padding:0 18px;max-width:900px;background:#faf9f3;color:#193c33;font:16px/1.5 system-ui}
@@ -128,7 +128,9 @@ section{overflow:auto}strong{color:#8a4115}figure{margin:18px 0;display:flex;ali
 i{flex:1;background:#acc1b6}i:nth-child(n+${previous.length+1}){background:#136454}
 small{display:flex;justify-content:space-between}
 </style><h1>Personal Memory · Website analytics</h1>
-<p>Comparing two ${current.length}-day periods in UTC. The latest logs can arrive late.</p>
+<p>Previous period · ${range(previous)}<br>Latest period · ${range(current)}</p>${visibility}`;
+  if (exportsOnly) return header + '</html>';
+  return `${header}<h2>Website traffic</h2><p>CloudFront dates are in UTC. The latest logs can arrive late.</p>
 ${missing ? `<strong>${missing} days have no logged requests. Coverage may be incomplete. Treat totals as lower bounds.</strong>` : ''}
 <h2>Daily page views</h2><small>Daily peak · ${peak} views</small>
 <figure>${dates.map(date => {
