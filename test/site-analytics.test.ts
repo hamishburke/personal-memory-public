@@ -52,3 +52,18 @@ test('only a successful copy emits an anonymous copy event and privacy signals s
     cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true,
   }]]);
 });
+
+test('compares search and AI visits by canonical sitemap path without disclosing arbitrary URLs', () => {
+  const days = new Map([['2026-01-01', day()], ['2026-01-02', day()]]);
+  const header = '#Fields: date cs-method cs-uri-stem sc-status cs(User-Agent) cs(Referer) cs-uri-query';
+  ingest(days, [header, ...[
+    '2026-01-01 GET /docs/set-up 200 Mozilla https://www.google.com/ -',
+    '2026-01-02 GET /docs/set-up.html 200 Mozilla - utm_source=chatgpt.com',
+    '2026-01-02 GET /docs/set-up 200 Mozilla https://www.bing.com/ utm_source=chatgpt.com',
+    '2026-01-02 GET /docs/set-up.html 200 GPTBot - utm_source=chatgpt.com',
+    '2026-01-02 GET /docs/private-example.html 200 Mozilla - -',
+  ].map(line => line.replaceAll(' ', '\t'))].join('\n'));
+  const html = report(days);
+  expect(html).toContain('/docs/set-up.html</th><td>1</td><td><b>1</b></td><td>0</td><td><b>1</b></td><td>1</td><td><b>2</b></td>');
+  expect(html).not.toContain('private-example');
+});

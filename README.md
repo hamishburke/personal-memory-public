@@ -1,5 +1,7 @@
 # personal-memory
 
+[Personal Memory website](https://memory.hamishburke.com/) · [Share memory across AI apps](https://memory.hamishburke.com/docs/shared-ai-memory.html) · [Setup and guides](https://memory.hamishburke.com/docs/index.html)
+
 [Returning after a long break? Open the dashboard and check the archive.](docs/return.md)
 
 A personal memory that's yours to keep: one store, in your own AWS account, for the raw record of your life (health data, notes, transcripts). Apps can read it over MCP, an open standard, but it doesn't depend on any of them. It keeps that record forever, and builds a small set of facts about you on top of it that you approve.

@@ -1,0 +1,29 @@
+<!--
+{"title":"How do I ask an AI app about my steps and sleep?","pageTitle":"Query Apple Health and Android Health Connect data with MCP","description":"Send readings from your phone to Personal Memory, then use MCP to check daily steps, sleep by night and individual workouts in a connected AI app.","group":"Bring data in","order":0,"updated":"2026-12-21"}
+-->
+<p>Your phone sends readings to your own AWS account. A connected assistant queries that copy through Personal Memory. It can’t open the health database on your phone, so its answer can only be as recent as the last successful upload.</p>
+
+<h2 id="source">How do I get readings into the store?</h2>
+<ul>
+<li><strong>iPhone.</strong> Start with the <a href="/docs/apple-health-shortcut.html">Apple Health Shortcut</a> for a daily upload. For a larger backfill, see <a href="/docs/health-auto-export.html">Health Auto Export</a>.</li>
+<li><strong>Android.</strong> Use <a href="/docs/health-connect.html">Health Connect Webhook</a>. The importer has been tested with sample data. The phone setup still needs a live test.</li>
+<li><strong>Another device.</strong> A script can send <a href="/docs/readings-and-workouts.html">readings and workouts as JSON</a>.</li>
+</ul>
+<p>Use an ingest key for the sender. Your assistant needs a separate <a href="/docs/connect-with-a-key.html">MCP key</a> or <a href="/docs/connect-claude-and-chatgpt.html">sign-in</a>. Check <a href="/docs/ai-memory-privacy.html#access">what the assistant can read</a> before uploading. Original readings stay in the archive.</p>
+
+<h2 id="prompt">What should I ask the assistant?</h2>
+<p>Try this in a connected app after a week of uploads.</p>
+<p class="callout">Check list_health_metrics first. For the last seven complete days in my store’s time zone, use query_health to show my daily step totals and hours asleep by night. Include the dates and sources. Mark missing dates as unknown. How many days have both readings?</p>
+<p>Check that the app actually used the tools. For <code>step_count</code>, look for the daily sum. For <code>sleep_analysis</code>, look for <code>asleepHours</code> on the night record. Ask for <code>query_workouts</code> separately if you want the individual sessions.</p>
+
+<h2 id="sample">What does a result look like?</h2>
+<p>The project’s <a href="https://github.com/hamishburke/personal-memory-public/blob/main/test/fixtures/health-connect-sample.json">synthetic Health Connect sample</a> gives a reproducible example. These are the values checked by the <a href="https://github.com/hamishburke/personal-memory-public/blob/main/test/e2e.test.ts">local MCP test</a> for 5 November 2026.</p>
+<ul>
+<li><code>step_count</code> returns a daily sum of 5,000 steps.</li>
+<li><code>sleep_analysis</code> returns 7 hours asleep and 30 minutes awake.</li>
+<li><code>query_workouts</code> includes a running session.</li>
+</ul>
+<pre><code>npx vitest run test/e2e.test.ts -t "steps, sleep and workouts read back"</code></pre>
+
+<h2 id="gaps">Why is a day missing?</h2>
+<p>Compare the last upload on the <a href="/docs/dashboard.html">dashboard</a> with the dates on your phone. Check the metric name and the store’s time zone. An empty day can mean the phone sent nothing. If five days have readings, report the average over those five and flag the two gaps. Counting them as zero would lower the average.</p>

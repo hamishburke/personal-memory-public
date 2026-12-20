@@ -60,6 +60,14 @@ function directory(all: Article[], current: Article) {
 </nav>`;
 }
 
+const website = { '@type': 'WebSite', '@id': ORIGIN + '/#site', name: 'Personal Memory', url: ORIGIN + '/' };
+const software = {
+  '@type': 'SoftwareSourceCode', '@id': ORIGIN + '/#software',
+  name: 'Personal Memory', url: ORIGIN + '/', codeRepository: REPO,
+  license: REPO + '/blob/main/LICENSE', programmingLanguage: 'TypeScript',
+  description: 'An open-source MCP server for one person to share approved facts, notes and health summaries across AI apps.',
+};
+
 const author = { '@type': 'Person', name: 'Hamish Burke', url: 'https://github.com/hamishburke' };
 
 function breadcrumbs(items: [string, string][]) {
@@ -81,7 +89,11 @@ export function renderArticle(a: Article, all: Article[]) {
       dateModified: a.updated,
       inLanguage: 'en-GB',
       author,
-      isPartOf: { '@type': 'WebSite', name: 'Personal Memory', url: ORIGIN + '/' },
+      isPartOf: website,
+      about: { '@id': software['@id'], '@type': software['@type'], name: software.name, url: software.url },
+      url: ORIGIN + path,
+      image: ORIGIN + '/social.png',
+      articleSection: a.group,
       mainEntityOfPage: ORIGIN + path,
     },
     breadcrumbs([['Personal Memory', '/'], ['Docs', '/docs/index.html'], [a.title, path]]),
@@ -103,7 +115,7 @@ ${directory(all, a)}
   <article>
 ${a.body}
   </article>
-  <p class="doc-meta">Checked against the code on ${longDate(a.updated)}. <a href="${REPO}/issues">Report an issue</a></p>
+  <p class="doc-meta">By <a href="${author.url}">${author.name}</a> · Checked against the code on <time datetime="${a.updated}">${longDate(a.updated)}</time>. <a href="${REPO}/issues">Report an issue</a></p>
   <a class="next-guide" href="${next ? pagePath(next.slug) : '/docs/index.html'}"><span>${next ? 'Next guide' : 'Back to'}<strong>${next ? esc(next.title) : 'All guides'}</strong></span> ${icon('arrow')}</a>
 </main>
 ${sections}
@@ -111,7 +123,7 @@ ${sections}
 }
 
 export const INDEX = {
-  title: 'Personal Memory docs',
+  title: 'Personal Memory docs · MCP setup, integrations and privacy',
   description: 'Try Personal Memory locally, set up your AWS account, connect your AI apps, add notes and health data, and learn how to review facts and look after your store.',
 };
 
@@ -160,17 +172,22 @@ export function renderIndex(all: Article[]) {
 const PAGES = [
   {
     path: '/',
-    title: 'Personal Memory · One memory for your AI apps',
-    description: 'Keep your facts, notes and health data in your own AWS account. Connect AI assistants through MCP and decide which suggestions become facts.',
+    title: 'Personal Memory · Self-hosted AI memory for Claude and ChatGPT',
+    jsonLd: [{ '@context': 'https://schema.org', '@graph': [
+      website, { ...software, author },
+      { '@type': 'WebPage', '@id': ORIGIN + '/#page', url: ORIGIN + '/', name: 'Personal Memory',
+        isPartOf: { '@id': website['@id'] }, mainEntity: { '@id': software['@id'] } },
+    ] }],
+    description: 'Share approved facts, notes and health summaries across AI apps with an open-source MCP server. Try it locally or host it in your own AWS account.',
   },
   {
     path: '/setup.html',
-    title: 'Set up Personal Memory',
+    title: 'Set up your AI memory server on AWS · Personal Memory',
     description: 'Run Personal Memory in your AWS account. Check what you need, copy the setup prompt for your coding assistant or follow the manual guide.',
   },
   {
     path: '/build.html',
-    title: 'Build a source for Personal Memory',
+    title: 'Build a custom data importer for Personal Memory · MCP and AWS',
     description: 'Connect your own notes, highlights, exports or sensors to Personal Memory. Try a capture request or adapt a prompt to build and test an importer.',
   },
   {

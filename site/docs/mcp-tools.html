@@ -6,6 +6,7 @@
 <title>Personal Memory MCP tools: what connected apps can do</title>
 <meta name="description" content="See which facts, notes, workouts and health summaries an app can read through MCP, what it can write, and which decisions need your approval.">
 <meta name="theme-color" content="#F2EFE6">
+<meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Personal Memory">
 <meta property="og:title" content="Personal Memory MCP tools: what connected apps can do">
@@ -23,7 +24,7 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/docs/docs.css">
 <script src="/site.js" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What connected apps can do","description":"See which facts, notes, workouts and health summaries an app can read through MCP, what it can write, and which decisions need your approval.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/mcp-tools.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"What connected apps can do","description":"See which facts, notes, workouts and health summaries an app can read through MCP, what it can write, and which decisions need your approval.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/mcp-tools.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Connect your apps","mainEntityOfPage":"https://memory.hamishburke.com/docs/mcp-tools.html"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"What connected apps can do","item":"https://memory.hamishburke.com/docs/mcp-tools.html"}]}</script>
 </head>
 <body>
@@ -43,14 +44,17 @@
 <nav class="doc-nav" aria-label="Guides">
 <a class="doc-home" href="/docs/index.html"><svg class="icon" aria-hidden="true"><use href="/icons.svg#book"/></svg> All guides</a>
 <button class="guide-toggle" aria-controls="guide-list" aria-expanded="false" hidden>Browse guides <svg class="icon" aria-hidden="true"><use href="/icons.svg#down"/></svg></button>
-<div id="guide-list"><h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li>
+<div id="guide-list"><h2>Get started</h2><ul><li><a href="/docs/shared-ai-memory.html">How can Claude and ChatGPT share memory?</a></li>
+<li><a href="/docs/ai-memory-privacy.html">What can an AI app read from self-hosted memory?</a></li>
+<li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li>
 <li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li>
 <li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
 <h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li>
 <li><a href="/docs/connect-with-a-key.html">Connect an MCP app with a key</a></li>
 <li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li>
 <li><a href="/docs/mcp-tools.html" aria-current="page">What connected apps can do</a></li></ul>
-<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li>
+<h2>Bring data in</h2><ul><li><a href="/docs/health-data-mcp.html">How do I ask an AI app about my steps and sleep?</a></li>
+<li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li>
 <li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li>
 <li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li>
 <li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li>
@@ -108,8 +112,8 @@
   <li><strong>Pending suggestions.</strong> Apps see the wording for their own author label. Several <a href="/docs/connect-claude-and-chatgpt.html#desktop">desktop apps share a label</a>. For other labels they normally see only metadata, including an ID, author, category and short hash. You can <a href="/docs/review-facts.html#with-an-app">share a snapshot for 30 minutes</a> between the signed-in Claude and ChatGPT connectors for review.</li>
 </ul>
   </article>
-  <p class="doc-meta">Checked against the code on 20 December 2026. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
-  <a class="next-guide" href="/docs/apple-health-shortcut.html"><span>Next guide<strong>Send Apple Health data with a free Shortcut</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
+  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-20">20 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
+  <a class="next-guide" href="/docs/health-data-mcp.html"><span>Next guide<strong>How do I ask an AI app about my steps and sleep?</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
 <nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#prompts">Prompts</a></li>
 <li><a href="#facts">What a fact records</a></li>

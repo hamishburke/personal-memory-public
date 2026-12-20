@@ -38,6 +38,22 @@ Run the command again to refresh. It compares the last 28 complete UTC days with
 
 **Rollout.** Deploy the website infrastructure with owner approval first so the content security policy allows same-origin requests. Then publish the static files via the website workflow. Record the publication date. Earlier logs can supply historical page and referral counts, but zeros for setup clicks, successful prompt copies and GitHub clicks before that date mean those actions weren't measured. Wait for two full periods of coverage to compare actions. To check collection, click Set it up and Copy prompt on the published page and check for successful GETs to `/action.txt?event=setup` and `/action.txt?event=copy` in the browser network panel. Do Not Track and Global Privacy Control disable these requests. Normal CDN logging still applies.
 
-**Reading the results.** Look for increases in search and AI referrals alongside prompt copies. Views include reloads. Referrer suppression, unrecognised domains, cached pages, bots and delayed or missing logs affect the counts. The crawler rows use self-reported user agents and include automated fetches. A crawler visit tells you nothing about whether an answer cited the site. No visitor IDs link clicks to visits or installs.
+**Reading the results.** Compare search and AI referrals for each sitemap page alongside prompt copies. The report groups short links with their canonical pages. It counts a chatgpt.com utm_source tag when a browser sends no referrer. Tags are self-reported and can be copied. Views include reloads. Referrer suppression, unrecognised domains, cached pages, bots and delayed or missing logs affect the counts. The crawler rows use self-reported user agents and include automated fetches. A crawler visit tells you nothing about whether an answer cited the site. No visitor IDs link clicks to visits or installs.
 
 For impressions, queries, click-through rates and average position, verify the canonical site in [Google Search Console](https://search.google.com/search-console/) and submit `/sitemap.xml`. Compare the same dates there. For AI citations without clicks, periodically check a fixed set of questions such as “How can I share self-hosted memory between Claude and ChatGPT?” and record which answers link to the site.
+
+## Measure discovery
+
+Record the publication date. The website workflow publishes the HTML. The redirects for `/docs`, `/docs/`, `/docs/index` and `/index.html` require a separate website infrastructure deployment. After deployment, check that the first three reach `/docs/index.html` and the last reaches `/` in one redirect.
+
+1. In Search Console, inspect the homepage and each new guide. Check the selected canonical address and indexing status. Submit the sitemap and check that Google can fetch it. Check that the site is eligible for generative AI features using [Google’s guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
+2. Save the last 28 complete days before publication as your baseline. Compare against the first 28 full days after publication, omitting the rollout day. Use the same date ranges in Search Console where possible. The local report uses UTC and rolls forward each day, so keep a dated copy in `.data/`. For new guides, check whether they were indexed before interpreting zero clicks.
+3. In Search Console, filter by page and review non-branded queries separately. If impressions rise but few people click, compare the title and description with the actual queries. If clicks rise, use the local report to see whether setup activity grew over the same period. It can’t attribute an individual copy to a particular visit.
+4. Check the questions below in fresh web-enabled chats, keeping the wording, service and search settings consistent. Record the date, service, question, whether the answer named the project, the exact URL cited and whether the cited page supports the claim. Keep these observations private. Repeat runs can differ. Treat them as spot checks.
+
+| Question | Relevant guide |
+|---|---|
+| How can I share memory between Claude and ChatGPT without copying every chat? | `/docs/shared-ai-memory.html` |
+| Can an MCP client read my notes before I approve a fact? | `/docs/ai-memory-privacy.html` |
+| How can I query Apple Health or Health Connect data through MCP? | `/docs/health-data-mcp.html` |
+| How can I test an MCP memory server locally without AWS? | `/docs/try-it-locally.html` |

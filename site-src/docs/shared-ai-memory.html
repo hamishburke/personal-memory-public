@@ -1,0 +1,30 @@
+<!--
+{"title":"How can Claude and ChatGPT share memory?","pageTitle":"Share memory between Claude and ChatGPT with MCP","description":"Connect both apps to one Personal Memory server. Each can look up facts you approve, while its built-in memory and chat history stay separate.","group":"Get started","order":0,"updated":"2026-12-21"}
+-->
+<p>Suppose you tell Claude to include station names in every rail itinerary. On your next trip you ask ChatGPT for a route. How does it know about the station names?</p>
+<p>With Personal Memory, Claude can suggest the preference through the Model Context Protocol (MCP). You check the wording and approve it. ChatGPT can then look it up from the same server, even in a fresh conversation. Both apps need access to custom MCP connections, and the second app has to make a lookup.</p>
+
+<h2 id="compare">Shared memory or a one-off import?</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Ways to carry context between apps"><table>
+<thead><tr><th scope="col">What you want</th><th scope="col">Approach</th><th scope="col">What happens when you change a preference?</th></tr></thead>
+<tbody>
+<tr><th scope="row">Help with one trip</th><td>Paste a short brief into the chat.</td><td>Edit the brief before you reuse it.</td></tr>
+<tr><th scope="row">Move to another assistant</th><td>Give the new app a copy of the facts you want to keep.</td><td>Later edits to the original won’t update the copy.</td></tr>
+<tr><th scope="row">Keep using both apps</th><td>Point both at the same MCP server.</td><td>Approve a replacement once. Both apps can retrieve it on their next current-facts lookup.</td></tr>
+</tbody></table></div>
+<p>For a one-off move, a short brief may be enough. Running a shared store means maintaining an AWS account, paying for usage and deciding which apps to trust. Personal Memory keeps the original suggestions, even rejected ones.</p>
+
+<h2 id="try">Try one fact across two apps</h2>
+<ol>
+<li><a href="/setup.html">Set up one store</a>. Check <a href="/docs/ai-memory-privacy.html">what both apps will be able to read</a> before you connect them.</li>
+<li>Use the same <code>HostedMcpUrl</code> for <a href="/docs/connect-claude-and-chatgpt.html#claude">Claude</a> and <a href="/docs/connect-claude-and-chatgpt.html#chatgpt">ChatGPT</a>. Check each connection with <code>get_context</code>.</li>
+<li>Pick a real preference you’re happy to keep. For the rail example, ask the first app, “Use propose_fact to suggest that I prefer station names in rail itineraries. Show me the proposal ID.”</li>
+<li>Open <a href="/docs/review-facts.html">your review page</a>. Check the wording and evidence before approving it.</li>
+<li>In a fresh chat in the other app, ask “Use search_memory for rail itineraries. What did you find? Show the fact ID.” Check the tool result against the proposal ID. A plausible answer alone doesn’t prove it looked anything up.</li>
+</ol>
+<p>If the lookup is empty, check the server address in both apps, confirm the fact is approved and try the exact words in the stored statement. To bring in older preferences, <a href="/docs/import-memories.html">preview an import</a> before sending anything.</p>
+
+<h2 id="verify">Verify the server without an AWS account</h2>
+<p>After <a href="/docs/try-it-locally.html#install">installing the project</a>, run this test with made-up data in a temporary folder.</p>
+<pre><code>npx vitest run test/e2e.test.ts -t "shares a preference"</code></pre>
+<p>The <a href="https://github.com/hamishburke/personal-memory-public/blob/main/test/e2e.test.ts">test</a> connects two MCP clients with separate keys. The first proposes the rail preference. A search from the second returns an empty list before approval and the same fact ID with status <code>active</code> afterwards. This checks the server’s behaviour. It doesn’t sign in to either commercial app or test when a model chooses to call a tool.</p>

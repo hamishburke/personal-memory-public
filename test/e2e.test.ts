@@ -590,3 +590,21 @@ describe('transcript hook: retry queue and folder filter', () => {
     expect(uploadDecision('/srv/../srv/personal', { only: ['/srv/personal'] }).upload).toBe(true);
   });
 });
+
+it('shares a preference across two MCP clients only after owner approval', async () => {
+  const first = await connect();
+  const second = await connect(OTHER_MCP_TOKEN);
+  try {
+    const statement = 'Prefers station names in rail itineraries.';
+    const { id } = (await call(first, 'propose_fact', {
+      category: 'preferences', statement, evidence: 'Requested in the example trip plan.',
+    })).json();
+    const lookup = async () => (await call(second, 'search_memory', { query: 'rail itineraries' })).json();
+    expect(id).toBeTruthy();
+    expect(await lookup()).toEqual([]);
+    await localDeps(root).facts.approve(id);
+    expect(await lookup()).toMatchObject([{ id, statement, status: 'active' }]);
+  } finally {
+    await Promise.all([first.close(), second.close()]);
+  }
+});

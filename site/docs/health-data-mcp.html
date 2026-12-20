@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Query Apple Health and Android Health Connect data with MCP</title>
+<meta name="description" content="Send readings from your phone to Personal Memory, then use MCP to check daily steps, sleep by night and individual workouts in a connected AI app.">
+<meta name="theme-color" content="#F2EFE6">
+<meta name="robots" content="max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Personal Memory">
+<meta property="og:title" content="Query Apple Health and Android Health Connect data with MCP">
+<meta property="og:description" content="Send readings from your phone to Personal Memory, then use MCP to check daily steps, sleep by night and individual workouts in a connected AI app.">
+<meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Personal Memory. One memory for the AI apps you use. A green file box holds index cards and photographs.">
+<meta property="og:url" content="https://memory.hamishburke.com/docs/health-data-mcp.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://memory.hamishburke.com/docs/health-data-mcp.html">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@36,450&amp;family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+<script src="/site.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How do I ask an AI app about my steps and sleep?","description":"Send readings from your phone to Personal Memory, then use MCP to check daily steps, sleep by night and individual workouts in a connected AI app.","dateModified":"2026-12-21","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/health-data-mcp.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Bring data in","mainEntityOfPage":"https://memory.hamishburke.com/docs/health-data-mcp.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"How do I ask an AI app about my steps and sleep?","item":"https://memory.hamishburke.com/docs/health-data-mcp.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead wrap" id="top">
+  <a class="brand" href="/"><img src="/mark.svg" width="30" height="30" alt="">Personal Memory</a>
+  <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" hidden>Menu<span aria-hidden="true"></span></button>
+  <nav id="navigation" aria-label="Main">
+    <a href="/">Overview</a>
+    <a href="/setup.html">Set up</a>
+    <a href="/build.html">Add a source</a>
+    <a href="/docs/index.html" aria-current="location">Docs</a>
+    <a class="github" href="https://github.com/hamishburke/personal-memory-public"><img src="/logos/github.svg" width="18" height="18" alt="">GitHub <svg class="icon" aria-hidden="true"><use href="/icons.svg#external"/></svg></a>
+  </nav>
+</header>
+<div class="wrap doc-layout">
+<nav class="doc-nav" aria-label="Guides">
+<a class="doc-home" href="/docs/index.html"><svg class="icon" aria-hidden="true"><use href="/icons.svg#book"/></svg> All guides</a>
+<button class="guide-toggle" aria-controls="guide-list" aria-expanded="false" hidden>Browse guides <svg class="icon" aria-hidden="true"><use href="/icons.svg#down"/></svg></button>
+<div id="guide-list"><h2>Get started</h2><ul><li><a href="/docs/shared-ai-memory.html">How can Claude and ChatGPT share memory?</a></li>
+<li><a href="/docs/ai-memory-privacy.html">What can an AI app read from self-hosted memory?</a></li>
+<li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li>
+<li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li>
+<li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
+<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li>
+<li><a href="/docs/connect-with-a-key.html">Connect an MCP app with a key</a></li>
+<li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li>
+<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<h2>Bring data in</h2><ul><li><a href="/docs/health-data-mcp.html" aria-current="page">How do I ask an AI app about my steps and sleep?</a></li>
+<li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li>
+<li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li>
+<li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li>
+<li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li>
+<li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li>
+<li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li>
+<li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li>
+<li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li>
+<li><a href="/docs/dashboard.html">The dashboard</a></li>
+<li><a href="/docs/alerts.html">Alerts and freshness checks</a></li>
+<li><a href="/docs/backups.html">Backups and a second copy</a></li>
+<li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul></div>
+</nav>
+<main id="main" tabindex="-1" class="doc">
+  <header class="doc-title">
+    <p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Bring data in</p>
+    <h1>How do I ask an AI app about my steps and sleep?</h1>
+    <p class="lede">Send readings from your phone to Personal Memory, then use MCP to check daily steps, sleep by night and individual workouts in a connected AI app.</p>
+  </header>
+  <article>
+<p>Your phone sends readings to your own AWS account. A connected assistant queries that copy through Personal Memory. It can’t open the health database on your phone, so its answer can only be as recent as the last successful upload.</p>
+
+<h2 id="source">How do I get readings into the store?</h2>
+<ul>
+<li><strong>iPhone.</strong> Start with the <a href="/docs/apple-health-shortcut.html">Apple Health Shortcut</a> for a daily upload. For a larger backfill, see <a href="/docs/health-auto-export.html">Health Auto Export</a>.</li>
+<li><strong>Android.</strong> Use <a href="/docs/health-connect.html">Health Connect Webhook</a>. The importer has been tested with sample data. The phone setup still needs a live test.</li>
+<li><strong>Another device.</strong> A script can send <a href="/docs/readings-and-workouts.html">readings and workouts as JSON</a>.</li>
+</ul>
+<p>Use an ingest key for the sender. Your assistant needs a separate <a href="/docs/connect-with-a-key.html">MCP key</a> or <a href="/docs/connect-claude-and-chatgpt.html">sign-in</a>. Check <a href="/docs/ai-memory-privacy.html#access">what the assistant can read</a> before uploading. Original readings stay in the archive.</p>
+
+<h2 id="prompt">What should I ask the assistant?</h2>
+<p>Try this in a connected app after a week of uploads.</p>
+<p class="callout">Check list_health_metrics first. For the last seven complete days in my store’s time zone, use query_health to show my daily step totals and hours asleep by night. Include the dates and sources. Mark missing dates as unknown. How many days have both readings?</p>
+<p>Check that the app actually used the tools. For <code>step_count</code>, look for the daily sum. For <code>sleep_analysis</code>, look for <code>asleepHours</code> on the night record. Ask for <code>query_workouts</code> separately if you want the individual sessions.</p>
+
+<h2 id="sample">What does a result look like?</h2>
+<p>The project’s <a href="https://github.com/hamishburke/personal-memory-public/blob/main/test/fixtures/health-connect-sample.json">synthetic Health Connect sample</a> gives a reproducible example. These are the values checked by the <a href="https://github.com/hamishburke/personal-memory-public/blob/main/test/e2e.test.ts">local MCP test</a> for 5 November 2026.</p>
+<ul>
+<li><code>step_count</code> returns a daily sum of 5,000 steps.</li>
+<li><code>sleep_analysis</code> returns 7 hours asleep and 30 minutes awake.</li>
+<li><code>query_workouts</code> includes a running session.</li>
+</ul>
+<pre><code>npx vitest run test/e2e.test.ts -t "steps, sleep and workouts read back"</code></pre>
+
+<h2 id="gaps">Why is a day missing?</h2>
+<p>Compare the last upload on the <a href="/docs/dashboard.html">dashboard</a> with the dates on your phone. Check the metric name and the store’s time zone. An empty day can mean the phone sent nothing. If five days have readings, report the average over those five and flag the two gaps. Counting them as zero would lower the average.</p>
+  </article>
+  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
+  <a class="next-guide" href="/docs/apple-health-shortcut.html"><span>Next guide<strong>Send Apple Health data with a free Shortcut</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
+</main>
+<nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#source">How do I get readings into the store?</a></li>
+<li><a href="#prompt">What should I ask the assistant?</a></li>
+<li><a href="#sample">What does a result look like?</a></li>
+<li><a href="#gaps">Why is a day missing?</a></li></ul></nav>
+</div>
+<footer class="site-footer wrap">
+  <nav aria-label="Project">
+    <a href="/docs/why-i-built-this.html">Why I built this</a>
+    <a href="/docs/try-it-locally.html">Run locally</a>
+    <a href="https://github.com/hamishburke/personal-memory-public/blob/main/LICENSE">AGPL 3.0 licence</a>
+    <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a>
+  </nav>
+  <img src="/logos/powered-by-aws.png" width="80" height="29" alt="Powered by AWS">
+  <small>Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</small>
+</footer>
+</body>
+</html>

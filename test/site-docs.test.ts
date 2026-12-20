@@ -141,3 +141,34 @@ describe('the whole site', () => {
     expect(read('index.html')).toContain('href="/docs/index.html"');
   });
 });
+
+describe('search discovery', () => {
+  it('lists exactly the canonical, indexable pages once in the sitemap', () => {
+    const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]!);
+    const expected = htmlFiles().filter(p => p !== '404.html').map(page => {
+      const html = read(page);
+      const url = ORIGIN + (page === 'index.html' ? '/' : '/' + page);
+      expect(html).toContain(`<link rel="canonical" href="${url}">`);
+      expect(html).toContain(`<meta property="og:url" content="${url}">`);
+      expect(html).not.toContain('noindex');
+      return url;
+    });
+    expect(urls.sort()).toEqual(expected.sort());
+    expect(read('404.html')).toContain('content="noindex"');
+  });
+
+  it('links the software identity on the homepage to every guide and its source date', () => {
+    const data = (page: string) => JSON.parse(read(page).match(/<script type="application\/ld\+json">([^<]+)<\/script>/)![1]!);
+    const graph = data('index.html')['@graph'];
+    const software = graph.find((node: Record<string, string>) => node['@type'] === 'SoftwareSourceCode');
+    expect(software.codeRepository).toContain('github.com/');
+    expect(graph.find((node: Record<string, string>) => node['@type'] === 'WebPage').mainEntity['@id']).toBe(software['@id']);
+    for (const a of articles) {
+      const path = pagePath(a.slug);
+      expect(data(path.slice(1))).toMatchObject({
+        '@type': 'TechArticle', url: ORIGIN + path, dateModified: a.updated, about: { '@id': software['@id'] },
+      });
+      expect(read('llms.txt')).toContain(ORIGIN + path);
+    }
+  });
+});
