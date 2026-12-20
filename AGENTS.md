@@ -27,7 +27,7 @@ Run `npm run check` before every commit. A change isn't done until it passes.
 ## How to change things
 
 - **Bugs: write the failing test first.** Show that it fails, then fix the bug. `test/e2e.test.ts` drives the real handlers through the dev server with the official MCP client. Unit tests sit beside it.
-- **New source:** store raw first, then add a versioned normaliser, a dry-run mode, and a rebuild path in `rebuildHealthSeries` (or its equivalent), with tests for each.
+- **New source:** follow `.claude/skills/add-source/SKILL.md`, whatever harness you run in. Store raw first, then add a versioned normaliser, a dry-run mode and a rebuild path, with tests for each.
 - **Time:** times are stored as UTC epoch ms. Days and nights are computed in `PM_TIME_ZONE` (`Pacific/Auckland`). Use `parseBound`, `formatLocal` and `startOfLocalDay` in `src/core/time.ts`; never parse `YYYY-MM-DD` with `new Date()`.
 - **Request size:** a direct POST must stay under 5 MB, because the Lambda event is capped at 6 MB and escaped JSON counts double. Bigger bodies need a presigned upload (`/ingest/shortcuts/upload`).
 - **Infra:** everything is in `infra/stack.ts`, except the spending alert in `infra/budget-stack.ts` (its region comes from `budgetRegion`). Deploy both with `npm run deploy` (`cdk deploy --all`). Data resources (bucket, table, KMS key) are `RETAIN`. Keep them that way.

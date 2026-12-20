@@ -85,12 +85,9 @@ aws s3 sync s3://<copy-bucket>/ /absolute/path/to/new-store
 
 ## Add a source
 
-1. Write the payload to `raw/<source>/` before interpreting it.
-2. Add a normaliser with a version constant, and stamp the version on what it produces.
-3. Add `?dryRun=1`, which replies with what was understood and stores nothing.
-4. Add it to `pm series rebuild`, with a test that a rebuild gives the same answer from raw alone.
-5. If it should arrive regularly, add it to the freshness check in `src/monitor/freshness.ts`.
-6. Give the ingest Lambda write access to that one prefix, give the route its own limit in `infra/stack.ts`, and extend `test/stack.test.ts`.
+The steps are in the [add-source skill](../.claude/skills/add-source/SKILL.md), written for a coding assistant and readable on its own. In Claude Code, say what you want to keep or type `/add-source`. Ask any other assistant to read that file first.
+
+`npm run try-source` tries a real file against an ingest route in a temporary store, which is deleted afterwards.
 
 ## See what a new normaliser changed
 

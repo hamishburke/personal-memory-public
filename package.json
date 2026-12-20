@@ -13,6 +13,7 @@
     "pm": "tsx src/cli/pm.ts",
     "synth": "cdk synth --quiet",
     "deploy": "cdk deploy --all",
+    "try-source": "tsx scripts/try-source.ts",
     "live-check": "tsx scripts/live-check.ts",
     "build:release": "tsx scripts/build-release.ts"
   },

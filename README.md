@@ -57,6 +57,7 @@ Per-sample health data is off in the cloud (`allowRawHealth: false`), so only su
 | Claude Code transcripts | A SessionEnd hook uploads each transcript through a presigned S3 link. | [below](#claude-code-hook) |
 | Any other harness | `node hooks/push-transcript.mjs --harness <name> --session-id <id> --file <path>` | |
 | Notes from hosted agents | The `log_session_summary` tool. | |
+| Anything else | Tell a coding assistant what you want to keep. The `add-source` skill shows it how to build, test and deploy the importer. | [the skill](.claude/skills/add-source/SKILL.md) |
 
 ## Run it locally
 
