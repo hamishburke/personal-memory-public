@@ -6,26 +6,13 @@
  * existed has none of them, and reads as confidence 'medium' and scope
  * 'permanent' — see `withDefaults`.
  */
-import { formatLocal, startOfLocalDay } from './time.ts';
+import { isCalendarDate } from './time.ts';
 import { CONFIDENCES, SCOPES, type Confidence, type Fact, type Scope } from './types.ts';
 
 export const DEFAULT_CONFIDENCE: Confidence = 'medium';
 export const DEFAULT_SCOPE: Scope = 'permanent';
 
-const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-/**
- * True when `day` is a real calendar date. 2026-02-30 is not.
- *
- * The check round-trips through the repo's own day helpers, so a date that
- * rolls over (31 February) comes back as a different day. UTC is used only
- * as the zone for the round trip: the value is never read as an instant, so
- * no local-midnight offset can make a valid date look invalid.
- */
-export function isCalendarDate(day: string): boolean {
-  if (!DAY.test(day)) return false;
-  return formatLocal(startOfLocalDay(day, 'UTC'), 'UTC').slice(0, 10) === day;
-}
+export { isCalendarDate };
 
 /** Validates an optional expiry date and returns it unchanged. */
 export function validateExpiresAt(value: string | null | undefined): string | null | undefined {

@@ -33,6 +33,26 @@ describe('time', () => {
     expect(() => parseBound('2026-12-17T10:00:00', 'from', 'UTC')).toThrow(/offset/);
     expect(() => parseBound('yesterday', 'from', 'UTC')).toThrow();
   });
+  it.each(['2026-02-29', '2026-04-31', '2026-13-01', '2026-02-30T12:00:00Z', '2026-12-17Z'])(
+    'rejects invalid calendar bounds in either direction: %s', (input) => {
+      for (const side of ['from', 'to'] as const) {
+        expect(() => parseBound(input, side, 'UTC')).toThrow();
+      }
+    },
+  );
+
+  it('includes the complete leap day and respects the timestamp offset', () => {
+    expect(parseBound('2028-02-29', 'to', 'UTC')).toBe(Date.parse('2028-03-01T00:00:00Z') - 1);
+    expect(parseBound('2028-02-29T00:30:00+1300', 'from', 'UTC')).toBe(Date.parse('2028-02-28T11:30:00Z'));
+  });
+
+  it('starts a day at its first real instant when clocks skip midnight', () => {
+    const zone = 'America/Santiago';
+    const first = Date.parse('2024-09-08T01:00:00-03:00');
+    expect(startOfLocalDay('2024-09-08', zone)).toBe(first);
+    expect(parseBound('2024-09-07', 'to', zone)).toBe(first - 1);
+  });
+
   it('formats local time', () => {
     expect(formatLocal(Date.parse('2026-12-16T11:00:00Z'), 'Pacific/Auckland')).toBe('2026-12-17 00:00:00');
   });

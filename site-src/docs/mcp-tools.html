@@ -1,5 +1,5 @@
 <!--
-{"title": "What connected apps can do", "pageTitle": "Personal Memory MCP tools: what connected apps can do", "description": "See which facts, notes, workouts and health summaries an app can read through MCP, what it can write, and which decisions need your approval.", "group": "Connect your apps", "order": 4, "updated": "2026-12-20"}
+{"title": "What connected apps can do", "pageTitle": "Personal Memory MCP tools: what connected apps can do", "description": "See which facts, notes, workouts and health summaries an app can read through MCP, what it can write, and which decisions need your approval.", "group": "Connect your apps", "order": 4, "updated": "2026-12-21"}
 -->
 <p>An app with access to your store can read current facts and suggest new ones. Only you can approve a suggestion. Shared notes, links, health summaries and individual workouts are available without that approval step. Check what each app can read before connecting it.</p>
 
@@ -11,7 +11,7 @@
     <tr><th scope="row"><code>propose_fact</code></th><td>Suggest a fact, with evidence. It waits for you. The store checks for duplicates. Review the wording in case a similar fact already exists.</td></tr>
     <tr><th scope="row"><code>list_proposals</code></th><td>List pending suggestions. The caller’s label determines which statements are visible.</td></tr>
     <tr><th scope="row"><code>list_health_metrics</code></th><td>Which health metrics have recent data, with their exact names.</td></tr>
-    <tr><th scope="row"><code>query_health</code></th><td>Get a daily count, sum, average, minimum and maximum for one metric in your time zone. Sleep is grouped by night.</td></tr>
+    <tr><th scope="row"><code>query_health</code></th><td>Get a daily count, sum, average, minimum and maximum for one metric in your time zone. For sleep, a date covers the night from 6 pm the evening before until 6 pm that day. Timestamps with a UTC offset or Z select samples by their exact start times.</td></tr>
     <tr><th scope="row"><code>query_workouts</code></th><td>Workouts over a date range, from any source.</td></tr>
     <tr><th scope="row"><code>search_captures</code></th><td>Search the 300 most recent shared items for matching notes, links and pages. An app with an item’s ID can read up to 20,000 characters, even for an older item.</td></tr>
     <tr><th scope="row"><code>log_session_summary</code></th><td>Save the exact summary the app supplies. The app is instructed to ask for your permission. The store keeps this as a raw record, outside both searches.</td></tr>

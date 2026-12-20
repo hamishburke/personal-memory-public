@@ -1,5 +1,6 @@
 import { parseHaeDate } from '../ingest/health-auto-export.ts';
 import { sleepStage } from '../ingest/shortcuts.ts';
+import { localDayAt } from './time.ts';
 import type { SeriesRow } from './types.ts';
 
 /**
@@ -15,7 +16,7 @@ import type { SeriesRow } from './types.ts';
  *   qty = totalSleep, stage hours in fields (core, deep, rem, awake, inBed)
  */
 const ASLEEP = new Set(['Core', 'Deep', 'REM', 'Asleep', 'Unspecified']);
-const CUTOFF_HOURS = 6; // shifting by +6 h moves the 18:00 boundary to midnight
+export const CUTOFF_HOURS = 6; // shifting by +6 h moves the 18:00 boundary to midnight
 
 export interface NightSummary {
   /** Local date of waking, YYYY-MM-DD. */
@@ -30,12 +31,8 @@ export interface NightSummary {
   samples: number;
 }
 
-function localDate(ms: number, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
-}
-
 export function nightOf(startMs: number, timeZone: string): string {
-  return localDate(startMs + CUTOFF_HOURS * 3_600_000, timeZone);
+  return localDayAt(startMs, timeZone, CUTOFF_HOURS);
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
