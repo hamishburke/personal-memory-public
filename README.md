@@ -305,6 +305,7 @@ src/local/     dev server, stdio server, local config
 src/monitor/   freshness check
 src/cli/pm.ts  owner CLI
 site/          the public website (static, no build step)
+site-src/      the website's docs articles; npm run build:docs writes them into site/
 site-infra/    hosting for that website; not needed to run a store
 hooks/         dependency-free transcript push script
 infra/         CDK stack

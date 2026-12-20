@@ -1,0 +1,42 @@
+<!--
+{"title": "Save conversations from coding assistants", "pageTitle": "Save Claude Code and coding assistant sessions to Personal Memory", "description": "Keep every Claude Code session with a SessionEnd hook, skip work folders, and send other coding assistants’ sessions with push-transcript.mjs.", "group": "Bring data in", "order": 7, "updated": "2026-12-20"}
+-->
+<p>Conversations with coding assistants are part of the record. They’re kept as raw transcripts, which connected apps can’t read: they’re there for you, and for anything you build later that turns them into suggested facts. Transcripts use an ingest key, not an app key.</p>
+
+<h2 id="claude-code">Claude Code: a SessionEnd hook</h2>
+<ol>
+  <li>Make an ingest key for the hook and deploy:
+<pre><code>npm run pm -- tokens new claude-code-hook --scope ingest --save
+npm run deploy</code></pre></li>
+  <li>Put the <code>ApiUrl</code> output and the key in <code>~/.config/personal-memory/hook.json</code>, then run <code>chmod 600</code> on it:
+<pre><code>{ "url": "https://&lt;api-id&gt;.execute-api.&lt;region&gt;.amazonaws.com", "token": "pm_ingest_…", "skip": ["~/work"] }</code></pre></li>
+  <li>Add the hook to <code>~/.claude/settings.json</code>:
+<pre><code>{
+  "hooks": {
+    "SessionEnd": [
+      { "hooks": [{ "type": "command", "command": "node /absolute/path/to/personal-memory-public/hooks/push-transcript.mjs --hook claude-code" }] }
+    ]
+  }
+}</code></pre></li>
+</ol>
+<p>Each transcript goes up through a short-lived upload link, so a long session isn’t limited by the request size.</p>
+
+<h3 id="skip">Leave out work folders</h3>
+<p><code>skip</code> lists folders whose sessions are never uploaded, such as employer or client work. It matches the folder the session ran in and everything below it. To list what <em>is</em> uploaded instead, use <code>"only": [...]</code>. With neither, every session goes up.</p>
+
+<h3 id="queue">If an upload fails</h3>
+<p>The hook never fails a session; errors go to stderr. It queues each session in <code>~/.config/personal-memory/pending.json</code> before uploading, so one that fails, offline or too slow for the hook’s 30-second limit, goes up at the next session end. To see or flush the queue:</p>
+<pre><code>node hooks/push-transcript.mjs --status
+node hooks/push-transcript.mjs --retry</code></pre>
+
+<h2 id="other">Other coding assistants</h2>
+<p>Any assistant that keeps its sessions in a file can send one with the same script:</p>
+<pre><code>node hooks/push-transcript.mjs --harness &lt;name&gt; --session-id &lt;id&gt; --file &lt;path&gt;</code></pre>
+<p>Run it from the assistant’s own end-of-session hook if it has one, or from a scheduled job. Give it its own ingest key, such as <code>codex-hook</code>. The script reads the address and key from <code>hook.json</code>, or from <code>PM_URL</code> and <code>PM_INGEST_TOKEN</code>.</p>
+
+<h2 id="web">Apps with no hooks</h2>
+<p>Claude and ChatGPT on the web can’t save their own transcripts. Ask them to save a summary, and they’ll use the <code>log_session_summary</code> tool, which keeps it word for word.</p>
+
+<h2 id="alerts">Alerts</h2>
+<p>The <code>transcripts</code> freshness check emails you when no Claude Code session has arrived for 72 hours. If you don’t use Claude Code, leave it out of <code>freshnessChecks</code>. See <a href="/docs/alerts.html">Alerts</a>.</p>
+<p class="callout">Every session is uploaded unless you skip its folder, including anything you pasted into it. Don’t paste secrets into sessions.</p>

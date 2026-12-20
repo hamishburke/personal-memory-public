@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keys: create, replace and revoke them in Personal Memory</title>
+<meta name="description" content="Personal Memory gives every app and device its own key with one scope: mcp, ingest or owner. How to create, list, replace and revoke them without breaking anything.">
+<meta name="theme-color" content="#0E4634">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Personal Memory">
+<meta property="og:title" content="Keys: create, replace and revoke them in Personal Memory">
+<meta property="og:description" content="Personal Memory gives every app and device its own key with one scope: mcp, ingest or owner. How to create, list, replace and revoke them without breaking anything.">
+<meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:url" content="https://memory.hamishburke.com/docs/keys.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://memory.hamishburke.com/docs/keys.html">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Keys: create, replace and revoke","description":"Personal Memory gives every app and device its own key with one scope: mcp, ingest or owner. How to create, list, replace and revoke them without breaking anything.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/keys.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Keys: create, replace and revoke","item":"https://memory.hamishburke.com/docs/keys.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="slab doc-head">
+  <div class="inner">
+    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
+      <nav aria-label="Site"><a href="/docs/index.html">Docs</a><a href="/setup.html">Set it up</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
+    </div>
+    <div class="doc-title"><p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Get started</p><h1>Keys: create, replace and revoke</h1><p class="lede">Personal Memory gives every app and device its own key with one scope: mcp, ingest or owner. How to create, list, replace and revoke them without breaking anything.</p></div>
+  </div>
+</header>
+<div class="wrap doc-layout">
+<nav class="doc-nav" aria-label="Docs">
+<a class="doc-home" href="/docs/index.html">All docs</a>
+<h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li><li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li><li><a href="/docs/keys.html" aria-current="page">Keys: create, replace and revoke</a></li></ul>
+<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li><li><a href="/docs/connect-with-a-key.html">Connect any MCP app with a key</a></li><li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li><li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li><li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li><li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li><li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li><li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li><li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li><li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li><li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li><li><a href="/docs/dashboard.html">The dashboard</a></li><li><a href="/docs/alerts.html">Alerts and freshness checks</a></li><li><a href="/docs/backups.html">Backups and a second copy</a></li><li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul>
+</nav>
+<main id="main" tabindex="-1" class="doc">
+<article>
+<p>Every app, device and script that talks to your store has its own key, and each key has one scope. A key’s label, such as <code>claude-code</code> or <code>iphone</code>, is recorded beside everything it sends, so an app can’t claim to be you.</p>
+
+<div class="scroll" tabindex="0" role="region" aria-label="Key scopes"><table>
+  <thead><tr><th scope="col">Scope</th><th scope="col">Can</th><th scope="col">Can’t</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>mcp</code></th><td>Read your facts, search, read health summaries and shared items, suggest facts, save session notes</td><td>Approve a fact, or read raw data</td></tr>
+    <tr><th scope="row"><code>ingest</code></th><td>Add records: health readings, notes, transcripts</td><td>Read anything, or approve anything</td></tr>
+    <tr><th scope="row"><code>owner</code></th><td>Open the token review page and approve or reject facts</td><td>Use the MCP or ingest routes</td></tr>
+  </tbody>
+</table></div>
+<p>If you set up <a href="/docs/connect-claude-and-chatgpt.html">Google sign-in</a>, you approve facts on the dashboard instead and don’t need an owner key.</p>
+
+<h2 id="create">Create a key</h2>
+<pre><code>npm run pm -- tokens new &lt;label&gt; --scope mcp|ingest|owner --save</code></pre>
+<p><code>--save</code> writes the key to <code>~/.config/personal-memory/tokens.json</code> (readable only by you) under <code>&lt;scope&gt;:&lt;label&gt;</code>, instead of printing it. Only its SHA-256 hash goes into <code>deploy.config.json</code>. A new key works after the next <code>npm run deploy</code>.</p>
+<p>Never paste a key into a chat, a commit or a log. Scripts and the transcript hook read it from the file themselves. On a Mac, this puts a key on your clipboard without showing it:</p>
+<pre><code>node -p 'require(process.env.HOME+"/.config/personal-memory/tokens.json")["owner:phone"]' | tr -d '\n' | pbcopy</code></pre>
+<p>To see which keys exist, by label and scope:</p>
+<pre><code>npm run pm -- tokens list</code></pre>
+
+<h2 id="rotate">Replace a key without breaking anything</h2>
+<p>Use this on a schedule, or when a device changes hands. The old key keeps working until the last step.</p>
+<ol>
+  <li>Add a new key beside the old one, then deploy:
+<pre><code>npm run pm -- tokens rotate iphone --scope ingest --save
+npm run deploy</code></pre></li>
+  <li>Copy the new value from <code>tokens.json</code> to the device. The old value stays there as <code>ingest:iphone:previous</code>.</li>
+  <li>Check that the device works, then remove the old key and deploy again:
+<pre><code>npm run pm -- tokens revoke iphone --scope ingest --old
+npm run deploy</code></pre></li>
+</ol>
+
+<h2 id="leak">If a key leaked</h2>
+<p class="callout">Don’t rotate. Revoke it without <code>--old</code>, deploy straight away, then make a new one with <code>tokens new</code>. Until the deploy finishes, the leaked key still works.</p>
+<pre><code>npm run pm -- tokens revoke &lt;label&gt; --scope &lt;scope&gt;
+npm run deploy</code></pre>
+<p>A stage-wide rate limit (10 requests a second, bursts of 20) bounds what a leaked key can cost you in the meantime, and the API raises an <a href="/docs/alerts.html">alert</a> when it sees 200 or more rejected requests in an hour.</p>
+</article>
+<p class="doc-meta">Checked against the code on 20 December 2026. Something wrong or out of date? <a href="https://github.com/hamishburke/personal-memory-public/issues">Open an issue on GitHub</a>.</p>
+</main>
+</div>
+<footer class="wrap small-foot"><img class="aws" src="/logos/powered-by-aws.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p></footer>
+</body>
+</html>

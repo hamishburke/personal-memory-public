@@ -1,0 +1,43 @@
+# Personal Memory
+
+> A personal memory store that runs in your own AWS account. AI apps such as Claude and ChatGPT read it over MCP and can suggest facts; only the owner approves them. Raw data (health readings, notes, transcripts) is kept write-once, and everything else is rebuilt from it. Open source under AGPL-3.0.
+
+- [Home page](https://memory.hamishburke.com/): what it is
+- [Set it up](https://memory.hamishburke.com/setup.html): the short version
+- [Source code](https://github.com/hamishburke/personal-memory-public)
+
+## Get started
+
+- [Set up Personal Memory in your AWS account](https://memory.hamishburke.com/docs/set-up.html): Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.
+- [Try it on your own computer](https://memory.hamishburke.com/docs/try-it-locally.html): Run Personal Memory locally with Node and no AWS account: create keys, start the dev server on 127.0.0.1:8787 and connect Claude Code over HTTP or stdio.
+- [Keys: create, replace and revoke](https://memory.hamishburke.com/docs/keys.html): Personal Memory gives every app and device its own key with one scope: mcp, ingest or owner. How to create, list, replace and revoke them without breaking anything.
+
+## Connect your apps
+
+- [Connect Claude, ChatGPT and other apps with Google sign-in](https://memory.hamishburke.com/docs/connect-claude-and-chatgpt.html): Turn on Google sign-in, then add the HostedMcpUrl in Claude, ChatGPT or apps on your computer such as Claude Code, Codex and Cursor.
+- [Connect any MCP app with a key](https://memory.hamishburke.com/docs/connect-with-a-key.html): Add your Personal Memory store to Claude Code, Codex, Cursor, Antigravity, Hermes Agent or any app that can send an Authorization header to a remote MCP server.
+- [Bring over what an AI app already remembers](https://memory.hamishburke.com/docs/import-memories.html): Use the import_memories prompt to move what Claude, ChatGPT or another app already knows about you into Personal Memory as suggestions you approve one by one.
+- [What connected apps can do](https://memory.hamishburke.com/docs/mcp-tools.html): The nine MCP tools every connected app gets, from get_context and propose_fact to the health and workout queries, and what stays out of their reach.
+
+## Bring data in
+
+- [Send Apple Health data with a free Shortcut](https://memory.hamishburke.com/docs/apple-health-shortcut.html): Build an iPhone Shortcut that reads Apple Health (steps, sleep, heart rate, weight and more) and posts it to your store every morning.
+- [Send Apple Health data with Health Auto Export](https://memory.hamishburke.com/docs/health-auto-export.html): Use Health Auto Export’s REST API automation to post Apple Health metrics and workouts to the HealthIngestUrl, including big backfills in batches.
+- [Send Android health data with Health Connect](https://memory.hamishburke.com/docs/health-connect.html): Use the free Health Connect Webhook app to send steps, sleep, heart rate, body measurements and workouts from Samsung Health, Fitbit and other Android apps.
+- [Send readings and workouts from anything](https://memory.hamishburke.com/docs/readings-and-workouts.html): Any device, app or script that can make a web request can post health readings and workouts to Personal Memory in one simple JSON shape, with a dry run first.
+- [Sync an Obsidian vault, journal or notes folder](https://memory.hamishburke.com/docs/notes-folder.html): Send new and changed Markdown or text notes from an Obsidian vault, journal export or any folder to your store with push-folder.mjs, on a schedule.
+- [Save notes and links from your phone](https://memory.hamishburke.com/docs/share-sheet.html): Set up an iPhone share-sheet Shortcut or an Android app such as HTTP Shortcuts to send notes, links, pages and journal entries to your store’s capture route.
+- [Save conversations from coding assistants](https://memory.hamishburke.com/docs/coding-sessions.html): Keep every Claude Code session with a SessionEnd hook, skip work folders, and send other coding assistants’ sessions with push-transcript.mjs.
+- [Add your own data source](https://memory.hamishburke.com/docs/add-a-source.html): Bring in reading highlights, bank exports, home sensors or anything else. A skill shows your coding assistant how to build, test and deploy the importer.
+
+## Look after your store
+
+- [Approve and reject facts](https://memory.hamishburke.com/docs/review-facts.html): Only you can make a suggestion a fact. Approve or reject on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.
+- [The dashboard](https://memory.hamishburke.com/docs/dashboard.html): Your private control panel: facts waiting for you, connections and keys, source freshness, stored files and costs, a read-only query console and backups.
+- [Alerts and freshness checks](https://memory.hamishburke.com/docs/alerts.html): Get an email when a source goes quiet, facts are waiting, something fails or spending passes your limit. Choose which daily checks run with freshnessChecks.
+- [Backups and a second copy](https://memory.hamishburke.com/docs/backups.html): How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.
+- [Troubleshooting](https://memory.hamishburke.com/docs/troubleshooting.html): Fixes for common problems: 401 and 413 errors, skipped samples, Google sign-in, apps that ignore your memory, missing health data and unwanted alerts.
+
+## About
+
+- [Why I built this](https://memory.hamishburke.com/docs/why-i-built-this.html): Why Personal Memory keeps raw data forever, records where facts came from, lets only you approve them and runs in your account, with the research behind it.

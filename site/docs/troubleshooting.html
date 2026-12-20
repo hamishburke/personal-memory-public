@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting Personal Memory: common errors and fixes</title>
+<meta name="description" content="Fixes for common problems: 401 and 413 errors, skipped samples, Google sign-in, apps that ignore your memory, missing health data and unwanted alerts.">
+<meta name="theme-color" content="#0E4634">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Personal Memory">
+<meta property="og:title" content="Troubleshooting Personal Memory: common errors and fixes">
+<meta property="og:description" content="Fixes for common problems: 401 and 413 errors, skipped samples, Google sign-in, apps that ignore your memory, missing health data and unwanted alerts.">
+<meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:url" content="https://memory.hamishburke.com/docs/troubleshooting.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://memory.hamishburke.com/docs/troubleshooting.html">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Troubleshooting","description":"Fixes for common problems: 401 and 413 errors, skipped samples, Google sign-in, apps that ignore your memory, missing health data and unwanted alerts.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/troubleshooting.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Troubleshooting","item":"https://memory.hamishburke.com/docs/troubleshooting.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="slab doc-head">
+  <div class="inner">
+    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
+      <nav aria-label="Site"><a href="/docs/index.html">Docs</a><a href="/setup.html">Set it up</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
+    </div>
+    <div class="doc-title"><p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Look after your store</p><h1>Troubleshooting</h1><p class="lede">Fixes for common problems: 401 and 413 errors, skipped samples, Google sign-in, apps that ignore your memory, missing health data and unwanted alerts.</p></div>
+  </div>
+</header>
+<div class="wrap doc-layout">
+<nav class="doc-nav" aria-label="Docs">
+<a class="doc-home" href="/docs/index.html">All docs</a>
+<h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li><li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li><li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
+<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li><li><a href="/docs/connect-with-a-key.html">Connect any MCP app with a key</a></li><li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li><li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li><li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li><li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li><li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li><li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li><li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li><li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li><li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li><li><a href="/docs/dashboard.html">The dashboard</a></li><li><a href="/docs/alerts.html">Alerts and freshness checks</a></li><li><a href="/docs/backups.html">Backups and a second copy</a></li><li><a href="/docs/troubleshooting.html" aria-current="page">Troubleshooting</a></li></ul>
+<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul>
+</nav>
+<main id="main" tabindex="-1" class="doc">
+<article>
+<p>The problems people are most likely to hit, and what to do about each. Most of them show up first in a dry run: add <code>?dryRun=1</code> to any ingest address and the store replies with what it understood, without keeping anything.</p>
+
+<h2 id="setup">Setting up and deploying</h2>
+<h3 id="root">“Sign in as an admin user, not root”</h3>
+<p>You’re signed in to AWS as the account’s root user. Sign in as an admin user instead, and check with <code>aws sts get-caller-identity</code>: the <code>Arn</code> shouldn’t end in <code>:root</code>.</p>
+<h3 id="region">The deploy fails in Auckland or another newer region</h3>
+<p>Regions launched since March 2019 are off until you turn them on. In the AWS console, open your account menu, choose <strong>Account</strong>, then <strong>AWS Regions</strong>. If you signed up with Google, GitHub, Apple or Amazon, AWS only lets you use one region: see <a href="/docs/set-up.html#region">Find your region</a>.</p>
+<h3 id="budget">The spending alert fails to deploy</h3>
+<p>AWS Budgets can’t be created in Stockholm. Add <code>"monthlyBudgetUsd": 0</code> to <code>deploy.config.json</code>, and set a spend limit in AWS Settings once you’re on the paid plan. Elsewhere, make sure you bootstrapped us-east-1 as well as your own region.</p>
+<h3 id="no-tokens">The deploy warns that every request will get 401</h3>
+<p><code>deploy.config.json</code> has no keys yet. <a href="/docs/keys.html#create">Create them</a> with <code>pm tokens new … --save</code> and deploy again. A similar warning about owner keys means the token review page will turn everyone away: make an owner key, or turn on <a href="/docs/connect-claude-and-chatgpt.html">Google sign-in</a>.</p>
+<h3 id="live-check">“No saved key named …” from the live check</h3>
+<p>The live check looks for keys called <code>claude-code</code> and <code>claude-code-hook</code>. If you named yours differently, tell it: <code>PM_LIVE_MCP_KEY=codex PM_LIVE_INGEST_KEY=android npm run live-check</code>.</p>
+
+<h2 id="sending">Sending data</h2>
+<h3 id="401">Every request gets 401</h3>
+<ul>
+  <li>The header must be spelt <code>Authorization</code>, with a z. iOS often autocorrects it to “Authorisation”.</li>
+  <li>The value is <code>Bearer </code> followed by the key itself, which starts with <code>pm_ingest_</code> or <code>pm_mcp_</code>. The long hex value in <code>deploy.config.json</code> is only its hash.</li>
+  <li>A new or replaced key works only after <code>npm run deploy</code>.</li>
+  <li>Each key works only on its own routes: an MCP key gets 401 on an ingest address, and the other way round.</li>
+</ul>
+<h3 id="413">413: the body is too large</h3>
+<p>A direct post can carry about 5 MB, because the whole request is capped at 6 MB and quotes in JSON count double. Send less at a time, turn on batching in the sending app, or use <a href="/docs/apple-health-shortcut.html#backfill">the upload route</a>, which takes up to 32 MB.</p>
+<h3 id="skipped">The dry run shows <code>metrics: 0</code> and samples skipped</h3>
+<p>Read <code>skippedExamples</code> in the reply. “start is not ISO 8601 with an offset” means a date has no time zone: in a Shortcut, set Format Date to ISO 8601 with time included. “sample is not a JSON object” means the samples went in as text instead of a list.</p>
+<h3 id="429">Requests are refused when sending a lot at once</h3>
+<p>Each ingest route accepts about two requests a second, with short bursts of up to ten. Slow the sender down. The <a href="/docs/notes-folder.html">folder sync</a> waits and retries by itself.</p>
+<h3 id="transcripts">Claude Code sessions aren’t arriving</h3>
+<p>Run <code>node hooks/push-transcript.mjs --status</code> to see what’s queued, and <code>--retry</code> to send it. Check that the session’s folder isn’t under a <code>skip</code> entry in <code>hook.json</code>, and that <code>hook.json</code> holds the <code>ApiUrl</code> and an ingest key.</p>
+
+<h2 id="apps">Connecting apps</h2>
+<h3 id="google-helper">The Google sign-in helper stops with an error</h3>
+<ul>
+  <li><strong>“Hosted stack not deployed.”</strong> Add <code>webOwner</code> to <code>deploy.config.json</code> and run <code>npm run deploy</code> first.</li>
+  <li><strong>“Expected a public web client ID. Nothing changed.”</strong> You pasted something other than the client ID, such as the secret. The ID ends in <code>.apps.googleusercontent.com</code>.</li>
+  <li><strong>“Sign-in page is not ready.”</strong> Wait a minute and run it again.</li>
+</ul>
+<h3 id="google-origin">Google sign-in fails just after setup</h3>
+<p>Google can take a few minutes to apply a new JavaScript origin. Check the origin in Google Auth Platform matches the address the helper printed exactly, with no trailing slash.</p>
+<h3 id="redirect">An app’s sign-in is refused</h3>
+<p>Only Claude’s and ChatGPT’s return addresses, and addresses on your own computer, are accepted. For another web app, add its exact return address under <code>oauthApps</code> and deploy: see <a href="/docs/connect-claude-and-chatgpt.html#other-web-apps">Another web app</a>. An app that hasn’t been used for 30 days needs to connect again.</p>
+<h3 id="ignored">An app doesn’t use your memory</h3>
+<p>Connected apps don’t always reach for it on their own. Copy the personal instructions from <strong>Connections</strong> on the <a href="/docs/dashboard.html">dashboard</a> into the app’s own instructions, refresh its tool list, and start a new chat.</p>
+<h3 id="refused">A suggestion is refused</h3>
+<p>The store refuses a suggestion that repeats an existing fact in other words, and merges identical ones. That’s working as intended. To correct a fact, an app suggests the new one with <code>supersedes</code> or <code>disputes</code>.</p>
+
+<h2 id="reading">Reading data</h2>
+<h3 id="no-health">An app says there’s no health data</h3>
+<p>Metric names have to match exactly, and a wrong name returns nothing, which can read as “no data”. Ask the app to call <code>list_health_metrics</code> first. Missing readings aren’t zero: check the source with a dry run, and the <a href="/docs/alerts.html">freshness report</a> with <code>npm run pm -- freshness --aws</code>.</p>
+<h3 id="query-timeout">A query on the web dashboard times out</h3>
+<p>The web dashboard has a shorter time limit than the local one. Check the query history in Athena before running it again, because it may have finished anyway.</p>
+
+<h2 id="alerts">Alerts</h2>
+<h3 id="daily-stale">You get a daily email about a source you don’t use</h3>
+<p>The default checks assume an iPhone Shortcut and Claude Code. List only the ones that fit your setup in <code>freshnessChecks</code> and redeploy: see <a href="/docs/alerts.html#choose">Choose the checks</a>.</p>
+<h3 id="no-email">You never get any email</h3>
+<p>Confirm the subscription in the first email AWS sent to <code>alertEmail</code>. To test it, invoke the freshness function with <code>{"notify": "always"}</code>.</p>
+
+<p>Still stuck? <a href="https://github.com/hamishburke/personal-memory-public/issues">Open an issue on GitHub</a>, with what you ran and what it said. Leave out keys and personal data.</p>
+</article>
+<p class="doc-meta">Checked against the code on 20 December 2026. Something wrong or out of date? <a href="https://github.com/hamishburke/personal-memory-public/issues">Open an issue on GitHub</a>.</p>
+</main>
+</div>
+<footer class="wrap small-foot"><img class="aws" src="/logos/powered-by-aws.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p></footer>
+</body>
+</html>

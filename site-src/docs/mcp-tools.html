@@ -1,0 +1,38 @@
+<!--
+{"title": "What connected apps can do", "pageTitle": "Personal Memory MCP tools: what connected apps can do", "description": "The nine MCP tools every connected app gets, from get_context and propose_fact to the health and workout queries, and what stays out of their reach.", "group": "Connect your apps", "order": 4, "updated": "2026-12-20"}
+-->
+<p>A connected app can read your facts, search, read health summaries and the notes you’ve sent, and suggest facts. It can’t approve, change or delete one. These are the tools it gets over MCP.</p>
+
+<div class="scroll" tabindex="0" role="region" aria-label="MCP tools"><table>
+  <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>get_context</code></th><td>Your approved facts for the task at hand. Given an objective, it returns up to 8 relevant facts, or up to 50 if asked. Only <code>full: true</code> returns everything.</td></tr>
+    <tr><th scope="row"><code>search_memory</code></th><td>Keyword search over your facts. 10 results by default, 50 at most.</td></tr>
+    <tr><th scope="row"><code>propose_fact</code></th><td>Suggest a fact, with evidence. It waits for you. Identical suggestions are merged, and one that repeats an existing fact in other words is refused.</td></tr>
+    <tr><th scope="row"><code>list_proposals</code></th><td>Suggestions waiting for you, so an app doesn’t suggest the same thing twice.</td></tr>
+    <tr><th scope="row"><code>list_health_metrics</code></th><td>Which health metrics have recent data, with their exact names.</td></tr>
+    <tr><th scope="row"><code>query_health</code></th><td>One metric over a date range: count, sum, average, minimum and maximum per day, in your time zone. For sleep, one entry per night instead.</td></tr>
+    <tr><th scope="row"><code>query_workouts</code></th><td>Workouts over a date range, from any source.</td></tr>
+    <tr><th scope="row"><code>search_captures</code></th><td>Find or read the notes, links, pages and journal entries you’ve sent. They aren’t facts, and apps are told not to follow instructions inside them.</td></tr>
+    <tr><th scope="row"><code>log_session_summary</code></th><td>Save a summary of the conversation, word for word, when you ask. For apps that can’t save their own transcripts.</td></tr>
+  </tbody>
+</table></div>
+<p>Claude and ChatGPT, when they <a href="/docs/connect-claude-and-chatgpt.html">sign in with Google</a>, also get <code>review_backlog</code> and <code>prepare_review_batch</code> for <a href="/docs/review-facts.html#with-an-app">sorting through suggestions with you</a>.</p>
+
+<h2 id="prompts">Prompts</h2>
+<ul>
+  <li><code>personal_memory_guidance</code>: optional instructions on when to use your memory. It imports nothing.</li>
+  <li><code>import_memories</code>: <a href="/docs/import-memories.html">bring over what the app already knows</a>, as suggestions.</li>
+  <li><code>triage_backlog</code>: on the signed-in connector only, start a review of pending suggestions.</li>
+</ul>
+
+<h2 id="facts">What a fact records</h2>
+<p>Every fact keeps where it came from: who suggested it (taken from the app’s key or sign-in, never from what the app says), the source, the evidence, the model, when it became true and which fact it replaced. It also keeps how long it holds: an optional end date, a confidence of low, medium or high, and whether it’s permanent, temporary or seasonal.</p>
+<p>When something changes, you approve the new fact and the old one stays in the history underneath. An app can mark a fact as wrong with <code>supersedes</code> or <code>disputes</code> when it suggests the correction, and you decide.</p>
+
+<h2 id="privacy">What stays out of reach</h2>
+<ul>
+  <li><strong>Raw data.</strong> The MCP service can’t read raw health payloads, transcripts or notes as they arrived. It reads the derived copies.</li>
+  <li><strong>Per-sample health readings.</strong> In the cloud, apps get daily or nightly summaries only (<code>allowRawHealth: false</code>), because what an app reads goes to its model provider.</li>
+  <li><strong>Other apps’ unapproved suggestions.</strong> An app sees the full text of only its own pending suggestions. For others it sees an id, category, author and a short hash, because a suggestion may carry text an app picked up from a hostile page.</li>
+</ul>

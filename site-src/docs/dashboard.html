@@ -1,0 +1,35 @@
+<!--
+{"title": "The dashboard", "pageTitle": "The Personal Memory dashboard", "description": "Your private control panel: facts waiting for you, connections and keys, source freshness, stored files and costs, a read-only query console and backups.", "group": "Look after your store", "order": 2, "updated": "2026-12-20"}
+-->
+<p>The dashboard is where you look after your store: approve facts, see what’s connected and when each source last sent data, and look inside the data. It runs in one of two places.</p>
+<ul>
+  <li><strong>On the web, behind Google sign-in.</strong> Setting <code>webOwner</code> deploys it into your own AWS account. See <a href="/docs/connect-claude-and-chatgpt.html#turn-on">Turn on Google sign-in</a>. A sign-in lasts 12 hours.</li>
+  <li><strong>On your computer.</strong> <code>npm run dashboard</code> serves it at <code>http://127.0.0.1:8791</code>, using the AWS session you signed in with (<code>aws login</code>). It creates no AWS resources.</li>
+</ul>
+<p>It looks like this website on purpose. Pink always means something needs you.</p>
+
+<h2 id="tabs">What each tab does</h2>
+<div class="scroll" tabindex="0" role="region" aria-label="Dashboard tabs"><table>
+  <thead><tr><th scope="col">Tab</th><th scope="col">What it shows</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Home</th><td>Facts waiting for you, what’s connected, the latest approved facts, overdue sources, the backup and errors. An empty store shows first steps instead: connect an app, bring over what it knows, send health data and add a source of your own.</td></tr>
+    <tr><th scope="row">Facts</th><td>All facts, by state, category or text. Approve or reject one that’s waiting, or remove an approved one. A graph shows facts by category, linked to the facts they replaced.</td></tr>
+    <tr><th scope="row">Connections</th><td>The address for your apps and the prompts that go with it, each source’s age and limit, and the labels of your keys.</td></tr>
+    <tr><th scope="row">System → Functions</th><td>Each function’s state and its runs, errors and average duration over the last 24 hours.</td></tr>
+    <tr><th scope="row">System → Stored files</th><td>Objects, bytes and an estimated monthly storage cost for <code>raw/</code>, <code>facts/</code> and <code>series/</code>, and the 30 newest objects.</td></tr>
+    <tr><th scope="row">System → Query</th><td>A read-only Athena console over your health data, with a visual builder or plain SQL, and results as a table or chart.</td></tr>
+    <tr><th scope="row">System → Security</th><td>Dependabot alerts and an <code>npm audit</code> for your copy of the code.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="writes">How it changes things</h2>
+<p>Approving, rejecting and removing a fact go through the same owner commands as the command line, so every change lands in the same history with the same record of who did it. The dashboard never writes to the database or storage directly.</p>
+
+<h2 id="query">The query console</h2>
+<p>Press <strong>Load query builder</strong>, then pick a dataset (<code>health_metrics</code> or <code>health_workouts</code>), what to add up, how to group it and a time range. The SQL it writes is shown underneath. <strong>SQL</strong> mode lets you write your own. Only <code>SELECT</code>, <code>WITH</code>, <code>SHOW</code> and <code>DESCRIBE</code> are allowed, and each query is capped at 1 GB scanned, about half a US cent.</p>
+
+<h2 id="reports">Backup and security reports</h2>
+<p>The backup card and the Security tab read from GitHub. On your computer they use the GitHub CLI (<code>gh</code>). On the web they use daily reports that your own private repositories send, signed by GitHub, with no stored GitHub key: set <code>githubRepo</code> and <code>githubRepoId</code> (and <code>backupRepo</code> and <code>backupRepoId</code>) in <code>deploy.config.json</code>, redeploy, and set the repository variable <code>PM_WEB_ORIGIN</code> in each repository. Both repositories must be private. See <a href="/docs/backups.html#dashboard">Backups</a>.</p>
+
+<h2 id="local-access">Running the local one elsewhere</h2>
+<p>The local dashboard holds your AWS admin session, so treat it like an admin console. It only listens on <code>127.0.0.1</code>. If you ever change that with <code>PM_DASHBOARD_HOST</code>, also set <code>PM_DASHBOARD_TOKEN</code> so every request needs the token, and put TLS in front of it.</p>

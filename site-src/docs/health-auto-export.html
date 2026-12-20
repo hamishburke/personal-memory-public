@@ -1,0 +1,18 @@
+<!--
+{"title": "Send Apple Health data with Health Auto Export", "pageTitle": "Send Apple Health data to Personal Memory with Health Auto Export", "description": "Use Health Auto Export’s REST API automation to post Apple Health metrics and workouts to the HealthIngestUrl, including big backfills in batches.", "group": "Bring data in", "order": 2, "updated": "2026-12-20"}
+-->
+<p>Health Auto Export is a paid iPhone app that exports Apple Health on a schedule. It’s the alternative to the <a href="/docs/apple-health-shortcut.html">free Shortcut</a>, and it’s the route that brings in workouts from Apple Health, including ones Hevy and Strava write there. Background sync needs Health Auto Export Premium.</p>
+
+<h2 id="steps">Set it up</h2>
+<ol>
+  <li>Make an ingest key for it (see <a href="/docs/keys.html">Keys</a>) and deploy.</li>
+  <li>In Health Auto Export, open <strong>Automations</strong> and create a <strong>REST API</strong> automation.</li>
+  <li>Set the URL to the <code>HealthIngestUrl</code> output, from <code>npm run pm -- outputs</code>. It ends in <code>/ingest/apple-health</code>.</li>
+  <li>Choose format <strong>JSON</strong>, export version <strong>2</strong>.</li>
+  <li>Add a header <code>Authorization</code> with the value <code>Bearer &lt;ingest key&gt;</code>.</li>
+  <li>For big backfills, turn on <strong>Batch Requests</strong>. Each request must stay under about 5 MB, because the whole request is capped at 6 MB and quotes in JSON count double.</li>
+</ol>
+<p>Overlapping date ranges are fine: when the same sample arrives twice, readers keep the newest copy.</p>
+
+<h2 id="tested">What’s been tested</h2>
+<p>The route reads Health Auto Export’s version 2 format, and the tests round-trip a sample export from raw data to the daily summaries apps read. A push from the real app hasn’t been tried yet, so check the first one by asking an app for a recent day’s figures.</p>

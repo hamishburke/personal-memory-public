@@ -1,0 +1,31 @@
+<!--
+{"title": "Send readings and workouts from anything", "pageTitle": "Send readings and workouts to Personal Memory from any device", "description": "Any device, app or script that can make a web request can post health readings and workouts to Personal Memory in one simple JSON shape, with a dry run first.", "group": "Bring data in", "order": 4, "updated": "2026-12-20"}
+-->
+<p>You don’t need an iPhone or an Android phone to send health data. Anything that can make a web request, such as a script, a home automation or another app’s webhook, can post readings and workouts to the <code>ShortcutsIngestUrl</code> output in one simple shape.</p>
+
+<h2 id="setup">Set up a sender</h2>
+<ol>
+  <li>Make an ingest key named after the sender, and deploy (see <a href="/docs/keys.html">Keys</a>).</li>
+  <li>Post JSON to <code>ShortcutsIngestUrl</code> with the header <code>Authorization: Bearer &lt;key&gt;</code>.</li>
+  <li>Add <code>?dryRun=1</code> to the address until the reply shows what you expect. A dry run stores nothing.</li>
+</ol>
+
+<h2 id="readings">Readings</h2>
+<pre><code>{ "metric": "step_count", "unit": "count",
+  "samples": [{ "value": 120, "start": "2026-12-17T09:00:00+13:00", "end": "2026-12-17T09:10:00+13:00", "source": "Watch" }] }</code></pre>
+<ul>
+  <li>Dates must be ISO 8601 with an offset. A sample without one is skipped and reported.</li>
+  <li>Values can be numbers or numeric text, such as <code>"1,234"</code> or <code>"72 count/min"</code>. An ambiguous decimal comma such as <code>"0,5"</code> is refused rather than guessed.</li>
+  <li>The store also accepts <code>{ "metrics": [ … ] }</code>, a list of those objects, or a list of samples with <code>?metric=…&amp;unit=…</code> in the address.</li>
+  <li>Use the metric names apps look for, such as <code>step_count</code>, <code>resting_heart_rate</code>, <code>weight_body_mass</code> or <code>sleep_analysis</code>. The <a href="/docs/apple-health-shortcut.html#more">Shortcut guide</a> lists Apple Health’s names, which are mapped to these.</li>
+</ul>
+<p>Don’t send numbers that aren’t health data this way, such as spending or energy use, because they would show up as health metrics. <a href="/docs/add-a-source.html">Add a source</a> builds a proper route for those.</p>
+
+<h2 id="workouts">Workouts</h2>
+<p>Send workouts alone or beside readings:</p>
+<pre><code>{ "workouts": [{ "name": "Run", "start": "2026-12-17T17:00:00+13:00", "end": "2026-12-17T17:45:00+13:00",
+                 "distance_km": 5.2, "active_energy_kcal": 410, "avg_heart_rate": 151, "source": "Watch" }] }</code></pre>
+<p><code>distance_meters</code>, <code>duration_seconds</code> and <code>duration_minutes</code> work too. Sending the same workout twice is fine: it’s matched by its <code>id</code> if you send one, or by its name and start time if you don’t, and the newest copy wins. Apps find workouts with <code>query_workouts</code>.</p>
+
+<h2 id="size">Size</h2>
+<p>A single request can carry about 5 MB. For more, split it into several requests, or use the upload route described in <a href="/docs/apple-health-shortcut.html#backfill">Load your history</a>.</p>

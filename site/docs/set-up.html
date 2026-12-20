@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up Personal Memory in your own AWS account</title>
+<meta name="description" content="Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.">
+<meta name="theme-color" content="#0E4634">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Personal Memory">
+<meta property="og:title" content="Set up Personal Memory in your own AWS account">
+<meta property="og:description" content="Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.">
+<meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:url" content="https://memory.hamishburke.com/docs/set-up.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://memory.hamishburke.com/docs/set-up.html">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Set up Personal Memory in your AWS account","description":"Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/set-up.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Set up Personal Memory in your AWS account","item":"https://memory.hamishburke.com/docs/set-up.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="slab doc-head">
+  <div class="inner">
+    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
+      <nav aria-label="Site"><a href="/docs/index.html">Docs</a><a href="/setup.html">Set it up</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
+    </div>
+    <div class="doc-title"><p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Get started</p><h1>Set up Personal Memory in your AWS account</h1><p class="lede">Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.</p></div>
+  </div>
+</header>
+<div class="wrap doc-layout">
+<nav class="doc-nav" aria-label="Docs">
+<a class="doc-home" href="/docs/index.html">All docs</a>
+<h2>Get started</h2><ul><li><a href="/docs/set-up.html" aria-current="page">Set up Personal Memory in your AWS account</a></li><li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li><li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
+<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li><li><a href="/docs/connect-with-a-key.html">Connect any MCP app with a key</a></li><li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li><li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li><li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li><li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li><li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li><li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li><li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li><li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li><li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li><li><a href="/docs/dashboard.html">The dashboard</a></li><li><a href="/docs/alerts.html">Alerts and freshness checks</a></li><li><a href="/docs/backups.html">Backups and a second copy</a></li><li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul>
+</nav>
+<main id="main" tabindex="-1" class="doc">
+<article>
+<p>Personal Memory runs in your own AWS account, and AWS bills you directly. Setting it up takes one deploy from the source code. A coding assistant can do every step for you: the <a href="/setup.html">short setup page</a> has a prompt that points it at the setup skill in the code, which asks about your phone, AI apps and data first and creates only what you’ll use. This article is the same thing by hand, so you can follow along or do it yourself.</p>
+
+<h2 id="before">Before you start</h2>
+<ul>
+  <li><strong>An AWS account.</strong> On AWS’s Free plan the account closes after six months or when the credits run out, whichever is first, and AWS deletes what’s in it 90 days later unless you upgrade. Move to the paid plan before you keep anything you’d miss.</li>
+  <li><strong>The AWS CLI</strong>, signed in with <code>aws login</code> as an admin user, never as root.</li>
+  <li><strong>Node 22 or newer</strong>, and git.</li>
+</ul>
+<p>Check which account you’re in before you change anything:</p>
+<pre><code>aws sts get-caller-identity</code></pre>
+<p>If the <code>Arn</code> ends in <code>:root</code>, sign in as an admin user instead.</p>
+
+<h2 id="region">1. Find your region</h2>
+<p>It depends on how you signed up for AWS.</p>
+<ul>
+  <li><strong>With Google, GitHub, Apple or Amazon, or any account that has a Project page in AWS Settings:</strong> AWS gives you one region and blocks the rest. It’s Ohio (<code>us-east-2</code>), Stockholm (<code>eu-north-1</code>) or Sydney (<code>ap-southeast-2</code>). Open <strong>Project</strong>, then <strong>Additional Info</strong>, to see yours.</li>
+  <li><strong>Any other account:</strong> use any region you like. The default is Auckland (<code>ap-southeast-6</code>). Regions launched since March 2019, Auckland included, are off until you turn them on: open your account menu in the AWS console, choose <strong>Account</strong>, then <strong>AWS Regions</strong>.</li>
+</ul>
+<p>It has been deployed to Auckland and Sydney. Other regions should work but haven’t been tried.</p>
+
+<h2 id="config">2. Get the code and create your config</h2>
+<pre><code>git clone https://github.com/hamishburke/personal-memory-public
+cd personal-memory-public
+npm install
+cp deploy.config.example.json deploy.config.json</code></pre>
+<p>In <code>deploy.config.json</code>, set <code>region</code>, <code>timeZone</code> and <code>alertEmail</code> to your own. Delete the <code>alertEmail</code> line if you don’t want <a href="/docs/alerts.html">alerts</a>. If AWS gave you Stockholm, add <code>"monthlyBudgetUsd": 0</code>, because the spending alert can’t be created there. The file is git-ignored, so it never ends up in a commit.</p>
+<p>Close the file before the next step, which writes to it.</p>
+
+<h2 id="keys">3. Create your keys</h2>
+<p>Each app or device gets its own key, and each key can do only one kind of thing. Make one <code>mcp</code> key for each app that will connect with a key, and one <code>ingest</code> key for each thing that sends data. Apps that <a href="/docs/connect-claude-and-chatgpt.html">sign in with Google</a> don’t need a key. <code>--save</code> writes each key to <code>~/.config/personal-memory/tokens.json</code>, readable only by you, instead of printing it, so it doesn’t end up in an assistant’s chat history. Only a SHA-256 hash of each key goes into <code>deploy.config.json</code>.</p>
+<p>For example, this is the developer’s own setup: Claude Code, its transcript hook, an iPhone and the review page.</p>
+<pre><code>npm run pm -- tokens new claude-code --scope mcp --save
+npm run pm -- tokens new claude-code-hook --scope ingest --save
+npm run pm -- tokens new iphone --scope ingest --save
+npm run pm -- tokens new phone --scope owner --save</code></pre>
+<p>The live check looks for the first two by these names, or for other keys you name in <code>PM_LIVE_MCP_KEY</code> and <code>PM_LIVE_INGEST_KEY</code>. An <code>owner</code> key such as <code>phone</code> approves facts if you don’t use Google sign-in. Copy it into your password manager yourself, and don’t give it to an assistant. <a href="/docs/keys.html">Keys</a> explains the three kinds.</p>
+
+<h2 id="bootstrap">4. Bootstrap CDK once</h2>
+<pre><code>npx cdk bootstrap aws://&lt;account-id&gt;/&lt;region&gt;</code></pre>
+<p>Anywhere except Ohio, Sydney or Stockholm, the spending alert lives in us-east-1, so bootstrap that too:</p>
+<pre><code>npx cdk bootstrap aws://&lt;account-id&gt;/us-east-1</code></pre>
+
+<h2 id="deploy">5. Deploy and check it works</h2>
+<pre><code>npm run deploy
+npm run pm -- outputs
+npm run live-check</code></pre>
+<p><code>npm run deploy</code> creates two stacks: <code>PersonalMemory</code> and a small <code>PersonalMemoryBudget</code> stack for the spending alert. <code>pm outputs</code> prints the addresses you’ll need later, such as <code>McpUrl</code>, <code>ReviewUrl</code> and <code>ShortcutsIngestUrl</code>. <code>live-check</code> runs read-only checks against what you deployed. Add <code>-- --write</code> to include checks that write labelled test records.</p>
+<p class="callout">What goes into your store can’t be deleted, by design. Deleting the stack keeps the bucket, the facts table and the encryption key, so <code>cdk destroy</code> never deletes your data either.</p>
+
+<h2 id="connect">6. Connect your first app and approve a fact</h2>
+<ol>
+  <li>Connect an app: <a href="/docs/connect-claude-and-chatgpt.html">with Google sign-in</a> (Claude, ChatGPT, and apps on your computer such as Claude Code, Codex and Cursor), or <a href="/docs/connect-with-a-key.html">with a key</a> (any app that can send a header).</li>
+  <li>Ask it to propose a made-up fact.</li>
+  <li>Open the <code>ReviewUrl</code> output and approve or reject it. <a href="/docs/review-facts.html">Approve and reject facts</a> covers where that is.</li>
+</ol>
+<p>After that, add whatever you want to keep: <a href="/docs/apple-health-shortcut.html">Apple Health</a>, <a href="/docs/health-connect.html">Health Connect on Android</a>, <a href="/docs/share-sheet.html">notes and links from your phone</a>, <a href="/docs/notes-folder.html">an Obsidian vault or notes folder</a>, <a href="/docs/coding-sessions.html">coding sessions</a> or <a href="/docs/add-a-source.html">a source of your own</a>. None of them needs a phone.</p>
+
+<h2 id="redeploy">Redeploying later</h2>
+<p>Re-run <code>npm run deploy</code> after you add or replace keys, or change <code>deploy.config.json</code>. Before a deploy, <code>npx cdk diff</code> shows what would change. Stop if it wants to replace or remove <code>Data</code>, <code>DataKey</code> or <code>Facts</code>.</p>
+<p>Lambda Function URLs aren’t offered in Auckland, which is why the stack uses an API Gateway HTTP API.</p>
+</article>
+<p class="doc-meta">Checked against the code on 20 December 2026. Something wrong or out of date? <a href="https://github.com/hamishburke/personal-memory-public/issues">Open an issue on GitHub</a>.</p>
+</main>
+</div>
+<footer class="wrap small-foot"><img class="aws" src="/logos/powered-by-aws.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p></footer>
+</body>
+</html>

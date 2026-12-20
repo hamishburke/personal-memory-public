@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect Claude and ChatGPT to Personal Memory with Google sign-in</title>
+<meta name="description" content="Turn on Google sign-in, then add the HostedMcpUrl in Claude, ChatGPT or apps on your computer such as Claude Code, Codex and Cursor.">
+<meta name="theme-color" content="#0E4634">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Personal Memory">
+<meta property="og:title" content="Connect Claude and ChatGPT to Personal Memory with Google sign-in">
+<meta property="og:description" content="Turn on Google sign-in, then add the HostedMcpUrl in Claude, ChatGPT or apps on your computer such as Claude Code, Codex and Cursor.">
+<meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:url" content="https://memory.hamishburke.com/docs/connect-claude-and-chatgpt.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://memory.hamishburke.com/docs/connect-claude-and-chatgpt.html">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Connect Claude, ChatGPT and other apps with Google sign-in","description":"Turn on Google sign-in, then add the HostedMcpUrl in Claude, ChatGPT or apps on your computer such as Claude Code, Codex and Cursor.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/connect-claude-and-chatgpt.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Connect Claude, ChatGPT and other apps with Google sign-in","item":"https://memory.hamishburke.com/docs/connect-claude-and-chatgpt.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="slab doc-head">
+  <div class="inner">
+    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
+      <nav aria-label="Site"><a href="/docs/index.html">Docs</a><a href="/setup.html">Set it up</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
+    </div>
+    <div class="doc-title"><p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Connect your apps</p><h1>Connect Claude, ChatGPT and other apps with Google sign-in</h1><p class="lede">Turn on Google sign-in, then add the HostedMcpUrl in Claude, ChatGPT or apps on your computer such as Claude Code, Codex and Cursor.</p></div>
+  </div>
+</header>
+<div class="wrap doc-layout">
+<nav class="doc-nav" aria-label="Docs">
+<a class="doc-home" href="/docs/index.html">All docs</a>
+<h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li><li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li><li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
+<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html" aria-current="page">Connect Claude, ChatGPT and other apps with Google sign-in</a></li><li><a href="/docs/connect-with-a-key.html">Connect any MCP app with a key</a></li><li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li><li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li><li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li><li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li><li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li><li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li><li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li><li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li><li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li><li><a href="/docs/dashboard.html">The dashboard</a></li><li><a href="/docs/alerts.html">Alerts and freshness checks</a></li><li><a href="/docs/backups.html">Backups and a second copy</a></li><li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul>
+</nav>
+<main id="main" tabindex="-1" class="doc">
+<article>
+<p>Claude and ChatGPT can’t hold a key, so they connect with OAuth, and you prove it’s you by signing in with Google. Apps on your computer that sign in to MCP servers can use the same route through your browser. Turning this on also deploys your private <a href="/docs/dashboard.html">dashboard</a>, where you approve facts.</p>
+
+<div class="scroll" tabindex="0" role="region" aria-label="Which apps sign in"><table>
+  <thead><tr><th scope="col">App</th><th scope="col">Address</th><th scope="col">How</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Claude on the web, desktop and phone</th><td><code>HostedMcpUrl</code></td><td>Signs in with Google</td></tr>
+    <tr><th scope="row">ChatGPT, on plans with developer mode</th><td><code>HostedMcpUrl</code></td><td>Signs in with Google</td></tr>
+    <tr><th scope="row">Apps on your computer: Claude Code, Codex, Gemini CLI, Cursor, VS Code and others</th><td><code>HostedMcpUrl</code></td><td>Signs in with Google, through your browser</td></tr>
+    <tr><th scope="row">Another web app that signs in to MCP servers</th><td><code>HostedMcpUrl</code></td><td>Signs in once you list it in your config</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="turn-on">1. Turn on Google sign-in, once</h2>
+<p>You need a deployed store (see <a href="/docs/set-up.html">Set up Personal Memory</a>), a Google account, and a Google Cloud project to hold the sign-in client. Your personal account is fine.</p>
+<ol>
+  <li>Add the one Google address that may sign in to <code>deploy.config.json</code>, then deploy:
+<pre><code>"webOwner": "you@example.com"</code></pre>
+<pre><code>npm run deploy</code></pre>
+  Keep this setting every time you redeploy. It’s separate from <code>alertEmail</code>.</li>
+  <li>Run the helper in your own terminal:
+<pre><code>node scripts/connect-google.mjs</code></pre>
+  It checks you aren’t signed in to AWS as root, opens Google Auth Platform in your browser on macOS, Windows or Linux (or prints the address if it can’t), and shows the exact address to register.</li>
+  <li>In Google, create a <strong>Web application</strong> client. Add the printed address under <strong>Authorised JavaScript origins</strong>, with no trailing slash. Leave redirect URIs empty.</li>
+  <li>Copy the public <strong>Client ID</strong> into the helper. Never the client secret: nothing here needs it. The helper saves only the public ID, checks the sign-in page and opens it.</li>
+  <li>Sign in with your Google address. Google can take a few minutes to apply a new origin.</li>
+</ol>
+<p class="aside">Sign-in uses a verified Google ID token. It never asks for access to your Gmail, Drive or any other Google data, and no Google credentials are stored.</p>
+
+<h2 id="claude">2. Add it to Claude</h2>
+<ol>
+  <li>Find <code>HostedMcpUrl</code> with <code>npm run pm -- outputs</code>. It’s the <code>WebOrigin</code> address followed by <code>/mcp</code>. Don’t use <code>McpUrl</code>, which needs a key.</li>
+  <li>In Claude, open <strong>Settings → Connectors → Add custom connector</strong> and paste <code>HostedMcpUrl</code>.</li>
+  <li>Sign in with Google when asked, check the app the page names, and allow it.</li>
+</ol>
+<p>Connectors you add on claude.ai also show up in Claude’s desktop and phone apps.</p>
+
+<h2 id="chatgpt">3. Add it to ChatGPT</h2>
+<p>Open <strong>Settings → Apps → Developer mode</strong> and create an app, if your plan offers it. Paste <code>HostedMcpUrl</code>, then sign in with Google and allow it.</p>
+
+<h2 id="desktop">Apps on your computer</h2>
+<p>Add <code>HostedMcpUrl</code> as a remote MCP server in the app, and choose OAuth if it asks. The app opens a sign-in page in your browser. The page calls it “an app on your computer”, because it returns to an address on your own machine (<code>http://localhost:…</code> or <code>http://127.0.0.1:…</code>), so the code it’s given can only reach a program on the computer where you signed in.</p>
+<p class="callout">Allow it only when you’ve just started connecting an app yourself. All apps connected this way share the label <code>desktop-app</code> in a fact’s history. If you want to tell them apart, <a href="/docs/connect-with-a-key.html">give each one a key</a> instead.</p>
+
+<h2 id="other-web-apps">Another web app</h2>
+<p>Only Claude’s and ChatGPT’s own return addresses, and addresses on your own computer, are accepted out of the box. To add another web app, put its exact return address in <code>deploy.config.json</code> under a name of your choice, and deploy. The app’s own MCP guide gives the address.</p>
+<pre><code>"oauthApps": { "cursor-web": "https://www.cursor.com/agents/mcp/oauth/callback" }</code></pre>
+<p>If an app shows a return address you didn’t expect, stop rather than adding a wildcard.</p>
+
+<h2 id="check">4. Check it</h2>
+<p>Ask the app to look up your context before it writes anything. Then <a href="/docs/import-memories.html">bring over what it already knows</a>, if you like. Each app is authorised separately, and you can disconnect one in its own settings without affecting the others.</p>
+
+<h2 id="how-long">How long a connection lasts</h2>
+<ul>
+  <li>An app’s access lasts an hour and renews itself. If it hasn’t been used for 30 days, connect it again.</li>
+  <li>A dashboard sign-in lasts 12 hours. Use <strong>Sign out</strong> to end it sooner.</li>
+  <li>To turn off sign-in entirely, remove the <code>config:google</code> item from the table named in the <code>WebSessionTable</code> output. Apps that use keys aren’t affected. Use a new Google client ID if you turn it back on, so earlier connections can’t come back.</li>
+</ul>
+
+<h2 id="extra-tools">Extra tools in Claude and ChatGPT</h2>
+<p>Claude and ChatGPT connected this way get two tools that other apps don’t: <code>review_backlog</code> and <code>prepare_review_batch</code>. They let an app go through your pending suggestions with you and hand you a link to approve a batch on the dashboard. The app still can’t approve anything itself. <a href="/docs/review-facts.html#with-an-app">Approve and reject facts</a> explains how.</p>
+</article>
+<p class="doc-meta">Checked against the code on 20 December 2026. Something wrong or out of date? <a href="https://github.com/hamishburke/personal-memory-public/issues">Open an issue on GitHub</a>.</p>
+</main>
+</div>
+<footer class="wrap small-foot"><img class="aws" src="/logos/powered-by-aws.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p></footer>
+</body>
+</html>

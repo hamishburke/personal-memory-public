@@ -1,0 +1,40 @@
+<!--
+{"title": "Keys: create, replace and revoke", "pageTitle": "Keys: create, replace and revoke them in Personal Memory", "description": "Personal Memory gives every app and device its own key with one scope: mcp, ingest or owner. How to create, list, replace and revoke them without breaking anything.", "group": "Get started", "order": 3, "updated": "2026-12-20"}
+-->
+<p>Every app, device and script that talks to your store has its own key, and each key has one scope. A key’s label, such as <code>claude-code</code> or <code>iphone</code>, is recorded beside everything it sends, so an app can’t claim to be you.</p>
+
+<div class="scroll" tabindex="0" role="region" aria-label="Key scopes"><table>
+  <thead><tr><th scope="col">Scope</th><th scope="col">Can</th><th scope="col">Can’t</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><code>mcp</code></th><td>Read your facts, search, read health summaries and shared items, suggest facts, save session notes</td><td>Approve a fact, or read raw data</td></tr>
+    <tr><th scope="row"><code>ingest</code></th><td>Add records: health readings, notes, transcripts</td><td>Read anything, or approve anything</td></tr>
+    <tr><th scope="row"><code>owner</code></th><td>Open the token review page and approve or reject facts</td><td>Use the MCP or ingest routes</td></tr>
+  </tbody>
+</table></div>
+<p>If you set up <a href="/docs/connect-claude-and-chatgpt.html">Google sign-in</a>, you approve facts on the dashboard instead and don’t need an owner key.</p>
+
+<h2 id="create">Create a key</h2>
+<pre><code>npm run pm -- tokens new &lt;label&gt; --scope mcp|ingest|owner --save</code></pre>
+<p><code>--save</code> writes the key to <code>~/.config/personal-memory/tokens.json</code> (readable only by you) under <code>&lt;scope&gt;:&lt;label&gt;</code>, instead of printing it. Only its SHA-256 hash goes into <code>deploy.config.json</code>. A new key works after the next <code>npm run deploy</code>.</p>
+<p>Never paste a key into a chat, a commit or a log. Scripts and the transcript hook read it from the file themselves. On a Mac, this puts a key on your clipboard without showing it:</p>
+<pre><code>node -p 'require(process.env.HOME+"/.config/personal-memory/tokens.json")["owner:phone"]' | tr -d '\n' | pbcopy</code></pre>
+<p>To see which keys exist, by label and scope:</p>
+<pre><code>npm run pm -- tokens list</code></pre>
+
+<h2 id="rotate">Replace a key without breaking anything</h2>
+<p>Use this on a schedule, or when a device changes hands. The old key keeps working until the last step.</p>
+<ol>
+  <li>Add a new key beside the old one, then deploy:
+<pre><code>npm run pm -- tokens rotate iphone --scope ingest --save
+npm run deploy</code></pre></li>
+  <li>Copy the new value from <code>tokens.json</code> to the device. The old value stays there as <code>ingest:iphone:previous</code>.</li>
+  <li>Check that the device works, then remove the old key and deploy again:
+<pre><code>npm run pm -- tokens revoke iphone --scope ingest --old
+npm run deploy</code></pre></li>
+</ol>
+
+<h2 id="leak">If a key leaked</h2>
+<p class="callout">Don’t rotate. Revoke it without <code>--old</code>, deploy straight away, then make a new one with <code>tokens new</code>. Until the deploy finishes, the leaked key still works.</p>
+<pre><code>npm run pm -- tokens revoke &lt;label&gt; --scope &lt;scope&gt;
+npm run deploy</code></pre>
+<p>A stage-wide rate limit (10 requests a second, bursts of 20) bounds what a leaked key can cost you in the meantime, and the API raises an <a href="/docs/alerts.html">alert</a> when it sees 200 or more rejected requests in an hour.</p>

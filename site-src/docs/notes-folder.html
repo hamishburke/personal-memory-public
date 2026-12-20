@@ -1,0 +1,36 @@
+<!--
+{"title": "Sync an Obsidian vault, journal or notes folder", "pageTitle": "Sync an Obsidian vault or notes folder to Personal Memory", "description": "Send new and changed Markdown or text notes from an Obsidian vault, journal export or any folder to your store with push-folder.mjs, on a schedule.", "group": "Bring data in", "order": 5, "updated": "2026-12-20"}
+-->
+<p>A small script in the code, <code>hooks/push-folder.mjs</code>, sends a folder of Markdown or text files to your store. It works with an Obsidian vault, a journal app’s Markdown export, or any folder of notes. Connected apps then find the notes with <code>search_captures</code>. It needs only Node 22.</p>
+
+<h2 id="steps">Set it up</h2>
+<ol>
+  <li>Make an ingest key for the folder and deploy:
+<pre><code>npm run pm -- tokens new obsidian --scope ingest --save
+npm run deploy</code></pre></li>
+  <li>Put the address and key in <code>~/.config/personal-memory/folder.json</code>, then make it readable only by you with <code>chmod 600</code>. The address is the <code>ApiUrl</code> output.
+<pre><code>{"url": "&lt;ApiUrl&gt;", "token": "&lt;ingest key&gt;"}</code></pre>
+  Or set <code>PM_URL</code> and <code>PM_INGEST_TOKEN</code> instead.</li>
+  <li>Do a dry run. It lists what would be sent and checks the first few notes with the store, without keeping anything:
+<pre><code>node hooks/push-folder.mjs --dir ~/Notes/Vault --source obsidian --skip Private --dry-run</code></pre></li>
+  <li>When the list looks right, run it again without <code>--dry-run</code>.</li>
+  <li>Run it on a schedule with cron, launchd or Task Scheduler to keep the store up to date.</li>
+</ol>
+
+<h2 id="options">Options</h2>
+<ul>
+  <li><code>--dir</code>: the folder. Required.</li>
+  <li><code>--source</code>: a name saved with each note, so apps can tell sources apart. Defaults to the folder’s name.</li>
+  <li><code>--skip</code>: a folder inside it to leave out. Repeat it for more. Folders whose names start with <code>.</code>, such as <code>.obsidian</code>, <code>.trash</code> and <code>.git</code>, are always left out.</li>
+  <li><code>--ext</code>: file endings to send, comma-separated. Defaults to <code>.md,.markdown,.txt</code>.</li>
+</ul>
+
+<h2 id="how">How it behaves</h2>
+<ul>
+  <li>It remembers what it sent, in <code>~/.config/personal-memory/folders/</code>, so the next run sends only new and changed notes.</li>
+  <li>A changed note is sent again in full. The earlier copy stays, and so does a note you delete from the folder, because nothing in the store is deleted.</li>
+  <li>The first run of a big vault takes a while: the store accepts about two notes a second. A note can be up to about 1 MB.</li>
+  <li>A search reads the newest 300 items, so in a big vault, ask apps about recent notes or a specific one.</li>
+</ul>
+
+<p class="callout">What you send is kept for good, and every app you’ve connected can read it. Use <code>--skip</code> for anything private, and leave out anything you may need to delete.</p>

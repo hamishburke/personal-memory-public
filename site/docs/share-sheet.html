@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save notes, links and pages to Personal Memory from your phone</title>
+<meta name="description" content="Set up an iPhone share-sheet Shortcut or an Android app such as HTTP Shortcuts to send notes, links, pages and journal entries to your store’s capture route.">
+<meta name="theme-color" content="#0E4634">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Personal Memory">
+<meta property="og:title" content="Save notes, links and pages to Personal Memory from your phone">
+<meta property="og:description" content="Set up an iPhone share-sheet Shortcut or an Android app such as HTTP Shortcuts to send notes, links, pages and journal entries to your store’s capture route.">
+<meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:url" content="https://memory.hamishburke.com/docs/share-sheet.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://memory.hamishburke.com/docs/share-sheet.html">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Save notes and links from your phone","description":"Set up an iPhone share-sheet Shortcut or an Android app such as HTTP Shortcuts to send notes, links, pages and journal entries to your store’s capture route.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/share-sheet.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Save notes and links from your phone","item":"https://memory.hamishburke.com/docs/share-sheet.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="slab doc-head">
+  <div class="inner">
+    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
+      <nav aria-label="Site"><a href="/docs/index.html">Docs</a><a href="/setup.html">Set it up</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
+    </div>
+    <div class="doc-title"><p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Bring data in</p><h1>Save notes and links from your phone</h1><p class="lede">Set up an iPhone share-sheet Shortcut or an Android app such as HTTP Shortcuts to send notes, links, pages and journal entries to your store’s capture route.</p></div>
+  </div>
+</header>
+<div class="wrap doc-layout">
+<nav class="doc-nav" aria-label="Docs">
+<a class="doc-home" href="/docs/index.html">All docs</a>
+<h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li><li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li><li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
+<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li><li><a href="/docs/connect-with-a-key.html">Connect any MCP app with a key</a></li><li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li><li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li><li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li><li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li><li><a href="/docs/readings-and-workouts.html">Send readings and workouts from anything</a></li><li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li><li><a href="/docs/share-sheet.html" aria-current="page">Save notes and links from your phone</a></li><li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li><li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li><li><a href="/docs/dashboard.html">The dashboard</a></li><li><a href="/docs/alerts.html">Alerts and freshness checks</a></li><li><a href="/docs/backups.html">Backups and a second copy</a></li><li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul>
+</nav>
+<main id="main" tabindex="-1" class="doc">
+<article>
+<p>Anything that can send text to a web address can save a note, link or page to your store, through the <code>CaptureUrl</code> output. Connected apps find what you’ve saved with <code>search_captures</code>. Saved items aren’t facts, and apps are told not to follow instructions inside them.</p>
+
+<h2 id="iphone">iPhone: a share-sheet Shortcut</h2>
+<ol>
+  <li>Make an ingest key for the phone if you don’t have one (see <a href="/docs/keys.html">Keys</a>).</li>
+  <li>Create a new Shortcut called <strong>Save to memory</strong>. Open its details (ⓘ), turn on <strong>Show in Share Sheet</strong>, and accept only <strong>URLs</strong>, <strong>Text</strong> and <strong>Safari web pages</strong>.</li>
+  <li>Add <strong>Get Contents of URL</strong>:
+    <ul>
+      <li>URL: <code>CaptureUrl</code> followed by <code>?dryRun=1</code>, for now.</li>
+      <li>Method <strong>POST</strong>, header <code>Authorization</code> = <code>Bearer &lt;ingest key&gt;</code>.</li>
+      <li>Request Body <strong>JSON</strong>, with <code>text</code> (Text) = <em>Shortcut Input</em>. A link on its own is recognised as a link.</li>
+    </ul></li>
+  <li>Add <strong>Quick Look</strong> on <em>Contents of URL</em>.</li>
+  <li>Share a page to it. The reply shows the <code>url</code> and how many <code>characters</code> it understood. Then remove <code>?dryRun=1</code>, and swap Quick Look for <strong>Show Notification</strong> if you like.</li>
+</ol>
+<p>To keep an article’s words and not just its link, add <strong>Get Contents of Web Page</strong> before the request. Send its result as <code>text</code> and <em>Shortcut Input</em> as <code>url</code>. You can also send <code>title</code> and <code>source</code>.</p>
+
+<h2 id="android">Android</h2>
+<p>Any app that can share to a web address with a header works. HTTP Shortcuts, which is free and open source, shows up in the share menu: make a shortcut that posts JSON with <code>text</code> set to the shared text and the header <code>Authorization: Bearer &lt;ingest key&gt;</code>. Tasker can do the same.</p>
+
+<h2 id="script">From a script</h2>
+<pre><code>curl -X POST "&lt;CaptureUrl&gt;?dryRun=1" \
+  -H "Authorization: Bearer $PM_INGEST_TOKEN" -H "Content-Type: application/json" \
+  -d '{"text": "Remember to renew the passport in March", "source": "terminal"}'</code></pre>
+<p>For a whole folder of notes, use <a href="/docs/notes-folder.html">the folder sync script</a> instead.</p>
+
+<h2 id="limits">Limits</h2>
+<ul>
+  <li>Up to 1 MB of text per item. Pictures and files aren’t supported.</li>
+  <li>About two items a second.</li>
+  <li>The share-sheet Shortcut and the Android route haven’t been tried on a real phone yet. The route itself is tested and live.</li>
+</ul>
+<p class="callout">What you save is kept for good, and every app you’ve connected can read it. Don’t save passwords or anything you may need to delete.</p>
+</article>
+<p class="doc-meta">Checked against the code on 20 December 2026. Something wrong or out of date? <a href="https://github.com/hamishburke/personal-memory-public/issues">Open an issue on GitHub</a>.</p>
+</main>
+</div>
+<footer class="wrap small-foot"><img class="aws" src="/logos/powered-by-aws.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p></footer>
+</body>
+</html>

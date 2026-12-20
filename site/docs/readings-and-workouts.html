@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send readings and workouts to Personal Memory from any device</title>
+<meta name="description" content="Any device, app or script that can make a web request can post health readings and workouts to Personal Memory in one simple JSON shape, with a dry run first.">
+<meta name="theme-color" content="#0E4634">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Personal Memory">
+<meta property="og:title" content="Send readings and workouts to Personal Memory from any device">
+<meta property="og:description" content="Any device, app or script that can make a web request can post health readings and workouts to Personal Memory in one simple JSON shape, with a dry run first.">
+<meta property="og:image" content="https://memory.hamishburke.com/social.png">
+<meta property="og:url" content="https://memory.hamishburke.com/docs/readings-and-workouts.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://memory.hamishburke.com/docs/readings-and-workouts.html">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/docs/docs.css">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Send readings and workouts from anything","description":"Any device, app or script that can make a web request can post health readings and workouts to Personal Memory in one simple JSON shape, with a dry run first.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"mainEntityOfPage":"https://memory.hamishburke.com/docs/readings-and-workouts.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Send readings and workouts from anything","item":"https://memory.hamishburke.com/docs/readings-and-workouts.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="slab doc-head">
+  <div class="inner">
+    <div class="top"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt="">Personal Memory</a>
+      <nav aria-label="Site"><a href="/docs/index.html">Docs</a><a href="/setup.html">Set it up</a><a href="https://github.com/hamishburke/personal-memory-public">GitHub</a></nav>
+    </div>
+    <div class="doc-title"><p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Bring data in</p><h1>Send readings and workouts from anything</h1><p class="lede">Any device, app or script that can make a web request can post health readings and workouts to Personal Memory in one simple JSON shape, with a dry run first.</p></div>
+  </div>
+</header>
+<div class="wrap doc-layout">
+<nav class="doc-nav" aria-label="Docs">
+<a class="doc-home" href="/docs/index.html">All docs</a>
+<h2>Get started</h2><ul><li><a href="/docs/set-up.html">Set up Personal Memory in your AWS account</a></li><li><a href="/docs/try-it-locally.html">Try it on your own computer</a></li><li><a href="/docs/keys.html">Keys: create, replace and revoke</a></li></ul>
+<h2>Connect your apps</h2><ul><li><a href="/docs/connect-claude-and-chatgpt.html">Connect Claude, ChatGPT and other apps with Google sign-in</a></li><li><a href="/docs/connect-with-a-key.html">Connect any MCP app with a key</a></li><li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li><li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<h2>Bring data in</h2><ul><li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li><li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li><li><a href="/docs/health-connect.html">Send Android health data with Health Connect</a></li><li><a href="/docs/readings-and-workouts.html" aria-current="page">Send readings and workouts from anything</a></li><li><a href="/docs/notes-folder.html">Sync an Obsidian vault, journal or notes folder</a></li><li><a href="/docs/share-sheet.html">Save notes and links from your phone</a></li><li><a href="/docs/coding-sessions.html">Save conversations from coding assistants</a></li><li><a href="/docs/add-a-source.html">Add your own data source</a></li></ul>
+<h2>Look after your store</h2><ul><li><a href="/docs/review-facts.html">Approve and reject facts</a></li><li><a href="/docs/dashboard.html">The dashboard</a></li><li><a href="/docs/alerts.html">Alerts and freshness checks</a></li><li><a href="/docs/backups.html">Backups and a second copy</a></li><li><a href="/docs/troubleshooting.html">Troubleshooting</a></li></ul>
+<h2>About</h2><ul><li><a href="/docs/why-i-built-this.html">Why I built this</a></li></ul>
+</nav>
+<main id="main" tabindex="-1" class="doc">
+<article>
+<p>You don’t need an iPhone or an Android phone to send health data. Anything that can make a web request, such as a script, a home automation or another app’s webhook, can post readings and workouts to the <code>ShortcutsIngestUrl</code> output in one simple shape.</p>
+
+<h2 id="setup">Set up a sender</h2>
+<ol>
+  <li>Make an ingest key named after the sender, and deploy (see <a href="/docs/keys.html">Keys</a>).</li>
+  <li>Post JSON to <code>ShortcutsIngestUrl</code> with the header <code>Authorization: Bearer &lt;key&gt;</code>.</li>
+  <li>Add <code>?dryRun=1</code> to the address until the reply shows what you expect. A dry run stores nothing.</li>
+</ol>
+
+<h2 id="readings">Readings</h2>
+<pre><code>{ "metric": "step_count", "unit": "count",
+  "samples": [{ "value": 120, "start": "2026-12-17T09:00:00+13:00", "end": "2026-12-17T09:10:00+13:00", "source": "Watch" }] }</code></pre>
+<ul>
+  <li>Dates must be ISO 8601 with an offset. A sample without one is skipped and reported.</li>
+  <li>Values can be numbers or numeric text, such as <code>"1,234"</code> or <code>"72 count/min"</code>. An ambiguous decimal comma such as <code>"0,5"</code> is refused rather than guessed.</li>
+  <li>The store also accepts <code>{ "metrics": [ … ] }</code>, a list of those objects, or a list of samples with <code>?metric=…&amp;unit=…</code> in the address.</li>
+  <li>Use the metric names apps look for, such as <code>step_count</code>, <code>resting_heart_rate</code>, <code>weight_body_mass</code> or <code>sleep_analysis</code>. The <a href="/docs/apple-health-shortcut.html#more">Shortcut guide</a> lists Apple Health’s names, which are mapped to these.</li>
+</ul>
+<p>Don’t send numbers that aren’t health data this way, such as spending or energy use, because they would show up as health metrics. <a href="/docs/add-a-source.html">Add a source</a> builds a proper route for those.</p>
+
+<h2 id="workouts">Workouts</h2>
+<p>Send workouts alone or beside readings:</p>
+<pre><code>{ "workouts": [{ "name": "Run", "start": "2026-12-17T17:00:00+13:00", "end": "2026-12-17T17:45:00+13:00",
+                 "distance_km": 5.2, "active_energy_kcal": 410, "avg_heart_rate": 151, "source": "Watch" }] }</code></pre>
+<p><code>distance_meters</code>, <code>duration_seconds</code> and <code>duration_minutes</code> work too. Sending the same workout twice is fine: it’s matched by its <code>id</code> if you send one, or by its name and start time if you don’t, and the newest copy wins. Apps find workouts with <code>query_workouts</code>.</p>
+
+<h2 id="size">Size</h2>
+<p>A single request can carry about 5 MB. For more, split it into several requests, or use the upload route described in <a href="/docs/apple-health-shortcut.html#backfill">Load your history</a>.</p>
+</article>
+<p class="doc-meta">Checked against the code on 20 December 2026. Something wrong or out of date? <a href="https://github.com/hamishburke/personal-memory-public/issues">Open an issue on GitHub</a>.</p>
+</main>
+</div>
+<footer class="wrap small-foot"><img class="aws" src="/logos/powered-by-aws.png" width="200" height="72" alt="Powered by AWS"><p>Open source under the AGPL 3.0 licence. Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</p></footer>
+</body>
+</html>

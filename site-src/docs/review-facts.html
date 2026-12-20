@@ -1,0 +1,40 @@
+<!--
+{"title": "Approve and reject facts", "pageTitle": "Approve and reject facts in Personal Memory", "description": "Only you can make a suggestion a fact. Approve or reject on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.", "group": "Look after your store", "order": 1, "updated": "2026-12-20"}
+-->
+<p>Connected apps can only suggest facts. Each suggestion records which app made it, from what evidence and with which model, and waits until you approve or reject it. No app can approve, and no app’s key opens the places where you do. The approver is always recorded as <code>user</code>, whatever an app’s request says.</p>
+<p>Where you approve depends on whether you’ve set up <a href="/docs/connect-claude-and-chatgpt.html">Google sign-in</a>. Either way, the <code>ReviewUrl</code> output takes you there.</p>
+
+<h2 id="dashboard">On the dashboard, with Google sign-in</h2>
+<p><code>ReviewUrl</code> opens the <a href="/docs/dashboard.html">dashboard</a>. <strong>Home</strong> shows the facts waiting for you, with who suggested each one and why, and an <strong>Approve</strong> and a <strong>Reject</strong> button. <strong>Facts</strong> lists everything, by state, category or text, and lets you remove an approved fact that’s no longer true.</p>
+
+<h2 id="token-page">On the token review page, without Google sign-in</h2>
+<ol>
+  <li>Make an owner key, if you didn’t when you set up, and deploy:
+<pre><code>npm run pm -- tokens new phone --scope owner --save
+npm run deploy</code></pre></li>
+  <li>Copy it from <code>~/.config/personal-memory/tokens.json</code> into your password manager yourself.</li>
+  <li>Open <code>ReviewUrl</code> and paste the key once. The browser keeps a signed session for seven days.</li>
+</ol>
+<p>The page has no JavaScript and loads nothing from elsewhere, and every suggestion is shown as plain text, so a suggestion can’t run code in your browser.</p>
+<p>Either way, <strong>Add to Home Screen</strong> in Safari puts it one tap away on your phone. The daily check <a href="/docs/alerts.html">emails you</a> when suggestions are waiting, with the link.</p>
+
+<h2 id="cli">From the command line</h2>
+<pre><code>npm run pm -- facts pending --aws
+npm run pm -- facts approve &lt;id&gt; --aws
+npm run pm -- facts reject &lt;id&gt; --reason "not true" --aws
+npm run pm -- facts approve --all --dry-run --aws</code></pre>
+<p><code>--all</code> goes through every pending suggestion one at a time, and <code>--dry-run</code> shows what it would do first. You can add a fact yourself with <code>facts add &lt;category&gt; "&lt;statement&gt;"</code>, and export the whole history with <code>facts export --out facts.jsonl</code>. Drop <code>--aws</code> to act on a local store.</p>
+
+<h2 id="with-an-app">Sorting a big backlog with Claude or ChatGPT</h2>
+<p>After an <a href="/docs/import-memories.html">import</a> you may have dozens of suggestions. Claude and ChatGPT, signed in with Google, can go through them with you and hand you a ready-made batch to approve. They still can’t approve anything themselves.</p>
+<ol>
+  <li>Choose the <strong>triage_backlog</strong> prompt, or ask: “Review both assistants’ pending memories. Group by topic, ask about material exceptions and prepare owner review links for the rest.”</li>
+  <li>An app sees its own pending suggestions straight away. To include the other app’s, it gives you a sign-in link. <strong>Allow</strong> lets that connection read a snapshot of them for 30 minutes. Opening the link again stops sharing early.</li>
+  <li>Go back to the chat and say “continue”. The app groups the suggestions, asks about anything uncertain, and leaves out what it can’t settle.</li>
+  <li>It prepares a batch of up to 20 approvals and rejections and gives you a link to the dashboard.</li>
+  <li>Check every statement, source and decision on that page, then confirm once and keep the page open while it works. The link expires after 30 minutes.</li>
+</ol>
+<p>Confirming applies the decisions one by one, not all at once. If it’s interrupted, check <strong>Facts</strong> before you start again.</p>
+
+<h2 id="history">Nothing is lost</h2>
+<p>Rejected suggestions and replaced facts stay in the history, because the fact log only ever grows. When something changes, approve the new fact: the old one stays underneath, so you can always see what was true and when.</p>
