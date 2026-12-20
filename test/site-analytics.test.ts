@@ -1,0 +1,54 @@
+import { expect, test } from 'vitest';
+import { day, ingest, report } from '../scripts/site-metrics.ts';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+test('separates browser referrals, crawlers and actions without exposing logged data', () => {
+  const d = day();
+  const days = new Map([['2026-01-01', day()], ['2026-01-02', d]]);
+  const log = ['#Fields: date cs-method cs-uri-stem sc-status cs(User-Agent) cs(Referer) cs-uri-query',
+    '/ 200 Mozilla https://www.google.com/search?q=private -',
+    '/docs/set-up.html 304 Mozilla https%3A%2F%2Fgemini.google.com%2Fprivate -',
+    '/ 200 Mozilla https://chatgpt.com/ -',
+    '/ 200 Mozilla https://chatgpt.com.example.org/ -',
+    '/ 200 Mozilla%20GPTBot - -', '/ 200 Googlebot - -', '/ 200 OtherBot - -',
+    '/ 404 Mozilla - -', '/action.txt 200 Mozilla - event=copy',
+    '/action.txt 200 Mozilla - event=private', '/logo.svg 200 Mozilla - event=setup',
+  ].map((line, i) => i ? '2026-01-02\tGET\t' + line.replaceAll(' ', '\t') : line).join('\n');
+  ingest(days, log);
+  expect(d).toMatchObject({ views: 4, docs: 1, home: 3, ai: 2, search: 1, searchBots: 1, aiBots: 1, copy: 1, setup: 0 });
+  const html = report(days);
+  expect(html).toContain('AI referrals</th><td>0</td><td>2</td><td>+2');
+  expect(html).not.toMatch(/private|example.org/);
+  expect(html).toContain('no logged requests');
+});
+
+test('only a successful copy emits an anonymous copy event and privacy signals suppress it', async () => {
+  const events: unknown[] = [];
+  let copy!: () => Promise<void>;
+  const navigator = { globalPrivacyControl: false, clipboard: { writeText: async () => {} } };
+  const button = {
+    dataset: { copy: 'setup-prompt' }, querySelector: () => ({ textContent: 'Copy prompt' }),
+    addEventListener: (_: string, handler: typeof copy) => { copy = handler; },
+  };
+  const form = { querySelectorAll: () => [], addEventListener() {} };
+  const document = {
+    querySelectorAll: (selector: string) => selector === '[data-copy]' ? [button] : [],
+    querySelector: () => null,
+    getElementById: (id: string) => id === 'worksheet' ? form : id === 'setup-prompt' ? { textContent: 'private' } : null,
+  };
+  runInNewContext(readFileSync('site/site.js', 'utf8'), {
+    document, navigator, setTimeout() {}, clearTimeout() {},
+    window: { addEventListener() {}, getSelection: () => ({ selectAllChildren() {} }) },
+    fetch: async (...args: unknown[]) => { events.push(args); },
+  });
+  await copy();
+  navigator.globalPrivacyControl = true;
+  await copy();
+  navigator.globalPrivacyControl = false;
+  navigator.clipboard.writeText = async () => { throw new Error(); };
+  await copy();
+  expect(events).toEqual([['/action.txt?event=copy', {
+    cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true,
+  }]]);
+});

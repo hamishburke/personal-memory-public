@@ -8,6 +8,7 @@
     "check": "npm run typecheck && npm run synth && REQUIRE_BUNDLE=1 npm test",
     "dev": "tsx src/local/dev-server.ts",
     "standalone": "node scripts/standalone.mjs",
+    "site:analytics": "tsx scripts/site-analytics.ts",
     "dashboard": "vite build --config dashboard/vite.config.ts && tsx dashboard/server.ts",
     "stdio": "tsx src/local/stdio.ts",
     "pm": "tsx src/cli/pm.ts",
