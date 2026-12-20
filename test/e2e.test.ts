@@ -102,7 +102,7 @@ describe('MCP tools over Streamable HTTP', () => {
       get_context: /before.*personalised/i, search_memory: /before asking/i,
       propose_fact: /sensitive.*confirmation/i, list_proposals: /pending/i,
       list_health_metrics: /before query_health/i, query_health: /missing/i,
-      query_workouts: /session/i, log_session_summary: /explicitly/i,
+      query_workouts: /session/i, log_session_summary: /explicitly/i, search_captures: /not facts/i,
     })) expect(descriptions.get(name),name).toMatch(pattern);
     const guide = await client.getPrompt({name:'personal_memory_guidance'});
     expect(JSON.stringify(guide.messages)).toContain('Personal Memory');
@@ -133,7 +133,7 @@ describe('MCP tools over Streamable HTTP', () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       'get_context', 'list_health_metrics', 'list_proposals', 'log_session_summary',
-      'propose_fact', 'query_health', 'query_workouts', 'search_memory',
+      'propose_fact', 'query_health', 'query_workouts', 'search_captures', 'search_memory',
     ]);
     await client.close();
   });
@@ -383,7 +383,7 @@ describe('series correctness', () => {
     const deps = localDeps(root);
     const r = (await (await fetch(`${url}/ingest/shortcuts`, { method: 'POST', headers: { authorization: `Bearer ${INGEST_TOKEN}` }, body: JSON.stringify({ metric: 'Push Count', unit: 'count', samples: [{ value: 500, start: '2026-11-21T09:00:00+13:00' }] }) })).json()) as { ingestId: string };
     // What an older normaliser with a time-zone bug wrote for the same raw object, in another UTC day.
-    await deps.blobs.put(`series/apple-health/metrics/day=2026-11-21/${r.ingestId}.parquet`, metricsToParquet([{ metric: 'push_count', units: 'count', tsMs: Date.parse('2026-11-21T09:00:00Z'), qty: 500, fields: '{}', source: '', ingestId: r.ingestId }]));
+    await deps.blobs.put(`series/apple-health/metrics/day=2026-11-21/${r.ingestId}.parquet`, metricsToParquet([{ metric: 'push_count', units: 'count', tsMs: Date.parse('2026-11-21T09:00:00Z'), qty: 500, fields: '{}', source: '', ingestId: r.ingestId }], 'old'));
     const res = await rebuildHealthSeries(deps);
     expect(res.removed).toContain(`series/apple-health/metrics/day=2026-11-21/${r.ingestId}.parquet`);
     const rows = await deps.series.queryMetrics({ metric: 'push_count', fromMs: Date.parse('2026-11-20T00:00:00Z'), toMs: Date.parse('2026-11-22T00:00:00Z') });

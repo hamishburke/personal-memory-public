@@ -93,6 +93,23 @@ The server processes it a few seconds after it lands. There's no reply with a pr
 
 For years of history, the Health app's full export (`export.xml`) is the better route. There's no importer for that yet.
 
+## Save something from the share sheet
+
+A second, separate Shortcut sends a note, link or page to `/ingest/capture`, where your connected apps can find it with `search_captures`. Like the steps above, these aren't tested on an iPhone; the route is.
+
+1. New Shortcut, named **Save to memory**. Open its details (ⓘ) and turn on **Show in Share Sheet**. Accept only **URLs**, **Text** and **Safari web pages**.
+2. **Get Contents of URL**
+   - URL: the `CaptureUrl` output followed by `?dryRun=1` for now
+   - Method **POST**, header `Authorization` = `Bearer <your ingest token>`
+   - Request Body **JSON**, with `text` (Text) = *Shortcut Input*. A link on its own is recognised as a link.
+3. **Quick Look** on *Contents of URL*.
+
+Share a page to it. The reply shows the `url` and how many `characters` of text it understood. Then remove `?dryRun=1`, and swap Quick Look for **Show Notification** if you like.
+
+To keep the words of an article and not just its link, add **Get Contents of Web Page** before step 2. Send its result as `text`, and *Shortcut Input* as `url`. You can also send `title` and `source`. The limit is 1 MB. Pictures and files aren't supported.
+
+**What you share is kept for good, and every app you've connected can read it.** Don't share passwords or anything you may need to delete.
+
 ## How the server reads the body
 
 - `{ "metric", "unit", "samples": [ { "value", "start", "end", "source" } ] }` (the shape above)

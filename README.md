@@ -11,7 +11,7 @@ A personal memory that's yours to keep: one store, in your own AWS account, for 
 ## How it works
 
 - **Data in.** Sources post to the ingest Lambda. Every payload is stored raw first, gzipped and write-once, and only then interpreted. A better interpreter can re-read the raw data later (`pm series rebuild`).
-- **Data out.** Agents connect to the MCP Lambda with a bearer token and get [eight tools](#mcp-tools): your facts, search, and daily health summaries.
+- **Data out.** Agents connect to the MCP Lambda with a bearer token and get [nine tools](#mcp-tools): your facts, search, daily health summaries, and things you shared from your phone.
 - **Facts need your approval.** Agents can only propose facts. Each one records who proposed it, from what evidence, with which model. It stays pending until you approve it — from the owner CLI, or from the review page on your phone.
 - **Nothing is deleted.** Raw data and the fact event log are append-only. Everything else (the DynamoDB facts table, the Parquet health series, search) is a view that can be rebuilt from them.
 - **One codebase, two places.** The same handlers run locally against a folder and in AWS against S3 and DynamoDB.
@@ -24,6 +24,7 @@ A personal memory that's yours to keep: one store, in your own AWS account, for 
 | Fact log: every proposal, approval, rejection, retraction | `facts/log/YYYY/MM/<ULID>.json`, one object per event | No: the source of truth for facts |
 | Current facts | DynamoDB in the cloud, folded from the log locally | Yes: `pm facts rebuild` |
 | Health series | Parquet at `series/apple-health/{metrics,workouts}/day=YYYY-MM-DD/`, queryable with Athena | Yes: `pm series rebuild` |
+| Shared items | `series/captures/<ULID>.json`, the readable copy of `raw/capture/` | Yes: `pm series rebuild` |
 | Search | Keyword scoring over active facts | Yes: it's a function |
 
 Every fact carries provenance: `assertedBy` (taken from the caller's token label, never self-declared), `source`, `rawRefs`, `model`, `prompt`, `evidence`, `validFrom` and `supersedes`.
@@ -41,6 +42,7 @@ Every fact also carries its lifecycle: `expiresAt` (the date it stops holding, i
 | `list_health_metrics` | Which Apple Health metrics have recent data. |
 | `query_health` | One metric over a date range: count, sum, avg, min and max per day in your time zone. For `sleep_analysis`, one entry per night instead, with time asleep and hours per stage. |
 | `query_workouts` | Workouts from Apple Health, including ones Hevy writes there. |
+| `search_captures` | Find or read notes, links and pages you shared from your phone. They aren't facts, and agents are told not to follow instructions in them. |
 | `log_session_summary` | Save a session summary verbatim. For hosted agents that have no hooks. |
 
 Per-sample health data is off in the cloud (`allowRawHealth: false`), so only summaries leave AWS. Local mode allows raw samples.
@@ -51,6 +53,7 @@ Per-sample health data is off in the cloud (`allowRawHealth: false`), so only su
 |---|---|---|
 | Apple Health (free) | An iPhone Shortcut posts samples to `/ingest/shortcuts` every morning. `?dryRun=1` checks a Shortcut without storing anything. Bodies over 5 MB go through `/ingest/shortcuts/upload`, a presigned S3 link. | [docs/iphone-shortcuts.md](docs/iphone-shortcuts.md) |
 | Apple Health (paid) | Health Auto Export's REST API automation posts to `/ingest/apple-health`. | [below](#health-auto-export) |
+| Notes, links and pages | A Shortcut in the iPhone share sheet posts to `/ingest/capture`. | [docs/iphone-shortcuts.md](docs/iphone-shortcuts.md#save-something-from-the-share-sheet) |
 | Claude Code transcripts | A SessionEnd hook uploads each transcript through a presigned S3 link. | [below](#claude-code-hook) |
 | Any other harness | `node hooks/push-transcript.mjs --harness <name> --session-id <id> --file <path>` | |
 | Notes from hosted agents | The `log_session_summary` tool. | |
@@ -221,6 +224,7 @@ npm run pm -- facts pending --json            # machine-readable, for scripts
 npm run pm -- facts add training "Trains Tue/Thu/Sat."
 npm run pm -- facts export --out facts.jsonl
 npm run pm -- series rebuild
+npm run pm -- tokens rotate iphone --scope ingest --save   # then see docs/runbook.md
 ```
 
 ### Review from your phone
@@ -274,7 +278,7 @@ The hook never fails a session; errors go to stderr. It queues each session in `
 - **Offline, in the tests:** the MCP SDK client against the Lambda handlers, the bundled Lambda booting, Health Auto Export and Shortcuts payloads round-tripping from raw to Parquet to daily and nightly summaries, and fact rebuilds reproducing the index exactly.
 - **On the deployed stack:** auth and scopes, JSON responses with no session, about 1.5 s cold and under 250 ms warm, KMS-encrypted writes, presigned transcript uploads, fact propose and reject, and Athena over the Parquet tables.
 - **With real data:** Claude Code connects to the deployed server, the SessionEnd hook uploads real transcripts, and the iPhone Shortcut's steps and sleep match the Health app (steps exactly; sleep within 2 minutes).
-- **Not yet:** a Health Auto Export push, a tool call made by Claude Code itself in a session, and other harnesses' header support.
+- **Not yet:** share-sheet capture from a real iPhone, the second copy between real AWS accounts, a Health Auto Export push, a tool call made by Claude Code itself in a session, and other harnesses' header support.
 
 ## Repo layout
 
@@ -299,7 +303,10 @@ docs/          guides, decisions and the roadmap
 
 ## Docs
 
-- [docs/iphone-shortcuts.md](docs/iphone-shortcuts.md): build the free Apple Health Shortcut.
+- [docs/roadmap.md](docs/roadmap.md): what's left to do, in order.
+- [docs/runbook.md](docs/runbook.md): redeploying, replacing a token, the second copy, restoring, adding a source.
+- [docs/mcp-tools.md](docs/mcp-tools.md): each MCP tool, what it costs, and whether it stays.
+- [docs/iphone-shortcuts.md](docs/iphone-shortcuts.md): build the free Apple Health Shortcut, and the share-sheet one.
 - [docs/decisions.md](docs/decisions.md): where and why this departs from the design doc.
 - [docs/mcp-on-lambda.md](docs/mcp-on-lambda.md): MCP Streamable HTTP on Lambda, what was tested.
 - [docs/install-file.md](docs/install-file.md): the ready-made install file, for setting up without Node or CDK, and how to move an existing store to it. Not released yet.

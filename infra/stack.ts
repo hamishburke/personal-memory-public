@@ -20,6 +20,7 @@ import * as sns from 'aws-cdk-lib/aws-sns';
 import * as subs from 'aws-cdk-lib/aws-sns-subscriptions';
 import type { Construct } from 'constructs';
 import type { DeployConfig } from '../src/local/config.ts';
+import { replicateTo } from './copy-stack.ts';
 import { FUNCTIONS, installRelease, type FunctionName, type Release } from './release.ts';
 
 const src = (file: string) => fileURLToPath(new URL(`../src/${file}`, import.meta.url));
@@ -70,6 +71,8 @@ export class PersonalMemoryStack extends cdk.Stack {
         },
       ],
     });
+
+    replicateTo(this, config, bucket, key);
 
     const facts = new dynamodb.TableV2(this, 'Facts', {
       partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
@@ -149,6 +152,7 @@ export class PersonalMemoryStack extends cdk.Stack {
     bucket.grantPut(ingestFn, 'raw/apple-health/*');
     bucket.grantPut(ingestFn, 'raw/apple-health-shortcuts/*');
     bucket.grantPut(ingestFn, 'raw/transcripts/*');
+    bucket.grantPut(ingestFn, 'raw/capture/*');
     bucket.grantPut(ingestFn, 'series/*');
     // Large Shortcuts bodies arrive by presigned PUT; S3 then invokes ingest to interpret them.
     bucket.grantRead(ingestFn, 'raw/apple-health-shortcuts/*');
@@ -216,7 +220,7 @@ export class PersonalMemoryStack extends cdk.Stack {
       description: 'personal-memory',
       createDefaultStage: false,
     });
-    new apigw.HttpStage(this, 'DefaultStage', {
+    const stage = new apigw.HttpStage(this, 'DefaultStage', {
       httpApi: api,
       stageName: '$default',
       autoDeploy: true,
@@ -252,10 +256,15 @@ export class PersonalMemoryStack extends cdk.Stack {
       integration: mcpIntegration,
     });
     const ingestIntegration = new HttpLambdaIntegration('IngestIntegration', ingestFn);
-    api.addRoutes({ path: '/ingest/apple-health', methods: [apigw.HttpMethod.POST], integration: ingestIntegration });
-    api.addRoutes({ path: '/ingest/shortcuts', methods: [apigw.HttpMethod.POST], integration: ingestIntegration });
-    api.addRoutes({ path: '/ingest/shortcuts/upload', methods: [apigw.HttpMethod.POST], integration: ingestIntegration });
-    api.addRoutes({ path: '/ingest/transcripts', methods: [apigw.HttpMethod.POST], integration: ingestIntegration });
+    // Each has its own limit, so a flood on /mcp can't use up the morning's health push, or the reverse.
+    const cfnStage = stage.node.defaultChild as apigw.CfnStage;
+    const routeSettings: Record<string, { ThrottlingRateLimit: number; ThrottlingBurstLimit: number }> = {};
+    for (const path of ['/ingest/apple-health', '/ingest/shortcuts', '/ingest/shortcuts/upload', '/ingest/transcripts', '/ingest/capture']) {
+      const routes = api.addRoutes({ path, methods: [apigw.HttpMethod.POST], integration: ingestIntegration });
+      routeSettings[`POST ${path}`] = { ThrottlingRateLimit: 2, ThrottlingBurstLimit: 10 };
+      for (const r of routes) cfnStage.addResourceDependency(r.node.defaultChild as apigw.CfnRoute); // a stage can't set limits for a route that doesn't exist
+    }
+    cfnStage.routeSettings = routeSettings;
 
     // ---- Athena over the Parquet series ----------------------------------
 
@@ -296,7 +305,7 @@ export class PersonalMemoryStack extends cdk.Stack {
         tableInput: {
           name,
           tableType: 'EXTERNAL_TABLE',
-          description: 'Overlapping pushes repeat rows: dedupe on (metric, ts_ms, source), newest ingest_id wins.',
+          description: 'Overlapping pushes repeat rows: dedupe metrics on (metric, ts_ms) and workouts on workout_id, newest ingest_id wins.',
           parameters: {
             classification: 'parquet',
             'projection.enabled': 'true',
@@ -329,6 +338,7 @@ export class PersonalMemoryStack extends cdk.Stack {
       { name: 'fields', type: 'string' },
       { name: 'source', type: 'string' },
       { name: 'ingest_id', type: 'string' },
+      { name: 'normaliser', type: 'string' },
     ]);
     parquetTable('WorkoutsTable', 'health_workouts', 'series/apple-health/workouts', [
       { name: 'workout_id', type: 'string' },
@@ -342,6 +352,7 @@ export class PersonalMemoryStack extends cdk.Stack {
       { name: 'source', type: 'string' },
       { name: 'fields', type: 'string' },
       { name: 'ingest_id', type: 'string' },
+      { name: 'normaliser', type: 'string' },
     ]);
 
     if (!config.mcpTokens.length || !config.ingestTokens.length) {
@@ -495,6 +506,7 @@ export class PersonalMemoryStack extends cdk.Stack {
     out('HealthIngestUrl', `${api.apiEndpoint}/ingest/apple-health`);
     out('ShortcutsIngestUrl', `${api.apiEndpoint}/ingest/shortcuts`);
     out('ShortcutsUploadUrl', `${api.apiEndpoint}/ingest/shortcuts/upload`);
+    out('CaptureUrl', `${api.apiEndpoint}/ingest/capture`);
     out('BucketName', bucket.bucketName);
     out('FactsTableName', facts.tableName);
     out('AthenaWorkgroup', workgroup.name);

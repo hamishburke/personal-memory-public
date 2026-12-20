@@ -15,9 +15,11 @@ const OUT = fileURLToPath(new URL('../cdk.out/', import.meta.url));
 
 function findBundle(marker: string): string | undefined {
   if (!existsSync(OUT)) return undefined;
-  for (const dir of readdirSync(OUT)) {
+  // cdk.out keeps bundles from earlier builds, so only look at ones the latest synth refers to.
+  const manifests = readdirSync(OUT).filter((f) => f.endsWith('.assets.json')).map((f) => readFileSync(join(OUT, f), 'utf8'));
+  for (const dir of new Set(manifests.flatMap((m) => m.match(/asset\.[0-9a-f]{64}/g) ?? []))) {
     const file = join(OUT, dir, 'index.mjs');
-    if (dir.startsWith('asset.') && existsSync(file) && readFileSync(file, 'utf8').includes(marker)) return file;
+    if (existsSync(file) && readFileSync(file, 'utf8').includes(marker)) return file;
   }
   return undefined;
 }
@@ -55,7 +57,7 @@ describe.skipIf(!mcpBundle)('bundled MCP Lambda', () => {
     expect(notified.statusCode).toBe(202);
 
     const list = await handler(event('POST', { jsonrpc: '2.0', id: 2, method: 'tools/list' }));
-    expect(JSON.parse(list.body!).result.tools).toHaveLength(8);
+    expect(JSON.parse(list.body!).result.tools).toHaveLength(9);
 
     expect((await handler(event('POST', { jsonrpc: '2.0', id: 3, method: 'tools/list' }, 'Bearer wrong'))).statusCode).toBe(401);
     expect((await handler(event('GET'))).statusCode).toBe(405);

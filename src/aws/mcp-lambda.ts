@@ -13,6 +13,7 @@ const app = createMcpApp(
   {
     facts: env.facts(),
     series: env.series,
+    captures: env.captures,
     raw: env.raw,
     timeZone: env.timeZone,
     allowRawHealth: env.allowRawHealth,
@@ -58,7 +59,7 @@ export async function handler(event: APIGatewayProxyEventV2 | PrivateCall) {
   return fromResponse(
     await serveMcp(
       new Request('https://private.invalid/mcp', { method: event.method, headers, body: event.body }),
-      { facts: env.facts(), series: env.series, raw: env.raw, timeZone: env.timeZone, review: hostedReview(event.binding), allowRawHealth: false },
+      { facts: env.facts(), series: env.series, captures: env.captures, raw: env.raw, timeZone: env.timeZone, review: hostedReview(event.binding), allowRawHealth: false },
       event.agent,
     ),
   );

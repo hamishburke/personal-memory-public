@@ -66,11 +66,16 @@ const call = async (name: string, args: Record<string, unknown> = {}) => {
   return { isError: r.isError === true, text, ms };
 };
 const [tools, listMs] = await timed(() => client.listTools());
-check('tools/list returns 8 tools', tools.tools.length === 8, `${listMs} ms`);
-for (const name of ['get_context', 'list_proposals', 'list_health_metrics']) {
+check('tools/list returns 9 tools', tools.tools.length === 9, `${listMs} ms`);
+for (const name of ['get_context', 'list_proposals', 'list_health_metrics', 'search_captures']) {
   const r = await call(name);
   check(`${name} (DynamoDB / S3 read)`, !r.isError, `${r.ms} ms`);
 }
+
+// A dry run stores nothing.
+const [capture, captureMs] = await timed(() => fetch(`${api}/ingest/capture?dryRun=1`, { method: 'POST', headers: { authorization: `Bearer ${ingestToken}` }, body: JSON.stringify({ text: 'https://example.com/live-check' }) }));
+const understood = (await capture.json()) as { dryRun?: boolean; rawKey?: string; capture?: { url?: string } };
+check('capture dry run understands a link and stores nothing', capture.status === 200 && understood.dryRun === true && understood.rawKey === '' && understood.capture?.url === 'https://example.com/live-check', `${captureMs} ms`);
 
 if (write) {
   const now = new Date();

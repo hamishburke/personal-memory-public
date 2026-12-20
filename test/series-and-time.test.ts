@@ -1,3 +1,4 @@
+import { parquetReadObjects } from 'hyparquet';
 import { describe, expect, it } from 'vitest';
 import { formatLocal, parseBound, startOfLocalDay } from '../src/core/time.ts';
 import type { SeriesRow } from '../src/core/types.ts';
@@ -42,13 +43,17 @@ describe('SeriesStore', () => {
     const blobs = new FsBlobStore(tempDir());
     const store = new SeriesStore(blobs);
     const rows = [row({ qty: null, fields: '{"systolic":118}' }), row({ tsMs: Date.parse('2026-12-17T23:59:59.999Z'), qty: 2.5 })];
-    const keys = await store.write('01A', rows, []);
+    const keys = await store.write('01A', rows, [], 'test-v1');
     expect(keys).toEqual([
       'series/apple-health/metrics/day=2026-12-16/01A.parquet',
       'series/apple-health/metrics/day=2026-12-17/01A.parquet',
     ]);
     const back = await store.queryMetrics({ fromMs: Date.parse('2026-12-15T00:00:00Z'), toMs: Date.parse('2026-12-18T00:00:00Z') });
     expect(back).toEqual(rows);
+    // Each row says which normaliser made it, so a rebuild's effect can be seen in Athena.
+    const file = (await blobs.get(keys[0]!))!;
+    const stored = await parquetReadObjects({ file: new Uint8Array(file).buffer as ArrayBuffer });
+    expect(stored.map((r) => r.normaliser)).toEqual(['test-v1']);
   });
 
   it('keeps the newest ingest when pushes overlap, and filters by metric, source and range', async () => {
@@ -56,8 +61,8 @@ describe('SeriesStore', () => {
     const t = Date.parse('2026-12-16T05:00:00Z');
     // The iPhone row at t shares (metric, tsMs) with the Watch row from 01A;
     // 01B's Watch row at t wins the key, so the iPhone row is dropped.
-    await store.write('01A', [row({ tsMs: t, qty: 100 }), row({ tsMs: t + 1, qty: 5 }), row({ tsMs: t, qty: 9, source: 'iPhone' })], []);
-    await store.write('01B', [row({ tsMs: t, qty: 150, ingestId: '01B' }), row({ metric: 'heart_rate', tsMs: t, qty: 60, ingestId: '01B' })], []);
+    await store.write('01A', [row({ tsMs: t, qty: 100 }), row({ tsMs: t + 1, qty: 5 }), row({ tsMs: t, qty: 9, source: 'iPhone' })], [], 'test-v1');
+    await store.write('01B', [row({ tsMs: t, qty: 150, ingestId: '01B' }), row({ metric: 'heart_rate', tsMs: t, qty: 60, ingestId: '01B' })], [], 'test-v1');
 
     const steps = await store.queryMetrics({ metric: 'step_count', fromMs: t, toMs: t + 1 });
     expect(steps.map((r) => [r.source, r.qty])).toEqual([['Apple Watch', 150], ['Apple Watch', 5]]);
@@ -71,8 +76,8 @@ describe('SeriesStore', () => {
     // (metric, tsMs) has a different source.
     const store = new SeriesStore(new FsBlobStore(tempDir()));
     const t = Date.parse('2026-12-16T05:00:00Z');
-    await store.write('01A', [row({ tsMs: t, qty: 9, source: 'iPhone', ingestId: '01A' })], []);
-    await store.write('01B', [row({ tsMs: t, qty: 150, source: 'Apple Watch', ingestId: '01B' })], []);
+    await store.write('01A', [row({ tsMs: t, qty: 9, source: 'iPhone', ingestId: '01A' })], [], 'test-v1');
+    await store.write('01B', [row({ tsMs: t, qty: 150, source: 'Apple Watch', ingestId: '01B' })], [], 'test-v1');
     expect(await store.queryMetrics({ metric: 'step_count', source: 'iPhone', fromMs: t, toMs: t })).toEqual([]);
     expect(await store.queryMetrics({ metric: 'step_count', source: 'Apple Watch', fromMs: t, toMs: t }).then((rs) => rs.map((r) => r.qty))).toEqual([150]);
   });
@@ -85,8 +90,8 @@ describe('SeriesStore', () => {
     // only a label on the winning row.
     const store = new SeriesStore(new FsBlobStore(tempDir()));
     const t = Date.parse('2026-12-16T06:00:00Z');
-    await store.write('01A', [row({ tsMs: t, qty: 100, source: '', ingestId: '01A' })], []);
-    await store.write('01B', [row({ tsMs: t, qty: 100, source: 'Apple Watch', ingestId: '01B' })], []);
+    await store.write('01A', [row({ tsMs: t, qty: 100, source: '', ingestId: '01A' })], [], 'test-v1');
+    await store.write('01B', [row({ tsMs: t, qty: 100, source: 'Apple Watch', ingestId: '01B' })], [], 'test-v1');
     const back = await store.queryMetrics({ metric: 'step_count', fromMs: t - 1, toMs: t + 1 });
     expect(back).toHaveLength(1);
     expect(back[0]).toMatchObject({ ingestId: '01B', source: 'Apple Watch', qty: 100 });

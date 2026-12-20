@@ -10,7 +10,7 @@ import { localDeps } from './deps.ts';
 const cfg = loadConfig();
 const deps = localDeps(LOCAL_DATA_DIR);
 const server = buildServer(
-  { facts: deps.facts, series: deps.series, raw: deps.raw, timeZone: cfg.timeZone, allowRawHealth: true },
+  { facts: deps.facts, series: deps.series, captures: deps.captures, raw: deps.raw, timeZone: cfg.timeZone, allowRawHealth: true },
   process.env.PM_CALLER ?? 'local-stdio',
 );
 await server.connect(new StdioServerTransport());
