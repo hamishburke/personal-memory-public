@@ -63,7 +63,7 @@
             onclick={() => toggle(p.x)} onkeydown={e => key(e,p.x)}>
             <title>{p.tip}</title>
             {#if viz === 'pie'}
-              <path transform="translate(300 156)" d={slices[i]} fill={`hsl(${i*137.5} 26% 65%)`} stroke="var(--bg)" />
+              <path transform="translate(300 156)" d={slices[i]} fill={`hsl(${155+i*47} ${30+(i%3)*12}% ${38+(i%4)*12}%)`} stroke="var(--bg)" />
             {:else}
               {#if viz === 'bar'}
                 <rect x={p.cx-step/2} width={step} y={Math.min(p.cy,y(0))-12} height={Math.abs(p.cy-y(0))+24} fill="transparent" />

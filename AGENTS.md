@@ -47,7 +47,7 @@ src/core/     domain: types, fact state machine, fact service, search, sleep, au
 src/storage/  BlobStore seam (folder | S3), raw store, fact log and index, Parquet series
 src/ingest/   normalisers (Health Auto Export, Shortcuts), health pipeline, transcripts, notes
 src/mcp/      MCP server and tools
-src/http/     Request → Response apps for MCP, ingest and the owner review page
+src/http/     Request → Response apps for MCP, ingest and the owner review page; the look shared by the sign-in and review pages
 src/aws/      S3 and DynamoDB adapters, Lambda entrypoints, S3 events
 src/monitor/  freshness check (daily Lambda and `pm freshness`)
 src/local/    dev server (emulates presigned PUTs and S3 events), stdio server

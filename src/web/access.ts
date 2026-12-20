@@ -1,6 +1,24 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
+import { BRAND_STYLE, MARK } from '../http/brand.ts';
 import { html, json, readBody } from '../http/util.ts';
+
+const SIGN_IN_STYLE = `${BRAND_STYLE}
+header p:not(.brand):not(#message) { max-width: 32em; margin: 18px 0 0; color: var(--slab-muted); }
+#consent { margin-top: 26px; }
+#google { margin-top: 18px; }
+#message:empty { display: none; }
+main { max-width: 62rem; padding: 12px clamp(20px, 5vw, 48px) 40px; }
+h2 { margin: 18px 0 4px; font-size: 22px; letter-spacing: -0.015em; }
+ul { margin: 0; padding: 0; list-style: none; }
+li { padding: 11px 0; border-bottom: 1px solid var(--line); }
+li:last-child { border: 0; }
+.no, small { color: var(--muted); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0 48px; }
+small { display: block; margin-top: 20px; font-size: 15px; overflow-wrap: anywhere; }
+`;
+const consentButton = (nonce: string, label: string) =>
+  `<button type="button" id="consent" data-nonce="${nonce}">${label}</button><div id="google"></div><p id="message" role="status"></p>`;
 
 const jwks = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 export function googleIdentity(id: string, owner: string, keys: JWTVerifyGetKey = jwks) {
@@ -118,23 +136,22 @@ export function gateway({ base, db, googleId, verify, owner, mcp }: Options) {
     if (!/^\d+-[\w-]+\.apps\.googleusercontent\.com$/.test(googleId)) {
       return html(
         503,
-        '<meta name="viewport" content="width=device-width"><h1>Personal memory</h1><p>Google sign-in has not been configured yet. Access is locked.</p>',
+        '<meta name="viewport" content="width=device-width"><h1>Personal Memory</h1><p>Google sign-in has not been configured yet. Access is locked.</p>',
       );
     }
     const nonce = random();
     const key = await issue('login', { ...flow, nonce });
     const app = flow.label === 'claude' ? 'Claude' : flow.label === 'chatgpt' ? 'ChatGPT' : '';
-    const title = app ? `Connect ${app}?` : 'Personal memory';
+    const title = app ? `Let ${app} in?` : 'This one’s yours';
     const detail = app
-      ? 'Allow this app to read your facts and health summaries, propose facts for your review and save session notes. It cannot approve facts or access your dashboard.'
-      : 'Sign in with your owner account to manage facts, check backups and run Athena queries.';
+      ? `<div class="two"><section><h2>It can</h2><ul><li>Read your facts</li><li>Read daily health summaries</li><li>Read notes, links and pages you saved</li><li>Suggest facts for you to approve</li><li>Save notes about a session</li></ul></section><section><h2>It can’t</h2><ul class="no"><li>Approve or remove a fact</li><li>Open your dashboard</li><li>Delete anything</li></ul></section></div><p>What ${app} reads goes to the company that runs it.</p>`
+      : '';
     return html(
       200,
-      `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>
-<style>body{color-scheme:dark;background:#0f1115;color:#e6e9ee;font:16px/1.55 system-ui;margin:0}main{max-width:27rem;margin:12vh auto;padding:24px}h1{font-size:28px;letter-spacing:-.03em}p{color:#b8c2d0}button{font:inherit;padding:10px 18px;border:0;background:#8bb4ff;color:#0f1115;border-radius:6px;cursor:pointer}a{color:#8bb4ff}small{display:block;margin:18px 0;overflow-wrap:anywhere}</style>
-<main><h1>${title}</h1><p>${detail}</p>${app ? `<small>Return to ${flow.redirect}</small>` : ''}
-<button type="button" id="consent" data-nonce="${nonce}">${app ? 'Allow and continue' : 'Continue with Google'}</button>
-<div id="google"></div><p id="message" role="status"></p><noscript>Enable JavaScript to sign in.</noscript></main>
+      `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${app ? title : 'Sign in'} · Personal Memory</title>
+<style>${SIGN_IN_STYLE}</style>
+<header><p class="brand">${MARK}Personal Memory</p><h1>${title}</h1>${app ? '' : '<p>This copy runs in your own AWS account and opens for one Google account: the one chosen when it was set up.</p>'}${app ? '' : consentButton(nonce, 'Continue with Google')}</header>
+<main>${detail}${app ? consentButton(nonce, 'Allow and continue') : ''}${app ? `<small>Takes you back to ${flow.redirect}</small>` : '<small>Google confirms who you are. It doesn’t see what’s kept here.</small>'}<noscript>Enable JavaScript to sign in.</noscript></main>
 <script nonce="${nonce}">
 const button=document.getElementById('consent'), message=document.getElementById('message');
 button.onclick=()=>{
@@ -145,7 +162,7 @@ button.onclick=()=>{
  google.accounts.id.initialize({client_id:'${googleId}',nonce:button.dataset.nonce,auto_select:false,callback:({credential})=>{
  const form=document.createElement('form');form.method='post';form.action='/login';
  const field=document.createElement('input');field.type='hidden';field.name='credential';field.value=credential;form.append(field);document.body.append(form);form.submit();}});
- google.accounts.id.renderButton(document.getElementById('google'),{type:'standard',theme:'filled_blue',size:'large'});};
+ google.accounts.id.renderButton(document.getElementById('google'),{type:'standard',theme:'outline',size:'large',shape:'pill'});};
  document.head.append(script);
 };</script></html>`,
       {

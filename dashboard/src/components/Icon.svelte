@@ -12,10 +12,16 @@
     right: 'M6 3l5 5-5 5',
     down: 'M3 6l5 5 5-5',
     link: 'M4 12L12 4M5 4h7v7',
-    mark: 'M8 3a5 5 0 1 1 0 10A5 5 0 0 1 8 3Z'
+    mark: 'M8 3a5 5 0 1 1 0 10A5 5 0 0 1 8 3Z',
+    chat: 'M2.5 3h11v7.5H7.5L4.5 13v-2.5h-2z',
+    term: 'M3 4.5l3.5 3.5L3 11.5M8.5 12h4.5',
+    heart: 'M8 13.5S2.5 10 2.5 6.3A2.8 2.8 0 0 1 8 5a2.8 2.8 0 0 1 5.5 1.3C13.5 10 8 13.5 8 13.5z',
+    steps: 'M3 13V8M8 13V3M13 13V6',
+    moon: 'M13 9.7A5.5 5.5 0 1 1 6.3 3a4.5 4.5 0 0 0 6.7 6.7z',
+    plug: 'M6 2v3.5M10 2v3.5M4 5.5h8V8a4 4 0 0 1-8 0zM8 12v2'
   };
   let { name }: { name: keyof typeof paths } = $props();
 </script>
-<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
   <path d={paths[name]} />
 </svg>

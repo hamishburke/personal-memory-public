@@ -2,8 +2,8 @@
   import type { Snippet } from 'svelte';
   import Empty from './Empty.svelte';
   import Skeleton from './Skeleton.svelte';
-  let { headers, numeric = [], loading = false, empty, children }: {
-    headers: string[]; numeric?: number[]; loading?: boolean; empty?: string; children: Snippet;
+  let { headers, numeric = [], optional = [], loading = false, empty, children }: {
+    headers: string[]; numeric?: number[]; optional?: number[]; loading?: boolean; empty?: string; children: Snippet;
   } = $props();
 
   // Delegate blank cell space to the row's native, keyboard-accessible control.
@@ -20,7 +20,7 @@
 <div class="scroll">
   <table>
     <thead><tr>
-      {#each headers as header, i}<th class:num={numeric.includes(i)}>{header}</th>{/each}
+      {#each headers as header, i}<th class:num={numeric.includes(i)} class:optional={optional.includes(i)}>{header}</th>{/each}
     </tr></thead>
     <tbody use:rows>
       {#if loading || empty}

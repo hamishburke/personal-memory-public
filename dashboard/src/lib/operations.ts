@@ -24,6 +24,9 @@ export function age(ms:number) {
   if (minutes < 2880) return `${Math.floor(minutes/60)} h ${minutes%60} min ago`;
   return `${Math.floor(minutes/1440)} days ago`;
 }
+/** Judged now, not when it was checked, so a tab left open still turns overdue. */
+export const late = (s: Source, now: number) => !s.ok || s.newestMs === null || now - s.newestMs > s.maxAgeHours * 3600000;
+export const sinceHours = (s: Source, now: number) => s.newestMs === null ? 'not seen' : `${Math.max(0, Math.round((now - s.newestMs) / 3600000))} h ago`;
 const functions: Record<string,string> = {
   ReviewFunction: 'Review', McpFunction: 'MCP', IngestFunction: 'Ingest',
   FreshnessFunction: 'Freshness', BucketNotificationsHandler: 'Bucket notifications'

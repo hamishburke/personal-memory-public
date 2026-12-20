@@ -84,21 +84,21 @@ describe('freshness check', () => {
     const report = await checkFreshness(deps, { now: NOW, timeZone: TZ, reviewUrl: 'https://review.example' });
     expect(report.pendingProposals).toBe(1);
     const { subject, body } = formatReport(report);
-    expect(subject).toBe('personal-memory: 1 proposal to review');
-    expect(body).toContain('proposals: 1 waiting for review — https://review.example');
+    expect(subject).toBe('Personal Memory: 1 fact waiting for you');
+    expect(body).toContain('1 fact waiting for you: https://review.example');
   });
 
   it('says nothing about proposals when there are none', async () => {
     const report = await checkFreshness(await seed({ pushAgoH: 5, stepsAgoH: 6, sleepAgoH: 13, transcriptAgoH: 2 }), { now: NOW, timeZone: TZ });
     expect(report.pendingProposals).toBe(0);
-    expect(formatReport(report).body).not.toContain('proposals:');
+    expect(formatReport(report).body).not.toContain('waiting');
   });
 
   it('formats a short email naming each stale source and what to do', async () => {
     const report = await checkFreshness(await seed({ pushAgoH: 29, stepsAgoH: 30, sleepAgoH: 13, transcriptAgoH: 2 }), { now: NOW, timeZone: TZ });
     const { subject, body } = formatReport(report);
-    expect(subject).toBe('personal-memory: 1 source stale (shortcuts-push)');
-    expect(body).toContain('shortcuts-push: STALE, last at 2026-12-18 07:00:00 (29 h ago, limit 28 h)');
+    expect(subject).toBe('Personal Memory: 1 source overdue (shortcuts-push)');
+    expect(body).toContain('shortcuts-push: OVERDUE, last at 2026-12-18 07:00:00 (29 h ago, limit 28 h)');
     expect(body).toContain('steps: ok');
     expect(body).toMatch(/Shortcut/);
     expect(subject.length).toBeLessThan(100); // SNS email subjects must stay under 100 characters

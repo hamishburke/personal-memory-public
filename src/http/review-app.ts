@@ -10,6 +10,8 @@ import {
   signSession,
   verifySession,
 } from '../core/review-session.ts';
+import { basisWord, category, from } from '../core/words.ts';
+import { BRAND_STYLE, MARK } from './brand.ts';
 import { html, readBody } from './util.ts';
 
 /**
@@ -39,31 +41,25 @@ const SECURITY_HEADERS: Record<string, string> = {
   'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
 };
 
-const STYLE = `
-:root { color-scheme: light dark; --bg:#ffffff; --fg:#15181d; --muted:#5d6773; --line:#e1e5ea; --card:#f7f8fa; --ok:#0b7a3d; --no:#a11b1b; }
-@media (prefers-color-scheme: dark) { :root { --bg:#101317; --fg:#e9ecef; --muted:#99a3b0; --line:#2b3138; --card:#191d23; --ok:#5ddb8e; --no:#ff8a8a; } }
-* { box-sizing: border-box; }
-body { margin: 0; padding: 18px 14px 56px; background: var(--bg); color: var(--fg); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, sans-serif; -webkit-text-size-adjust: 100%; }
-main { max-width: 680px; margin: 0 auto; }
-h1 { font-size: 23px; margin: 0 0 2px; letter-spacing: -0.01em; }
-.sub { font-size: 13px; color: var(--muted); margin: 0 0 18px; }
-.banner { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 16px; font-size: 15px; }
-.error { border-color: var(--no); color: var(--no); }
-.proposal { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 0 0 12px; }
-.statement { font-size: 17px; line-height: 1.4; margin: 0 0 8px; overflow-wrap: anywhere; }
-.meta { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
-.evidence { font-size: 13px; color: var(--muted); margin: 0 0 12px; overflow-wrap: anywhere; }
-.actions { display: flex; gap: 10px; }
+const STYLE = `${BRAND_STYLE}
+.page { max-width: 760px; margin: 0 auto; }
+main { display: grid; gap: 8px; margin-top: 24px; }
+.banner { margin: 20px 0 0; padding: 12px 18px; border-radius: 14px; background: #1b5a46; color: #fff; font-weight: 600; }
+.error { background: var(--pink); color: #10261d; }
+.proposal { padding: 18px; border-radius: 18px; background: var(--pink); color: #10261d; }
+.statement { margin: 0 0 6px; font-size: 21px; line-height: 1.3; font-weight: 600; letter-spacing: -0.012em; overflow-wrap: anywhere; }
+.meta, .evidence { margin: 0 0 6px; font-size: 15px; color: var(--pink-muted); overflow-wrap: anywhere; }
+.actions { display: flex; gap: 8px; margin-top: 14px; }
 .actions form { flex: 1 1 0; margin: 0; }
-button { width: 100%; min-height: 48px; font-size: 16px; font-weight: 600; border-radius: 10px; border: 1px solid var(--line); padding: 12px 14px; cursor: pointer; background: var(--bg); color: var(--fg); }
-button.primary { background: var(--ok); border-color: transparent; color: #ffffff; }
-button.secondary { color: var(--no); }
-input[type=password] { width: 100%; min-height: 48px; font-size: 17px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); }
-label { display: block; font-size: 14px; color: var(--muted); margin: 0 0 6px; }
-.empty { color: var(--muted); text-align: center; padding: 40px 0; }
-footer { margin-top: 30px; font-size: 12px; color: var(--muted); }
-footer form { margin: 10px 0 0; }
-footer button { max-width: 200px; }
+.proposal button { width: 100%; background: #10261d; color: #fff; }
+.proposal button.secondary { border-color: var(--pink-muted); background: transparent; color: #10261d; }
+.proposal :focus-visible { outline-color: #10261d; }
+label { display: block; margin: 24px 0 8px; color: var(--slab-muted); }
+input[type=password] { width: 100%; max-width: 440px; min-height: 52px; padding: 0 22px; border: 0; border-radius: 999px; background: #fff; color: #10261d; font: inherit; }
+footer { padding: 24px clamp(20px, 5vw, 48px); font-size: 15px; color: var(--muted); }
+footer a { color: inherit; }
+footer form { margin: 0; }
+footer button { border-color: var(--muted); background: transparent; color: var(--fg); }
 `;
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -79,13 +75,13 @@ function shell(title: string, body: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>${escapeHtml(title)}</title>
+<title>${escapeHtml(title)} · Personal Memory</title>
 <style>${STYLE}</style>
 </head>
 <body>
-<main>
+<div class="page">
 ${body}
-</main>
+</div>
 </body>
 </html>`;
 }
@@ -93,25 +89,27 @@ ${body}
 function loginPage(error: string | null, status: number): Response {
   const banner = error ? `<p class="banner error">${escapeHtml(error)}</p>` : '';
   const body = `
-<h1>Review</h1>
-<p class="sub">personal memory · owner access</p>
+<header>
+<p class="brand">${MARK}Personal Memory</p>
+<h1>This one’s yours</h1>
 ${banner}
 <form method="post" action="/login">
   <label for="token">Owner token</label>
   <input id="token" name="token" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
-  <p><button class="primary" type="submit">Sign in</button></p>
+  <p><button type="submit">Sign in</button></p>
 </form>
+</header>
 <footer>The page keeps no copy of the token. The browser holds a signed session cookie, and nothing is sent anywhere else.</footer>`;
   return html(status, shell('Review', body), SECURITY_HEADERS);
 }
 
 function proposalCard(f: Fact): string {
-  const meta = [f.category, `by ${f.assertedBy}`, f.validFrom ? `from ${f.validFrom}` : '',
+  const meta = [from(f.assertedBy), category(f.category), f.validFrom ? `from ${f.validFrom}` : '',
     f.expiresAt ? `expires ${f.expiresAt}` : '',
     f.kind ?? '', f.sensitivity ?? '',
-    f.kind === 'agent_instruction' ? 'Archival only: approval does not grant authority' : '',
+    f.kind === 'agent_instruction' ? 'Kept as a record only: approving it gives no app permission to act' : '',
     f.attribute ? `${f.subject} / ${f.attribute}: ${f.value}` : '',
-    `reported basis: ${f.provenance.basis ?? 'unknown'}`, f.provenance.origin ?? '',
+    `Basis: ${basisWord(f.provenance.basis).toLowerCase()}`, f.provenance.origin ?? '',
     f.supersedes ? `${f.revision ?? 'replaces'}: ${f.supersedes}` : '',
     f.dependsOn?.length ? `depends on ${f.dependsOn.join(', ')}` : '',
     f.disputes?.length ? `Disputes ${f.disputes.join(', ')}. Approval withholds both accounts from current recall while disputed.` : '',
@@ -126,8 +124,8 @@ function proposalCard(f: Fact): string {
   <p class="meta">${meta}</p>
   ${evidence}
   <div class="actions">
-    <form method="post" action="/fact"><input type="hidden" name="id" value="${id}"><input type="hidden" name="action" value="approve"><button class="primary" type="submit">Approve</button></form>
     <form method="post" action="/fact"><input type="hidden" name="id" value="${id}"><input type="hidden" name="action" value="reject"><button class="secondary" type="submit">Reject</button></form>
+    <form method="post" action="/fact"><input type="hidden" name="id" value="${id}"><input type="hidden" name="action" value="approve"><button class="primary" type="submit">Approve</button></form>
   </div>
 </article>`;
 }
@@ -137,18 +135,20 @@ function reviewPage(pending: Fact[], done: string | null): Response {
     done === 'approved' ? '<p class="banner">Approved.</p>' : done === 'rejected' ? '<p class="banner">Rejected.</p>' : '';
   const count = pending.length;
   const body = `
-<h1>Review</h1>
-<p class="sub">${count} proposal${count === 1 ? '' : 's'} waiting</p>
+<header>
+<p class="brand">${MARK}Personal Memory</p>
+<h1>${count ? `${count} ${count === 1 ? 'fact' : 'facts'} waiting for you` : 'Nothing waiting for you'}</h1>
 ${banner}
-${count ? pending.map(proposalCard).join('\n') : '<p class="empty">Nothing to review.</p>'}
+${count ? `<main>\n${pending.map(proposalCard).join('\n')}\n</main>` : ''}
+</header>
 <footer>
-  <form method="post" action="/logout"><button class="secondary" type="submit">Sign out</button></form>
+  <form method="post" action="/logout"><button type="submit">Sign out</button></form>
 </footer>`;
   return html(200, shell('Review', body), SECURITY_HEADERS);
 }
 
 function errorPage(message: string, status: number = 400): Response {
-  const body = `<h1>Review</h1><p class="banner error">${escapeHtml(message)}</p><footer><p><a href="/">Back to the list</a></p></footer>`;
+  const body = `<header><p class="brand">${MARK}Personal Memory</p><h1>That didn’t work</h1><p class="banner error">${escapeHtml(message)}</p></header><footer><p><a href="/">Back to the list</a></p></footer>`;
   return html(status, shell('Review', body), SECURITY_HEADERS);
 }
 
@@ -226,7 +226,7 @@ export function createReviewApp(deps: { facts: FactService }, ownerTokens: Token
         return redirect('/', { 'set-cookie': clearSessionCookieHeader() });
       }
 
-      return html(404, shell('Not found', '<h1>Not found</h1>'), SECURITY_HEADERS);
+      return html(404, shell('Not found', `<header><p class="brand">${MARK}Personal Memory</p><h1>There’s no page here</h1></header>`), SECURITY_HEADERS);
     } catch (err) {
       if (err instanceof Error && err.name === 'BodyTooLargeError') {
         return errorPage('That request was too large.');

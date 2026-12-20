@@ -1,7 +1,7 @@
 import * as api from './api';
 import type { Bucket, Fact, Summary } from './types';
 
-export const tabs = ['Overview', 'Lambdas', 'Storage & uploads', 'Facts & graph', 'Athena', 'Security'] as const;
+export const tabs = ['Overview', 'Lambdas', 'Storage & uploads', 'Facts & graph', 'Athena', 'Security', 'Connections'] as const;
 export const app = $state({
   tab: 'Overview' as typeof tabs[number],
   summary: null as Summary | null,

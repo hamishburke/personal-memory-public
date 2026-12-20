@@ -11,11 +11,16 @@
   import Icon from '../components/Icon.svelte';
   let { summary }: { summary: Summary } = $props();
   let open = $state('');
+  const endpoints = {
+    McpUrl: 'MCP', HostedMcpUrl: 'MCP, with Google sign-in', ReviewUrl: 'Where you approve facts', HealthIngestUrl: 'Health Auto Export',
+    ShortcutsIngestUrl: 'Shortcuts', ShortcutsUploadUrl: 'Shortcuts, large uploads', CaptureUrl: 'Notes, links and pages',
+    FactsTableName: 'Facts table', BucketName: 'Bucket', AthenaWorkgroup: 'Athena workgroup'
+  };
+  const outputs = $derived(Object.entries(endpoints).filter(([key]) => summary.outputs[key]));
   const rows = $derived(summary.lambdas.filter(fn => (!app.errorsOnly || (fn.errors ?? 0) > 0) &&
     (!app.lambdaState || (fn.state ?? 'Unknown') === app.lambdaState)));
 </script>
 <div class="controls">
-  <span class="muted">CloudWatch · last 24 hours</span>
   <button aria-pressed={app.errorsOnly} onclick={() => app.errorsOnly = !app.errorsOnly}>
     Only functions with errors
   </button>
@@ -28,7 +33,7 @@
   <p class="muted">A dash means CloudWatch returned no reading. The errors filter excludes those functions.</p>
 {/if}
 <div class="lambdaTable">
-<Table headers={['Function','State','Invocations','Errors','Avg duration (ms)','Memory (MB)']} numeric={[2,3,4,5]}
+<Table headers={['Function','State','Runs','Errors','Average (ms)','Memory (MB)']} numeric={[2,3,4,5]}
   empty={rows.length ? '' : summary.lambdas.length ? 'No matching functions. Clear a filter to see more.' : summary.availability && !summary.availability.lambdas ? 'Lambda inventory unavailable.' : 'No Lambda functions returned.'}>
   {#each rows as fn (fn.name)}
     {@const url = aws(summary.region).lambda(fn.name)}
@@ -55,3 +60,19 @@
   {/each}
 </Table>
 </div>
+<h2>Addresses</h2>
+{#if summary.availability && !summary.availability.outputs}<p class="warn">Stack details unavailable. Check AWS sign-in and refresh.</p>{/if}
+<Table headers={['What','Address','AWS console']} empty={outputs.length ? '' : 'No addresses returned.'}>
+  {#each outputs as [key, label]}
+    {@const value = summary.outputs[key]}
+    {#if value}
+      {@const consoleUrl = aws(summary.region).endpoint(key, value)}
+      <tr>
+        <td>{label}</td>
+        <td><a class="mono" target="_blank" rel="noreferrer" href={key.endsWith('Url') ? value : consoleUrl}>{value}</a></td>
+        <td><a data-row target="_blank" rel="noreferrer" href={consoleUrl} aria-label={`Open ${label} in AWS console`}>Open</a></td>
+      </tr>
+    {/if}
+  {/each}
+</Table>
+<p class="muted small"><a href={aws(summary.region).stack} target="_blank" rel="noreferrer">{summary.stack} in {summary.region}</a></p>
