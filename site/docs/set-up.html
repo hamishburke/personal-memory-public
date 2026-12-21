@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/docs/docs.css">
 <script src="/site.js" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Set up Personal Memory in your AWS account","description":"Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/set-up.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Get started","mainEntityOfPage":"https://memory.hamishburke.com/docs/set-up.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Set up Personal Memory in your AWS account","description":"Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.","dateModified":"2026-12-21","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/set-up.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Get started","mainEntityOfPage":"https://memory.hamishburke.com/docs/set-up.html"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Set up Personal Memory in your AWS account","item":"https://memory.hamishburke.com/docs/set-up.html"}]}</script>
 </head>
 <body>
@@ -127,6 +127,7 @@ npm run pm -- tokens new phone --scope owner --save</code></pre>
 <pre><code>npx cdk bootstrap aws://&lt;account-id&gt;/us-east-1</code></pre>
 
 <h2 id="deploy">5. Deploy and check it works</h2>
+<p>Check the account with <code>aws sts get-caller-identity</code> and review <code>npx cdk diff</code>. The public checkout refuses to update stacks owned by another deployment. If you have an older unmarked stack, check the <a href="https://github.com/hamishburke/personal-memory-public/blob/main/docs/deployment.md">deployment ownership guide</a> before continuing.</p>
 <pre><code>npm run deploy
 npm run pm -- outputs</code></pre>
 <p>This creates the main <code>PersonalMemory</code> stack. With email alerts and a positive budget, it also creates <code>PersonalMemoryBudget</code>. Keep the output addresses handy. Look for <code>McpUrl</code>, <code>ReviewUrl</code> and <code>ShortcutsIngestUrl</code>.</p>
@@ -147,7 +148,7 @@ npm run pm -- outputs</code></pre>
 <p>Re-run <code>npm run deploy</code> after you add or replace keys, or change <code>deploy.config.json</code>. Before a deploy, <code>npx cdk diff</code> shows what would change. Stop if it wants to replace or remove <code>Data</code>, <code>DataKey</code> or <code>Facts</code>.</p>
 <p>The stack serves the public endpoints through an API Gateway HTTP API.</p>
   </article>
-  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-20">20 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
+  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
   <a class="next-guide" href="/docs/try-it-locally.html"><span>Next guide<strong>Try it on your own computer</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
 <nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#before">Before you start</a></li>
