@@ -42,7 +42,7 @@ const HELP = `pm: owner tools for personal memory. Local folder by default; add 
   pm facts rebuild                           Rebuild the fact index from the log
   pm facts export [--out file.jsonl]         The whole fact log as JSONL
 
-  pm series rebuild                          Re-derive the Parquet series and shared items from raw
+  pm series rebuild                          Re-derive series and shared items from raw. Exits 1 on any failed object
 
   pm move-plan                               Settings for moving this store to the ready-made install file (changes nothing)
 
@@ -263,7 +263,9 @@ async function main(): Promise<void> {
     console.log(`Re-derived ${res.rows} rows from ${res.files} raw payloads; removed ${res.removed.length} stale series files.`);
     const shared = await rebuildCaptures(s);
     console.log(`Re-derived ${shared.files} shared items; removed ${shared.removed.length} stale ones.`);
-    for (const f of [...res.failed, ...shared.failed]) console.log(`  failed ${f}`);
+    const failures = [...res.failed, ...shared.failed];
+    for (const f of failures) console.log(`  failed ${f}`);
+    if (failures.length) process.exitCode = 1;
     return;
   }
 

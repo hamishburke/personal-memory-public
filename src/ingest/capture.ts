@@ -96,7 +96,8 @@ export async function rebuildCaptures(deps: { raw: RawStore; captures: CaptureSt
       files += 1;
     } catch (err) {
       keep.add(`${CAPTURES_ROOT}/${id}.json`);
-      failed.push(`${key}: ${(err as Error).message}`);
+      const reason = err instanceof InvalidPayloadError ? err.message : 'could not rebuild capture';
+      failed.push(`${key}: ${reason}`);
     }
   }
   const removed = before.filter((k) => !keep.has(k));

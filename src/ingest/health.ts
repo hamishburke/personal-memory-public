@@ -27,15 +27,27 @@ function preview(n: NormalisedHealth): HealthIngestResult['preview'] {
 
 export class InvalidPayloadError extends Error {}
 
+function parseHealthJson(body: Uint8Array, rawKey?: string): unknown {
+  try {
+    return JSON.parse(new TextDecoder().decode(body));
+  } catch {
+    throw new InvalidPayloadError(rawKey ? `Body is not JSON (raw copy kept at ${rawKey})` : 'Body is not JSON');
+  }
+}
+
 /**
- * Raw first, interpretation second. If parsing or normalising fails the
- * payload is already stored and `pm rebuild-series` can pick it up later.
+ * Previews never write. Real pushes keep the raw body before parsing so
+ * `pm series rebuild` can recover it even if interpretation fails.
  */
 export async function ingestHealthAutoExport(
   deps: { raw: RawStore; series: SeriesStore },
   body: Uint8Array,
   meta: Record<string, string | undefined>,
-): Promise<HealthIngestResult> {
+  opts: { dryRun?: boolean } = {},
+): Promise<HealthIngestResult & { dryRun: boolean }> {
+  if (opts.dryRun) {
+    return { ...(await normaliseAndWrite(null, parseHealthJson(body), 'dry-run', '')), dryRun: true };
+  }
   const { ingestId, key } = await deps.raw.put({
     source: 'apple-health',
     ext: 'json',
@@ -43,13 +55,7 @@ export async function ingestHealthAutoExport(
     contentType: 'application/json',
     metadata: { ...meta, normaliser: NORMALISER_VERSION },
   });
-  let payload: unknown;
-  try {
-    payload = JSON.parse(new TextDecoder().decode(body));
-  } catch {
-    throw new InvalidPayloadError(`Body is not JSON (raw copy kept at ${key})`);
-  }
-  return normaliseAndWrite(deps.series, payload, ingestId, key);
+  return { ...(await normaliseAndWrite(deps.series, parseHealthJson(body, key), ingestId, key)), dryRun: false };
 }
 
 /**
@@ -63,15 +69,8 @@ export async function ingestHealthConnect(
   meta: Record<string, string | undefined>,
   opts: { dryRun?: boolean } = {},
 ): Promise<HealthIngestResult & { dryRun: boolean }> {
-  const parse = (key: string) => {
-    try {
-      return JSON.parse(new TextDecoder().decode(body)) as unknown;
-    } catch {
-      throw new InvalidPayloadError(key ? `Body is not JSON (raw copy kept at ${key})` : 'Body is not JSON');
-    }
-  };
   if (opts.dryRun) {
-    return { ...(await write(null, normaliseHealthConnect(parse(''), 'dry-run'), 'dry-run', '', HEALTH_CONNECT_NORMALISER_VERSION)), dryRun: true };
+    return { ...(await write(null, normaliseHealthConnect(parseHealthJson(body), 'dry-run'), 'dry-run', '', HEALTH_CONNECT_NORMALISER_VERSION)), dryRun: true };
   }
   const { ingestId, key } = await deps.raw.put({
     source: 'health-connect',
@@ -80,10 +79,10 @@ export async function ingestHealthConnect(
     contentType: 'application/json',
     metadata: { ...meta, normaliser: HEALTH_CONNECT_NORMALISER_VERSION },
   });
-  return { ...(await write(deps.series, normaliseHealthConnect(parse(key), ingestId), ingestId, key, HEALTH_CONNECT_NORMALISER_VERSION)), dryRun: false };
+  return { ...(await write(deps.series, normaliseHealthConnect(parseHealthJson(body, key), ingestId), ingestId, key, HEALTH_CONNECT_NORMALISER_VERSION)), dryRun: false };
 }
 
-async function normaliseAndWrite(series: SeriesStore, payload: unknown, ingestId: string, rawKey: string): Promise<HealthIngestResult> {
+async function normaliseAndWrite(series: SeriesStore | null, payload: unknown, ingestId: string, rawKey: string): Promise<HealthIngestResult> {
   return write(series, normaliseHealthAutoExport(payload, ingestId), ingestId, rawKey, NORMALISER_VERSION);
 }
 
@@ -168,6 +167,10 @@ export async function processShortcutsUpload(deps: { raw: RawStore; series: Seri
   if (!isShortcutsUpload(key)) throw new Error(`Not a Shortcuts upload: ${key}`);
   const body = await deps.raw.get(key);
   if (!body) throw new Error(`Upload ${key} not found`);
+  return writeShortcutsUpload(deps, key, body);
+}
+
+async function writeShortcutsUpload(deps: { raw: RawStore; series: SeriesStore }, key: string, body: Uint8Array): Promise<HealthIngestResult> {
   if (body.byteLength > MAX_UPLOAD_BYTES) throw new InvalidPayloadError(`Upload ${key} is ${body.byteLength} bytes; the limit is ${MAX_UPLOAD_BYTES}. It is kept raw.`);
   const side = await deps.raw.get(uploadMetaKey(key));
   const defaults = side ? ((JSON.parse(new TextDecoder().decode(side)) as { defaults?: ShortcutsDefaults }).defaults ?? {}) : {};
@@ -192,16 +195,19 @@ export async function rebuildHealthSeries(deps: { raw: RawStore; series: SeriesS
   const failed: string[] = [];
   const rebuild = async (key: string, run: (body: Uint8Array, id: string) => Promise<HealthIngestResult>) => {
     const id = ingestIdFromKey(key);
+    let reason = 'could not read raw object';
     try {
       const body = await deps.raw.get(key);
-      if (!body) return;
+      if (!body) throw new Error(reason);
+      reason = 'could not rebuild series';
       const res = await run(body, id);
       for (const k of res.seriesKeys) written.add(k);
       files += 1;
       rows += res.metrics + res.workouts;
     } catch (err) {
       failedIds.add(id);
-      failed.push(`${key}: ${(err as Error).message}`);
+      // Parser and storage errors may quote the original health payload.
+      failed.push(`${key}: ${err instanceof SyntaxError ? 'not valid JSON' : reason}`);
     }
   };
   for await (const key of deps.raw.list('raw/apple-health/')) {
@@ -223,7 +229,7 @@ export async function rebuildHealthSeries(deps: { raw: RawStore; series: SeriesS
   }
   for await (const key of deps.raw.list('raw/apple-health-shortcuts/')) {
     if (!isShortcutsUpload(key)) continue;
-    await rebuild(key, () => processShortcutsUpload(deps, key));
+    await rebuild(key, (body) => writeShortcutsUpload(deps, key, body));
   }
   const removed: string[] = [];
   for (const key of before) {

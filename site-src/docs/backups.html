@@ -1,5 +1,5 @@
 <!--
-{"title": "Backups and a second copy", "pageTitle": "Backups for Personal Memory: second copy and encrypted archives", "description": "How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.", "group": "Look after your store", "order": 4, "updated": "2026-12-20"}
+{"title": "Backups and a second copy", "pageTitle": "Backups for Personal Memory: second copy and encrypted archives", "description": "How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.", "group": "Look after your store", "order": 4, "updated": "2026-12-21"}
 -->
 <p>Only two things in your store can’t be rebuilt: the raw data as it arrived, under <code>raw/</code>, and the fact log, under <code>facts/log/</code>. Everything else, the facts table, the health series and search, is rebuilt from those two. So backups are about keeping those two safe, in layers.</p>
 
@@ -34,7 +34,8 @@ PM_STORE_ACCOUNT=&lt;store-account-id&gt; npx cdk deploy PersonalMemoryCopy</cod
 <pre><code>export PM_DATA_DIR=/absolute/path/to/working-copy
 npm run pm -- facts rebuild
 npm run pm -- series rebuild</code></pre>
-<p>Then compare with the live store: the number of facts by status, and daily steps for a few days you choose. A rebuild that finishes isn’t proof on its own.</p>
+<p><code>pm series rebuild</code> checks both health uploads and shared items. It exits 1 if any object fails. If it can’t read a listed health upload, it keeps the existing series for that upload. Check each <code>failed</code> key against the original inventory and inspect malformed uploads privately. Keep the originals intact.</p>
+<p>Even after a successful rebuild, compare fact counts by status and daily steps for a few days with the live store.</p>
 
 <h2 id="archive">An encrypted archive you can restore without AWS</h2>
 <p><code>scripts/archive.py</code> turns a local copy of <code>raw/</code> and <code>facts/log/</code> into one encrypted file, using GnuPG and your public key. Only the matching private key can read it, and it restores with standard tools, without AWS or this software. It needs Python 3.9 or newer and GnuPG.</p>

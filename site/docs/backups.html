@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/docs/docs.css">
 <script src="/site.js" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Backups and a second copy","description":"How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.","dateModified":"2026-12-20","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/backups.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Look after your store","mainEntityOfPage":"https://memory.hamishburke.com/docs/backups.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Backups and a second copy","description":"How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.","dateModified":"2026-12-21","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/backups.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Look after your store","mainEntityOfPage":"https://memory.hamishburke.com/docs/backups.html"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Backups and a second copy","item":"https://memory.hamishburke.com/docs/backups.html"}]}</script>
 </head>
 <body>
@@ -118,7 +118,8 @@ PM_STORE_ACCOUNT=&lt;store-account-id&gt; npx cdk deploy PersonalMemoryCopy</cod
 <pre><code>export PM_DATA_DIR=/absolute/path/to/working-copy
 npm run pm -- facts rebuild
 npm run pm -- series rebuild</code></pre>
-<p>Then compare with the live store: the number of facts by status, and daily steps for a few days you choose. A rebuild that finishes isn’t proof on its own.</p>
+<p><code>pm series rebuild</code> checks both health uploads and shared items. It exits 1 if any object fails. If it can’t read a listed health upload, it keeps the existing series for that upload. Check each <code>failed</code> key against the original inventory and inspect malformed uploads privately. Keep the originals intact.</p>
+<p>Even after a successful rebuild, compare fact counts by status and daily steps for a few days with the live store.</p>
 
 <h2 id="archive">An encrypted archive you can restore without AWS</h2>
 <p><code>scripts/archive.py</code> turns a local copy of <code>raw/</code> and <code>facts/log/</code> into one encrypted file, using GnuPG and your public key. Only the matching private key can read it, and it restores with standard tools, without AWS or this software. It needs Python 3.9 or newer and GnuPG.</p>
@@ -140,7 +141,7 @@ python3 scripts/archive.py restore /separate/backup.tar.gpg /private/new-store</
 </ul>
 <p>An enabled schedule and a release no older than eight days shows as “On schedule”. The card reads release details only, never the archive, and it isn’t a restore test.</p>
   </article>
-  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-20">20 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
+  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
   <a class="next-guide" href="/docs/troubleshooting.html"><span>Next guide<strong>Troubleshooting</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
 <nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#built-in">What’s protected already</a></li>
