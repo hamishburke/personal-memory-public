@@ -103,6 +103,8 @@
 <p class="callout">Check list_health_metrics first. For the last seven complete days in my store’s time zone, use query_health to show my daily step totals and hours asleep by night. Include the dates and sources. Mark missing dates as unknown. How many days have both readings?</p>
 <p>Check that the app actually used the tools. For <code>step_count</code>, look for the daily sum. For <code>sleep_analysis</code>, look for <code>asleepHours</code> on the night record. Ask for <code>query_workouts</code> separately if you want the individual sessions.</p>
 
+<p>Ask for up to 400 dates at a time, counting both ends in your store’s time zone. For nightly sleep, use the date you woke up. Each night starts at 18:00 the previous day. You can give an exact timestamp with an offset at either end to filter when samples or workouts started. Partial days and nights count towards the limit.</p>
+
 <h2 id="sample">What does a result look like?</h2>
 <p>The project’s <a href="https://github.com/hamishburke/personal-memory-public/blob/main/test/fixtures/health-connect-sample.json">synthetic Health Connect sample</a> gives a reproducible example. These are the values checked by the <a href="https://github.com/hamishburke/personal-memory-public/blob/main/test/e2e.test.ts">local MCP test</a> for 5 November 2026.</p>
 <ul>
