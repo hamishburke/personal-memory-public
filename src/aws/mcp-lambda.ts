@@ -1,3 +1,4 @@
+import { hybridSearch } from './hybrid-search.ts';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import { DynamoDBDocumentClient, GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
 import type { RecordData } from '../web/access.ts';
@@ -11,7 +12,7 @@ import { fromResponse, lambdaHandler } from './lambda-adapter.ts';
 const env = awsDeps();
 const app = createMcpApp(
   {
-    facts: env.facts(),
+    rank: hybridSearch, facts: env.facts(),
     series: env.series,
     captures: env.captures,
     raw: env.raw,
@@ -59,7 +60,7 @@ export async function handler(event: APIGatewayProxyEventV2 | PrivateCall) {
   return fromResponse(
     await serveMcp(
       new Request('https://private.invalid/mcp', { method: event.method, headers, body: event.body }),
-      { facts: env.facts(), series: env.series, captures: env.captures, raw: env.raw, timeZone: env.timeZone, review: hostedReview(event.binding), allowRawHealth: false },
+      { rank: hybridSearch, facts: env.facts(), series: env.series, captures: env.captures, raw: env.raw, timeZone: env.timeZone, review: hostedReview(event.binding), allowRawHealth: false },
       event.agent,
     ),
   );

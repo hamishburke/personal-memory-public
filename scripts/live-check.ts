@@ -81,6 +81,12 @@ for (const name of ['get_context', 'list_proposals', 'list_health_metrics', 'sea
   check(`${name} (DynamoDB / S3 read)`, !r.isError, `${r.ms} ms`);
 }
 
+// Exercise ranked reads without logging any returned statements or IDs.
+const retrieval = await call('search_memory', { query: 'cycling', limit: 1 });
+const search = tools.tools.find(tool => tool.name === 'search_memory');
+check('AWS fact retrieval', !!search?.inputSchema.properties?.keyword_only &&
+  !retrieval.isError && Array.isArray(JSON.parse(retrieval.text)), `${retrieval.ms} ms`);
+
 // A dry run stores nothing.
 const [capture, captureMs] = await timed(() => fetch(`${api}/ingest/capture?dryRun=1`, { method: 'POST', headers: { authorization: `Bearer ${ingestToken}` }, body: JSON.stringify({ text: 'https://example.com/live-check' }) }));
 const understood = (await capture.json()) as { dryRun?: boolean; rawKey?: string; capture?: { url?: string } };

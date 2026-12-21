@@ -64,6 +64,8 @@ export interface ListFilter {
 }
 
 interface SearchOptions {
+  rank?: typeof searchFacts;
+  categories?: Category[];
   day?: string;
   zone?: string;
   archive?: boolean;
@@ -183,10 +185,13 @@ export class FactService {
       const caller = `agent:${opts.caller}`;
       rows = rows.filter((f) => f.status !== 'proposed' || (opts.includeProposed && f.assertedBy === caller));
     }
-    if (!opts.day) return searchFacts(rows, query, opts.limit ?? 10);
+    const { categories, rank = searchFacts, limit = 10 } = opts;
+    const inScope = (f: Fact) => !categories || categories.includes(f.category);
+    if (!opts.day) return rank(rows.filter(inScope), query, limit);
     const { usable, review } = project(rows, opts.day, opts.zone);
     const candidates = opts.archive ? rows.filter(row => row.status !== 'superseded') : usable;
-    return searchFacts(candidates, query, opts.limit ?? 10).map(hit => ({
+    // Dependencies and disputes must be projected across categories first.
+    return rank(candidates.filter(inScope), query, limit).map(hit => ({
       ...hit, reviewReason: review.get(hit.fact.id),
     }));
   }

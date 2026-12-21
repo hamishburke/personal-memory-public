@@ -222,3 +222,20 @@ it('quarantines legacy authority language and undated bookings without inferring
   expect(archive.facts.money[0]).toMatchObject({reviewReason:'not_authority',provenance:{basis:'unknown',originHint:'import:example'}});
   expect(archive.facts['time-and-places'][0].reviewReason).toBe('needs_dates');
 });
+
+it('filters cross-category disputes and dated changes before hybrid ranking and limits', async () => {
+  const { hybridSearch } = await import('../src/aws/hybrid-search.ts');
+  const { facts } = await setup();
+  const rank = hybridSearch;
+  const opts = { day: '2026-01-01', categories: ['training' as const], rank, limit: 1 };
+  const bike = await facts.assert({ ...base, statement: 'Prefers bicycle journeys.', validFrom: '2025-01-01' });
+  await facts.assert({ ...base, statement: 'Prefers bus journeys.', supersedes: bike.id,
+    validFrom: '2026-06-01', revision: 'change' });
+  expect((await facts.search('cycling', opts))[0]?.fact.id).toBe(bike.id);
+  expect(await facts.search('cycling', { ...opts, day: '2026-07-01' })).toEqual([]);
+  const pet = await facts.assert({ ...base, statement: 'Owns two cats.', validFrom: '2025-01-01' });
+  expect((await facts.search('Do I have any pets?', opts))[0]?.fact.id).toBe(pet.id);
+  await facts.assert({ ...base, category: 'goals', statement: 'No animals in the household.',
+    validFrom: '2025-01-01', disputes: [pet.id] });
+  expect(await facts.search('Do I have any pets?', opts)).toEqual([]);
+});

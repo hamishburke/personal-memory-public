@@ -50,7 +50,7 @@
 
 - [Which open-source AI memory tool fits your project?](https://memory.hamishburke.com/docs/open-source-ai-memory.html): Compare a local knowledge graph, a library for your own app and a shared MCP server. Choose by who writes a memory and how you correct it.
 - [Personal Memory vs Mem0 vs Zep and Graphiti](https://memory.hamishburke.com/docs/mem0-zep.html): Choose between a personal MCP store, a memory library and a temporal graph. See who runs each system and what you would need to build yourself.
-- [How often does Personal Memory find the right fact?](https://memory.hamishburke.com/docs/recall-benchmark.html): Two local MCP clients, ten synthetic records and 18 searches. See the cases that worked, the three that missed and how to repeat the test.
+- [How often does Personal Memory find the right fact?](https://memory.hamishburke.com/docs/recall-benchmark.html): Compare the AWS hybrid ranker with keyword search on synthetic personal facts. See the questions it missed and repeat both tests offline.
 - [How much does self-hosted AI memory cost on AWS?](https://memory.hamishburke.com/docs/aws-cost.html): Separate the encryption key, storage, requests and optional backups. Estimate a month of Personal Memory usage and check the result against your bill.
 
 ## About
