@@ -6,7 +6,9 @@ A personal memory store in one person's own AWS account (ap-southeast-6, Aucklan
 
 | What | Command |
 |---|---|
-| Everything a change must pass | `npm run check` (type-check, `cdk synth`, then all tests including the bundled Lambda) |
+| Project check | `npm run check` (type-check the server and Svelte dashboard, `cdk synth`, then tests including the bundled Lambda) |
+| Dashboard diagnostics only | `npm run check:dashboard` |
+| Offline encrypted archive drill | `python3 test/archive_test.py` after `npm ci` (Python 3.9+ and GnuPG, also run in CI on Node 26) |
 | Tests only | `npm test`, or `npx vitest run test/<file>.test.ts` |
 | Local server on 127.0.0.1:8787 | `npm run dev` |
 | Owner CLI | `npm run pm -- <command>`; add `--aws` to act on the deployed stack |

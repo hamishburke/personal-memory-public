@@ -116,7 +116,9 @@ npm install
 npm run check
 ```
 
-`npm run check` type-checks, synthesizes the CDK stack, and runs the tests. They include an end-to-end run of the official MCP client against the Lambda handlers and an offline boot of the bundled Lambda.
+`npm run check` type-checks the server and Svelte dashboard, synthesizes the CDK stack, and runs the tests. They include an end-to-end run of the official MCP client against the Lambda handlers and an offline boot of the bundled Lambda. Use `npm run check:dashboard` for dashboard diagnostics alone. Errors fail the check. Warnings are reported separately.
+
+CI also runs `python3 test/archive_test.py` once on Node 26. To run it locally after `npm ci`, install Python 3.9 or newer and GnuPG. The drill uses synthetic records and temporary keyrings to test encrypted backup, recovery and fact replay offline.
 
 Create tokens, then start the dev server. Each token is printed once; only its SHA-256 hash is written to the git-ignored `deploy.config.json`. Data lands in `.data/store/`.
 

@@ -4,8 +4,9 @@
   "description": "Portable personal memory on your own AWS: append-only raw store, provenance-tagged facts, open access over MCP.",
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "check:dashboard": "svelte-check --tsconfig ./dashboard/tsconfig.json",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run synth && REQUIRE_BUNDLE=1 npm test",
+    "check": "npm run typecheck && npm run check:dashboard && npm run synth && REQUIRE_BUNDLE=1 npm test",
     "dev": "tsx src/local/dev-server.ts",
     "standalone": "node scripts/standalone.mjs",
     "site:analytics": "tsx scripts/site-analytics.ts",
