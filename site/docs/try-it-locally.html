@@ -55,7 +55,8 @@
 <li><a href="/docs/self-hosted-memory-chatgpt.html">Can I self-host memory for ChatGPT?</a></li>
 <li><a href="/docs/connect-with-a-key.html">Connect an MCP app with a key</a></li>
 <li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li>
-<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li>
+<li><a href="/docs/hybrid-search.html">How does Personal Memory find a fact?</a></li></ul>
 <h2>Bring data in</h2><ul><li><a href="/docs/health-data-mcp.html">How do I ask an AI app about my steps and sleep?</a></li>
 <li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li>
 <li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li>
@@ -86,6 +87,8 @@
   <article>
 <p>Try the tools against a folder on your computer with made-up records. You can do this without AWS. Use a fresh checkout to keep test keys separate from any you plan to <a href="/docs/set-up.html">deploy</a>.</p>
 <p>To see what happens when an assistant gets a preference wrong, run the short demo below. It uses two MCP clients, a scripted owner and a disposable folder. You don’t need an AI subscription or an AWS account.</p>
+
+<p>The local server finds facts by keyword. To compare it with <a href="/docs/hybrid-search.html">AWS hybrid search</a> without deploying anything, run the <a href="/docs/recall-benchmark.html#repeat">offline benchmark</a> in a source checkout.</p>
 
 <h2 id="install">1. Install and check</h2>
 <p>You need Node 22 or newer.</p>

@@ -178,7 +178,7 @@ const PAGES = [
       { '@type': 'WebPage', '@id': ORIGIN + '/#page', url: ORIGIN + '/', name: 'Personal Memory',
         isPartOf: { '@id': website['@id'] }, mainEntity: { '@id': software['@id'] } },
     ] }],
-    description: 'Review and correct facts before connected AI apps recall them. Run this open-source MCP server locally or in your own AWS account.',
+    description: 'Approve facts once for Claude and ChatGPT. Run this open-source MCP server locally with keyword search or on your own AWS account with hybrid search.',
   },
   {
     path: '/setup.html',
@@ -225,7 +225,7 @@ export function renderLlms(all: Article[]) {
   }).join('\n\n');
   return `# Personal Memory
 
-> Personal Memory is an open-source MCP server for one person, run locally or in your own AWS account. Connected MCP apps can look up facts, suggest changes, search shared notes and query health summaries and workouts. Only the owner approves facts. Raw inputs and fact history are append-only. AGPL-3.0.
+> Personal Memory is an open-source MCP server for one person, run locally or in your own AWS account. Connected MCP apps can look up facts, suggest changes, search shared notes and query health summaries and workouts. Only the owner approves facts. Local fact search uses keywords. AWS hybrid search combines sparse keyword scoring with dense English embeddings inside the MCP Lambda. Raw inputs and fact history are append-only. AGPL-3.0.
 
 - [Home page](${ORIGIN}/): what it is
 - [Set it up](${ORIGIN}/setup.html): the short version

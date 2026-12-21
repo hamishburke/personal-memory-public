@@ -55,7 +55,8 @@
 <li><a href="/docs/self-hosted-memory-chatgpt.html">Can I self-host memory for ChatGPT?</a></li>
 <li><a href="/docs/connect-with-a-key.html">Connect an MCP app with a key</a></li>
 <li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li>
-<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li>
+<li><a href="/docs/hybrid-search.html">How does Personal Memory find a fact?</a></li></ul>
 <h2>Bring data in</h2><ul><li><a href="/docs/health-data-mcp.html">How do I ask an AI app about my steps and sleep?</a></li>
 <li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li>
 <li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li>
@@ -92,7 +93,7 @@
 <li>Once you accept permanent storage, send the selected folder. In a connected app, ask for <code>search_captures</code> with “blue cabinet”. Check the excerpt and item ID.</li>
 <li>Ask a question the note can’t answer, such as the cabinet’s width. Check that the assistant says it lacks evidence.</li></ol>
 <h2 id="scale">What happens as my notes grow?</h2>
-<p>Keyword searches cover the newest 300 shared items across sources. Earlier items can still be read by ID. If you need full-text search across thousands of old notes, keep your existing notes index. Use this store for the subset you want assistants to consult.</p>
+<p>The <a href="/docs/hybrid-search.html">hybrid search for facts</a> on AWS doesn’t extend to shared notes. Keyword searches cover the newest 300 shared items across sources. Earlier items can still be read by ID. If you need full-text search across thousands of old notes, keep your existing notes index. Use this store for the subset you want assistants to consult.</p>
 <p>For a standing preference, ask the app to propose a short statement and <a href="/docs/review-facts.html">review it separately</a>. Keep the original reasoning in the note. A note never needs fact approval to be readable.</p>
   </article>
   <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>

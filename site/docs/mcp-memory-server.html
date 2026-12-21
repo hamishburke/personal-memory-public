@@ -55,7 +55,8 @@
 <li><a href="/docs/self-hosted-memory-chatgpt.html">Can I self-host memory for ChatGPT?</a></li>
 <li><a href="/docs/connect-with-a-key.html">Connect an MCP app with a key</a></li>
 <li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li>
-<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li>
+<li><a href="/docs/hybrid-search.html">How does Personal Memory find a fact?</a></li></ul>
 <h2>Bring data in</h2><ul><li><a href="/docs/health-data-mcp.html">How do I ask an AI app about my steps and sleep?</a></li>
 <li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li>
 <li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li>
@@ -87,7 +88,7 @@
 <p>An MCP memory server is a program that lets an AI app save or retrieve information across conversations through the <a href="https://modelcontextprotocol.io/docs/getting-started/intro">Model Context Protocol</a>. MCP defines how the client and server communicate. The server decides how long to keep data, how to find it and who can change it.</p>
 <h2 id="request">What happens when I say “remember this”?</h2>
 <p>Take “Always include the platform number if the timetable lists it.” In Personal Memory the client can call <code>propose_fact</code> with a statement and evidence. You approve it separately. A second client can call <code>search_memory</code> for “platform number” and receive the approved statement and its ID.</p>
-<p>If the assistant never calls the tool, the server receives nothing. If the second app only asks about “train departures”, a keyword search may miss the preference. See <a href="/docs/recall-benchmark.html">how keyword and hybrid search compare</a>.</p>
+<p>If the assistant never calls the tool, the server receives nothing. If the second app only asks about “train departures”, a keyword search may miss the preference. On AWS, <a href="/docs/hybrid-search.html">hybrid search</a> can also find related wording. See <a href="/docs/recall-benchmark.html">what both methods missed</a>.</p>
 <h2 id="types">Where should context live?</h2>
 <ul><li><strong>Built-in memory</strong> is convenient when one app already does what you need.</li>
 <li><strong>A notes search</strong> retrieves passages you wrote. It can preserve detail that a short fact loses.</li>

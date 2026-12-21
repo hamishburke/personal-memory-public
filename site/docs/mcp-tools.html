@@ -55,7 +55,8 @@
 <li><a href="/docs/self-hosted-memory-chatgpt.html">Can I self-host memory for ChatGPT?</a></li>
 <li><a href="/docs/connect-with-a-key.html">Connect an MCP app with a key</a></li>
 <li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li>
-<li><a href="/docs/mcp-tools.html" aria-current="page">What connected apps can do</a></li></ul>
+<li><a href="/docs/mcp-tools.html" aria-current="page">What connected apps can do</a></li>
+<li><a href="/docs/hybrid-search.html">How does Personal Memory find a fact?</a></li></ul>
 <h2>Bring data in</h2><ul><li><a href="/docs/health-data-mcp.html">How do I ask an AI app about my steps and sleep?</a></li>
 <li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li>
 <li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li>
@@ -86,7 +87,7 @@
   <article>
 <p>An app with access to your store can read current facts and suggest new ones. Only you can approve a suggestion. Shared notes, links, health summaries and individual workouts are available without that approval step. Check what each app can read before connecting it.</p>
 
-<p>On AWS, <code>search_memory</code> and <code>get_context</code> with an objective can find different wording, such as “cycling” for “bicycle”. The English model runs inside your MCP Lambda. A semantic match may only be related. Check the actual statement or retry with <code>keyword_only: true</code>. The local package uses keywords. See <a href="/docs/recall-benchmark.html">which questions still miss</a>.</p>
+<p>On AWS, <code>search_memory</code> and <code>get_context</code> with an objective use <a href="/docs/hybrid-search.html#tools">hybrid search</a>. Sparse keyword scores and dense embeddings help find different wording, such as “cycling” for “bicycle”. The English model runs inside your MCP Lambda. A semantic match may only be related. Check the actual statement or retry with <code>keyword_only: true</code>. The local package uses keywords. See <a href="/docs/recall-benchmark.html">which questions still miss</a>.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="MCP tools"><table>
   <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th></tr></thead>
   <tbody>
@@ -122,7 +123,7 @@
 </ul>
   </article>
   <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
-  <a class="next-guide" href="/docs/health-data-mcp.html"><span>Next guide<strong>How do I ask an AI app about my steps and sleep?</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
+  <a class="next-guide" href="/docs/hybrid-search.html"><span>Next guide<strong>How does Personal Memory find a fact?</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
 <nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#prompts">Prompts</a></li>
 <li><a href="#facts">What a fact records</a></li>

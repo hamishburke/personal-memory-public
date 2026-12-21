@@ -10,6 +10,8 @@ An assistant mistakes one booking for a lifelong preference. Correct it once, be
 
 Tell one app to include station names in your rail itineraries. It can suggest that preference through `propose_fact`. You review it. Once you approve it, another connected app can find the same fact ID with `search_memory`. Each app decides when to use its tools.
 
+On AWS, [hybrid search](https://memory.hamishburke.com/docs/hybrid-search.html) combines sparse keyword scoring with dense English embeddings. A question about pets can find “Owns two cats.” The model runs inside your MCP Lambda without an external embedding API or a separate vector database. The local server uses keywords alone.
+
 ## Try it in a temporary folder
 
 Use Node.js 22 or newer. No AWS account, model subscription or personal records are needed for this demo.
@@ -65,7 +67,7 @@ Run `npm run benchmark:memory` to compare keyword search with the AWS hybrid ran
 | Current facts | DynamoDB in the cloud, folded from the log locally | Yes: `pm facts rebuild` |
 | Health series | Parquet at `series/apple-health/{metrics,workouts}/day=YYYY-MM-DD/`, queryable with Athena | Yes: `pm series rebuild` |
 | Shared items | `series/captures/<ULID>.json`, the readable copy of `raw/capture/` | Yes: `pm series rebuild` |
-| Search | Keyword scoring over active facts | Yes: it's a function |
+| Search | Sparse keyword scoring locally, plus dense embeddings on AWS | Yes, computed from eligible facts at lookup |
 
 Every fact carries provenance: `assertedBy` (taken from the caller's token label, never self-declared), `source`, `rawRefs`, `model`, `prompt`, `evidence`, `validFrom` and `supersedes`.
 

@@ -1,0 +1,23 @@
+<!--
+{"title":"How does Personal Memory find a fact?","pageTitle":"Hybrid search for AI memory · Sparse and dense retrieval","description":"AWS combines sparse keyword search with dense English embeddings. See how it finds paraphrases, when it uses keywords alone and how to check a match.","group":"Connect your apps","order":4.5,"updated":"2026-12-21"}
+-->
+<p>Suppose you told one assistant about your pets and approved “Owns two cats.” Later, another assistant asks “Do I have any pets?” The words “pets” and “cats” differ. In our <a href="/docs/recall-benchmark.html#results">offline test</a>, the AWS search found the cats. The local keyword search returned nothing.</p>
+<h2 id="ranking">How do the two searches work together?</h2>
+<p>For a current lookup, Personal Memory first checks which facts apply on the requested day, including replacements, disputes and dependencies. It then applies any category filter. Only eligible records enter the ranking.</p>
+<ul>
+<li><strong>Sparse retrieval</strong> scores the words in the query against each statement, its structured fields and tags. Uncommon terms carry more weight. Plurals and a small set of synonyms count too.</li>
+<li><strong>Dense retrieval</strong> uses an English model to turn the query and each approved statement into lists of numbers called embeddings. Similar embeddings can surface a fact even when the words differ.</li>
+</ul>
+<p>On AWS, a keyword hit gets 70% of its score from word coverage and 30% from similarity. A fact with no keyword hit can still qualify if its similarity is high enough and individual query terms have support in the statement. A high score tells you how well the text matches the question. Read the statement before relying on it.</p>
+<h2 id="tools">Which MCP calls use hybrid search?</h2>
+<p>Use <code>search_memory</code> for a specific question. To compare the two modes on AWS, try these arguments separately against the same store.</p>
+<pre><code>{"query":"Do I have any pets?"}</code></pre>
+<pre><code>{"query":"Do I have any pets?","keyword_only":true}</code></pre>
+<p>For a broader task, give <code>get_context</code> an objective. Without one, it selects a profile or lists facts without ranking them against a query.</p>
+<pre><code>{"objective":"Plan a trip with my pets","max_facts":4}</code></pre>
+<p>When present, the <code>match</code> field describes the result. A <code>keyword</code> hit has word support, a <code>hybrid</code> hit also has a strong similarity signal, and a <code>semantic</code> hit passed the similarity checks without a keyword hit. If a result seems unrelated, try words from the original statement or set <code>keyword_only</code> on either tool.</p>
+<h2 id="limits">When does it use keywords alone?</h2>
+<p>The local server always uses keywords. AWS also uses keywords alone for queries containing digits or more than 24 distinct content terms. If you explicitly include your own pending suggestions, those suggestions only get keyword matches. <a href="/docs/personal-knowledge-base.html">Shared notes and captures</a> have their own keyword search. Health readings and workouts use <a href="/docs/mcp-tools.html">separate tools</a>.</p>
+<h2 id="privacy">Where do the embeddings go?</h2>
+<p>The model runs inside the MCP Lambda in your AWS account. It can reuse vectors in memory while the function stays warm. It needs no external embedding API, persistent vector database or reindexing step. A connected app can still send results to its provider. See <a href="/docs/ai-memory-privacy.html">what apps can read</a>.</p>
+<p>In the <a href="/docs/recall-benchmark.html">conversational benchmark</a>, hybrid search found the right fact first for 14 of 20 answerable questions. Keywords alone found six. Both missed “Which days am I remote?” even though the store said “Works from home on Fridays.” If a search comes back empty, try “work from home” before concluding the fact is missing.</p>
