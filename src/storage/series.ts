@@ -1,5 +1,6 @@
 import { parquetReadObjects } from 'hyparquet';
 import { parquetWriteBuffer } from 'hyparquet-writer';
+import { MAX_HEALTH_DAYS } from '../core/time.ts';
 import type { SeriesRow, WorkoutRow } from '../core/types.ts';
 import { type BlobStore, collect } from './blob.ts';
 
@@ -19,7 +20,8 @@ import { type BlobStore, collect } from './blob.ts';
  * counted. Decision 27.
  */
 export const SERIES_ROOT = 'series/apple-health';
-const MAX_QUERY_DAYS = 400;
+// Allow partial UTC partitions at either edge of a local range, including offset changes.
+const MAX_UTC_PARTITIONS = MAX_HEALTH_DAYS + 2;
 const DAY_MS = 86_400_000;
 
 export function utcDay(ms: number): string {
@@ -131,7 +133,7 @@ export class SeriesStore {
   private async *filesInRange(kind: 'metrics' | 'workouts', fromMs: number, toMs: number): AsyncIterable<Uint8Array> {
     if (!(toMs >= fromMs)) throw new Error('"to" must not be before "from"');
     const days = Math.floor(toMs / DAY_MS) - Math.floor(fromMs / DAY_MS) + 1;
-    if (days > MAX_QUERY_DAYS) throw new Error(`Range covers ${days} days; the limit is ${MAX_QUERY_DAYS}`);
+    if (days > MAX_UTC_PARTITIONS) throw new Error(`Storage scan exceeds the limit of ${MAX_UTC_PARTITIONS} UTC partitions`);
     for (let d = Math.floor(fromMs / DAY_MS); d * DAY_MS <= toMs; d++) {
       const prefix = `${SERIES_ROOT}/${kind}/day=${utcDay(d * DAY_MS)}/`;
       for (const key of await collect(this.blobs.list(prefix))) {

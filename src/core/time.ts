@@ -75,6 +75,21 @@ export function parseBound(input: string, which: 'from' | 'to', timeZone: string
   return ms;
 }
 
+export const MAX_HEALTH_DAYS = 400;
+
+/** Count inclusive calendar labels, independent of DST and UTC file boundaries.
+ * A positive label shift assigns evening samples to the next wake date. */
+export function healthRange(from: string, to: string, timeZone: string, labelShiftHours = 0) {
+  const fromMs = parseBound(from, 'from', timeZone, -labelShiftHours);
+  const toMs = parseBound(to, 'to', timeZone, -labelShiftHours);
+  if (toMs < fromMs) throw new Error('"to" must not be before "from"');
+  const label = (input: string, ms: number) =>
+    calendarMs(DATE.test(input.trim()) ? input.trim() : localDayAt(ms, timeZone, labelShiftHours));
+  const days = (label(to, toMs) - label(from, fromMs)) / DAY_MS + 1;
+  if (days > MAX_HEALTH_DAYS) throw new Error(`Range covers ${days} local dates. The limit is ${MAX_HEALTH_DAYS}.`);
+  return { fromMs, toMs };
+}
+
 export function formatLocal(ms: number, timeZone: string): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone,

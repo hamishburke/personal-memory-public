@@ -9,7 +9,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { FactService } from '../core/fact-service.ts';
 import { CUTOFF_HOURS, summariseSleep } from '../core/sleep.ts';
-import { formatLocal, parseBound } from '../core/time.ts';
+import { formatLocal, healthRange, MAX_HEALTH_DAYS } from '../core/time.ts';
 import { FACT_KINDS, SENSITIVITIES, CATEGORIES, CONFIDENCES, SCOPES, type Fact } from '../core/types.ts';
 import { saveNote } from '../ingest/notes.ts';
 import { type CaptureStore, excerpt } from '../storage/captures.ts';
@@ -310,7 +310,8 @@ export function buildServer(deps: MemoryDeps, caller: string): McpServer {
         'Samples at the same (metric, timestamp) are de-duplicated to the newest ingest, so the same hour total never double counts; ' +
         'filter by source to keep only one device. ' +
         'For sleep_analysis, "day" returns one entry per night instead, labelled with the date you woke up ' +
-        '(18:00 the evening before to 18:00 that day), with asleepHours, awakeHours and hours per stage. Explicit timestamps filter sample start times exactly.',
+        '(18:00 the evening before to 18:00 that day), with asleepHours, awakeHours and hours per stage. Explicit timestamps filter sample start times exactly. ' +
+        `At most ${MAX_HEALTH_DAYS} inclusive local dates (wake dates for nightly sleep), including partial dates.`,
       inputSchema: {
         metric: z.string().min(1).max(100),
         from: z.string().describe('YYYY-MM-DD (local day) or ISO timestamp with offset'),
@@ -323,9 +324,7 @@ export function buildServer(deps: MemoryDeps, caller: string): McpServer {
     async ({ metric, from, to, granularity, source }) => {
       try {
         const nightly = metric === 'sleep_analysis' && (granularity ?? 'day') === 'day';
-        const shift = nightly ? -CUTOFF_HOURS : 0;
-        const fromMs = parseBound(from, 'from', deps.timeZone, shift);
-        const toMs = parseBound(to, 'to', deps.timeZone, shift);
+        const { fromMs, toMs } = healthRange(from, to, deps.timeZone, nightly ? CUTOFF_HOURS : 0);
         const rows = await deps.series.queryMetrics({ metric, source, fromMs, toMs });
         if (nightly) {
           const nights = summariseSleep(rows, deps.timeZone, (ms) => formatLocal(ms, deps.timeZone));
@@ -360,7 +359,8 @@ export function buildServer(deps: MemoryDeps, caller: string): McpServer {
     'query_workouts',
     {
       title: 'Query workouts',
-      description: 'Use for actual training sessions, workout frequency or recent activity recorded in Apple Health, including Hevy and Strava. Empty results do not prove inactivity. Use get_context for preferences.',
+      description: 'Use for actual training sessions, workout frequency or recent activity recorded in Apple Health, including Hevy and Strava. Empty results do not prove inactivity. Use get_context for preferences. ' +
+        `At most ${MAX_HEALTH_DAYS} inclusive local dates, including partial dates. Timestamps filter workout starts exactly.`,
       inputSchema: {
         from: z.string().describe('YYYY-MM-DD or ISO timestamp with offset'),
         to: z.string().describe('YYYY-MM-DD (inclusive) or ISO timestamp with offset'),
@@ -369,10 +369,7 @@ export function buildServer(deps: MemoryDeps, caller: string): McpServer {
     },
     async ({ from, to }) => {
       try {
-        const rows = await deps.series.queryWorkouts({
-          fromMs: parseBound(from, 'from', deps.timeZone),
-          toMs: parseBound(to, 'to', deps.timeZone),
-        });
+        const rows = await deps.series.queryWorkouts(healthRange(from, to, deps.timeZone));
         return text(
           rows.map((w) => ({
             name: w.name,

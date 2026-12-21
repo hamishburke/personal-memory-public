@@ -14,6 +14,8 @@ Every tool's name and description is sent to the model in each conversation, use
 | `search_captures` | Something you shared from your phone | 10 excerpts of 400 characters, or one item up to 20,000 | New |
 | `log_session_summary` | Keeping a note when you ask for one | One key | Keep only if notes get read |
 
+`query_health` and `query_workouts` cover up to 400 inclusive dates in the store’s time zone. Nightly sleep counts wake dates, with each night starting at 18:00 the previous day. Either bound can be a timestamp with an offset. It filters start times exactly, and a partial day or night counts towards the limit.
+
 The Google-authenticated connector adds `review_backlog` and `prepare_review_batch`. See [web access](web-access.md#reviewing-pending-memory-with-claude-or-chatgpt).
 
 ## Answers to the open questions
