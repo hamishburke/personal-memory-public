@@ -55,7 +55,8 @@
 <li><a href="/docs/self-hosted-memory-chatgpt.html">Can I self-host memory for ChatGPT?</a></li>
 <li><a href="/docs/connect-with-a-key.html">Connect an MCP app with a key</a></li>
 <li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li>
-<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li>
+<li><a href="/docs/hybrid-search.html">How does Personal Memory find a fact?</a></li></ul>
 <h2>Bring data in</h2><ul><li><a href="/docs/health-data-mcp.html">How do I ask an AI app about my steps and sleep?</a></li>
 <li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li>
 <li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li>
@@ -97,7 +98,7 @@
 <h2 id="misses">Which questions still failed?</h2>
 <p>Both methods drew a blank on remote work days, food to avoid, commuting to the office, reply formatting, profession and swimming routine. Try a narrower query such as “work from home”. A missing result doesn’t mean the information is absent. A related result doesn’t prove the answer either.</p>
 <h2 id="method">How does the AWS version search?</h2>
-<p>After applying the requested date and checking which facts are eligible, the MCP Lambda compares keywords and the meaning of the query with approved statements. A small English model runs inside the function. The server sends no text to an external embedding service. The connected assistant may still send retrieved facts to its provider. Use <code>keyword_only: true</code> to turn off semantic expansion for a lookup.</p>
+<p>After applying the requested date and checking which facts are eligible, the MCP Lambda combines <a href="/docs/hybrid-search.html#ranking">sparse keyword scores and dense embeddings</a> to rank approved statements. A small English model runs inside the function. The server sends no text to an external embedding service. The connected assistant may still send retrieved facts to its provider. Use <code>keyword_only: true</code> to turn off semantic expansion for a lookup.</p>
 <p>The <a href="https://github.com/hamishburke/personal-memory-public/blob/main/scripts/evaluate-retrieval.ts">conversational test</a> uses 20 synthetic facts and scores the first result for each question. Neither method returned a wrong first result in this run. The remaining questions produced no result. It does not score extra results below first place.</p>
 <h2 id="repeat">Repeat both tests</h2>
 <pre><code>git clone https://github.com/hamishburke/personal-memory-public

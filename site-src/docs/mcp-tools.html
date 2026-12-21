@@ -3,7 +3,7 @@
 -->
 <p>An app with access to your store can read current facts and suggest new ones. Only you can approve a suggestion. Shared notes, links, health summaries and individual workouts are available without that approval step. Check what each app can read before connecting it.</p>
 
-<p>On AWS, <code>search_memory</code> and <code>get_context</code> with an objective can find different wording, such as “cycling” for “bicycle”. The English model runs inside your MCP Lambda. A semantic match may only be related. Check the actual statement or retry with <code>keyword_only: true</code>. The local package uses keywords. See <a href="/docs/recall-benchmark.html">which questions still miss</a>.</p>
+<p>On AWS, <code>search_memory</code> and <code>get_context</code> with an objective use <a href="/docs/hybrid-search.html#tools">hybrid search</a>. Sparse keyword scores and dense embeddings help find different wording, such as “cycling” for “bicycle”. The English model runs inside your MCP Lambda. A semantic match may only be related. Check the actual statement or retry with <code>keyword_only: true</code>. The local package uses keywords. See <a href="/docs/recall-benchmark.html">which questions still miss</a>.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="MCP tools"><table>
   <thead><tr><th scope="col">Tool</th><th scope="col">What it does</th></tr></thead>
   <tbody>

@@ -55,7 +55,8 @@
 <li><a href="/docs/self-hosted-memory-chatgpt.html">Can I self-host memory for ChatGPT?</a></li>
 <li><a href="/docs/connect-with-a-key.html">Connect an MCP app with a key</a></li>
 <li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li>
-<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li>
+<li><a href="/docs/hybrid-search.html">How does Personal Memory find a fact?</a></li></ul>
 <h2>Bring data in</h2><ul><li><a href="/docs/health-data-mcp.html">How do I ask an AI app about my steps and sleep?</a></li>
 <li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li>
 <li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li>
@@ -91,7 +92,7 @@
 <p><a href="https://help.getzep.com/graphiti/getting-started/overview">Graphiti</a> is the open-source graph framework. It tracks relationships over time and supports hybrid retrieval. Zep provides managed infrastructure around context graphs. Compare the framework with the managed service separately when evaluating hosting and operating costs.</p>
 <p>For example, a support agent might need to know which team owned a ticket when a customer complained, even though ownership changed later. The links between teams, tickets and events are part of the answer.</p>
 <h2 id="personal">Where does Personal Memory fit?</h2>
-<p>For a single owner, a fact can instead name the statement it replaces, who suggested it and when it became true. A lookup can use a date. <a href="/docs/review-facts.html">The owner decides</a> whether the change enters current use. There is no built-in customer tenancy layer. Search uses words and a small synonym list, so <a href="/docs/recall-benchmark.html#misses">a paraphrase can miss</a>.</p>
+<p>For a single owner, a fact can instead name the statement it replaces, who suggested it and when it became true. A lookup can use a date. <a href="/docs/review-facts.html">The owner decides</a> whether the change enters current use. There is no built-in customer tenancy layer. Local search uses keywords and a small synonym list. On AWS, <a href="/docs/hybrid-search.html">hybrid search</a> adds English embeddings inside your account. Both methods <a href="/docs/recall-benchmark.html#misses">miss some paraphrases</a>.</p>
 <p>For a fair trial, give each candidate the same dated corrections and inspect the returned records before scoring any generated answer. This project’s comparison is based on the linked documentation. It makes no cross-product performance claim.</p>
   </article>
   <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>

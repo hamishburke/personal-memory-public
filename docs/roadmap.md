@@ -35,7 +35,7 @@ After the second copy works. Each follows [the same steps](runbook.md#add-a-sour
 ## Making the memory smarter
 
 - **Suggest facts from notes, transcripts and captures.** A scheduled job asks a model for candidates and files them as proposals. You still approve each one. It would send private text to a model on a schedule, so choosing the model, the cost limit and what it may read comes first.
-- **Search by meaning.** Only if it beats keyword search on the questions in [recall.md](recall.md), without answering ones it should leave alone.
+- **Evaluate hybrid search on unseen questions.** AWS now combines sparse and dense retrieval. Expand the [recall tests](recall.md) with new paraphrases, near misses and unanswered questions. Measure latency as the store grows.
 - **Limit `list_proposals`.** See [the tools review](mcp-tools.md).
 
 ## Other plans

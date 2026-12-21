@@ -1,6 +1,6 @@
 # Personal Memory
 
-> Personal Memory is an open-source MCP server for one person, run locally or in your own AWS account. Connected MCP apps can look up facts, suggest changes, search shared notes and query health summaries and workouts. Only the owner approves facts. Raw inputs and fact history are append-only. AGPL-3.0.
+> Personal Memory is an open-source MCP server for one person, run locally or in your own AWS account. Connected MCP apps can look up facts, suggest changes, search shared notes and query health summaries and workouts. Only the owner approves facts. Local fact search uses keywords. AWS hybrid search combines sparse keyword scoring with dense English embeddings inside the MCP Lambda. Raw inputs and fact history are append-only. AGPL-3.0.
 
 - [Home page](https://memory.hamishburke.com/): what it is
 - [Set it up](https://memory.hamishburke.com/setup.html): the short version
@@ -24,6 +24,7 @@
 - [Connect an MCP app with a key](https://memory.hamishburke.com/docs/connect-with-a-key.html): Create an app key and test a remote MCP connection using an Authorization header. Try a Claude Code example and prompt your app to look things up.
 - [Bring over what an AI app already remembers](https://memory.hamishburke.com/docs/import-memories.html): Use the import_memories prompt to move what Claude, ChatGPT or another app already knows about you into Personal Memory as suggestions you approve one by one.
 - [What connected apps can do](https://memory.hamishburke.com/docs/mcp-tools.html): See which facts, notes, workouts and health summaries an app can read through MCP, what it can write, and which decisions need your approval.
+- [How does Personal Memory find a fact?](https://memory.hamishburke.com/docs/hybrid-search.html): AWS combines sparse keyword search with dense English embeddings. See how it finds paraphrases, when it uses keywords alone and how to check a match.
 
 ## Bring data in
 

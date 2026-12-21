@@ -15,6 +15,9 @@
 </tbody></table></div>
 <p>Two exceptions matter when testing. You can <a href="/docs/review-facts.html#with-an-app">temporarily share a review snapshot</a> across the signed-in web assistants. And the <a href="/docs/try-it-locally.html">local development server</a> can return individual health readings.</p>
 
+<h2 id="embeddings">Does fact search send text to an embedding provider?</h2>
+<p>No. The <a href="/docs/hybrid-search.html#privacy">AWS search model</a> runs inside your MCP Lambda. It embeds the query and eligible fact statements. Raw evidence stays out of the model. Your assistant’s provider can still receive the tool results.</p>
+
 <h2 id="example">What if I only want to share a preference?</h2>
 <p>Suppose a journal entry explains why you avoid early meetings. If all your assistant needs is “Prefer meetings after 10 am”, suggest that sentence with a short, non-sensitive explanation. Leave the journal entry out. Uploading it as a note makes the shared text readable even if you reject a fact drawn from it.</p>
 <p>Separate app keys help you identify and revoke connections. They don’t let you grant one app access to notes and another access only to facts. If those permissions are essential, keep the records separate.</p>

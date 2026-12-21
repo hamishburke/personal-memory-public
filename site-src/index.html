@@ -4,7 +4,7 @@
     <div class="cover-copy">
       <h1 id="above-h">One shared memory. You approve the facts.</h1>
       <p>An assistant suggests a fact. You can correct it before <a href="/docs/shared-ai-memory.html">connected apps like Claude and ChatGPT</a> look it up in your shared memory.</p>
-      <p>Personal Memory is an open-source MCP server. <a href="/docs/try-it-locally.html">Try it locally</a> or run it in your own AWS account.</p>
+      <p>Personal Memory is an open-source MCP server. <a href="/docs/try-it-locally.html">Try it locally</a> or run it in your own AWS account to <a href="/docs/hybrid-search.html">search by keyword and meaning</a>.</p>
       <a class="primary" href="/setup.html">Set up on AWS <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
     </div>
   </div>
@@ -164,6 +164,10 @@
           <p>Yes. <a href="/docs/try-it-locally.html">Run it locally</a> with Node 22 or newer and sample data. Files stay in a folder on your computer. The AWS setup gives remote apps a shared address.</p>
         </details>
         <details>
+          <summary>Can an assistant find a fact if I use different words?</summary>
+          <p>On AWS, asking about “pets” can find “Owns two cats.” <a href="/docs/hybrid-search.html">Hybrid search</a> combines keywords with an English model that runs in your AWS account. The local server uses keywords alone. Both can miss a fact.</p>
+        </details>
+        <details>
           <summary>How much does it cost?</summary>
           <p>The software is open source. <a href="/docs/aws-cost.html">Estimate your AWS costs</a> before deploying. With email alerts enabled, the default monthly budget for the deployment region is US$5. That figure sets the <a href="/docs/alerts.html#spending">warning threshold</a>. Actual charges can be higher or lower.</p>
         </details>
@@ -181,7 +185,7 @@
         </details>
         <details>
           <summary>How does it compare with other memory servers?</summary>
-          <p><a href="/docs/open-source-ai-memory.html">Compare open-source tools</a> or <a href="/docs/mem0-zep.html">see how Mem0, Zep and Graphiti differ</a>. Our <a href="/docs/recall-benchmark.html">retrieval tests</a> show when semantic search finds a preference that keyword search misses.</p>
+          <p><a href="/docs/open-source-ai-memory.html">Compare open-source tools</a> or <a href="/docs/mem0-zep.html">see how Mem0, Zep and Graphiti differ</a>. See <a href="/docs/recall-benchmark.html">which questions keyword and hybrid search answered</a> in our offline tests.</p>
         </details>
         <details>
           <summary>What does this website track?</summary>

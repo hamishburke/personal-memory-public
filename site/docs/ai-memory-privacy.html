@@ -55,7 +55,8 @@
 <li><a href="/docs/self-hosted-memory-chatgpt.html">Can I self-host memory for ChatGPT?</a></li>
 <li><a href="/docs/connect-with-a-key.html">Connect an MCP app with a key</a></li>
 <li><a href="/docs/import-memories.html">Bring over what an AI app already remembers</a></li>
-<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li></ul>
+<li><a href="/docs/mcp-tools.html">What connected apps can do</a></li>
+<li><a href="/docs/hybrid-search.html">How does Personal Memory find a fact?</a></li></ul>
 <h2>Bring data in</h2><ul><li><a href="/docs/health-data-mcp.html">How do I ask an AI app about my steps and sleep?</a></li>
 <li><a href="/docs/apple-health-shortcut.html">Send Apple Health data with a free Shortcut</a></li>
 <li><a href="/docs/health-auto-export.html">Send Apple Health data with Health Auto Export</a></li>
@@ -98,6 +99,9 @@
 </tbody></table></div>
 <p>Two exceptions matter when testing. You can <a href="/docs/review-facts.html#with-an-app">temporarily share a review snapshot</a> across the signed-in web assistants. And the <a href="/docs/try-it-locally.html">local development server</a> can return individual health readings.</p>
 
+<h2 id="embeddings">Does fact search send text to an embedding provider?</h2>
+<p>No. The <a href="/docs/hybrid-search.html#privacy">AWS search model</a> runs inside your MCP Lambda. It embeds the query and eligible fact statements. Raw evidence stays out of the model. Your assistant’s provider can still receive the tool results.</p>
+
 <h2 id="example">What if I only want to share a preference?</h2>
 <p>Suppose a journal entry explains why you avoid early meetings. If all your assistant needs is “Prefer meetings after 10 am”, suggest that sentence with a short, non-sensitive explanation. Leave the journal entry out. Uploading it as a note makes the shared text readable even if you reject a fact drawn from it.</p>
 <p>Separate app keys help you identify and revoke connections. They don’t let you grant one app access to notes and another access only to facts. If those permissions are essential, keep the records separate.</p>
@@ -110,6 +114,7 @@
   <a class="next-guide" href="/docs/set-up.html"><span>Next guide<strong>Set up Personal Memory in your AWS account</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
 <nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#access">Which records can a connected app retrieve?</a></li>
+<li><a href="#embeddings">Does fact search send text to an embedding provider?</a></li>
 <li><a href="#example">What if I only want to share a preference?</a></li>
 <li><a href="#remove">What happens when I disconnect an app?</a></li></ul></nav>
 </div>
