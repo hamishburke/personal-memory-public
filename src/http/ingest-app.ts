@@ -42,25 +42,24 @@ export function createIngestApp(deps: IngestDeps, tokens: TokenTable) {
     if (!caller) return unauthorized();
     if (req.method !== 'POST') return json(405, { error: 'method not allowed' }, { allow: 'POST' });
 
+    const dryRun = ['1', 'true'].includes(url.searchParams.get('dryRun') ?? '');
     try {
       if (pathname === '/ingest/apple-health') {
         const body = await readBody(req, MAX_HEALTH_BODY);
         const meta: Record<string, string | undefined> = { caller };
         for (const h of HAE_HEADERS) meta[h] = req.headers.get(h) ?? undefined;
-        const result = await ingestHealthAutoExport(deps, body, meta);
-        console.log(JSON.stringify({ event: 'health.ingested', caller, ingestId: result.ingestId, metrics: result.metrics, workouts: result.workouts, skipped: result.skipped }));
+        const result = await ingestHealthAutoExport(deps, body, meta, { dryRun });
+        console.log(JSON.stringify({ event: 'health.ingested', caller, dryRun, ingestId: result.ingestId, metrics: result.metrics, workouts: result.workouts, skipped: result.skipped }));
         return json(200, result);
       }
       if (pathname === '/ingest/health-connect') {
         const body = await readBody(req, MAX_HEALTH_BODY);
-        const dryRun = ['1', 'true'].includes(url.searchParams.get('dryRun') ?? '');
         const result = await ingestHealthConnect(deps, body, { caller }, { dryRun });
         console.log(JSON.stringify({ event: 'health-connect.ingested', caller, dryRun, ingestId: result.ingestId, metrics: result.metrics, workouts: result.workouts, skipped: result.skipped }));
         return json(200, result);
       }
       if (pathname === '/ingest/capture') {
         const body = await readBody(req, MAX_CAPTURE_BODY);
-        const dryRun = ['1', 'true'].includes(url.searchParams.get('dryRun') ?? '');
         const result = await ingestCapture(deps, body, caller, dryRun);
         console.log(JSON.stringify({ event: 'capture.stored', caller, dryRun, ingestId: result.ingestId, characters: result.capture.characters }));
         return json(200, result);
@@ -74,7 +73,6 @@ export function createIngestApp(deps: IngestDeps, tokens: TokenTable) {
       if (pathname === '/ingest/shortcuts') {
         const body = await readBody(req, MAX_HEALTH_BODY);
         const q = url.searchParams;
-        const dryRun = q.get('dryRun') === '1' || q.get('dryRun') === 'true';
         const result = await ingestShortcuts(deps, body, { caller }, {
           metric: q.get('metric') ?? undefined,
           unit: q.get('unit') ?? undefined,

@@ -301,6 +301,8 @@ Automations → new REST API automation:
 - Header `Authorization` = `Bearer <ingest token>`
 - Turn on Batch Requests for big backfills: each request must stay under about 5 MB, because the whole Lambda event is capped at 6 MB and quotes in JSON count double.
 
+To preview an export, append `?dryRun=1` to the URL. **Older deployments ignore this flag and store the upload.** Test with the synthetic [sample export](test/fixtures/hae-sample.json) first. Check for `dryRun: true`, an empty `rawKey` and no `seriesKeys` before previewing personal data. Remove the flag when you want to save uploads.
+
 Overlapping date ranges are fine: readers keep the newest copy of each sample. Background sync needs Health Auto Export Premium.
 
 ### Claude Code hook

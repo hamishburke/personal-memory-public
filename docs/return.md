@@ -65,4 +65,6 @@ First verify the account, region, stack and permissions. Preserve the originals.
 )
 ```
 
-Check skipped objects, fact status counts and sample dates against an independent baseline. Do not use a successful exit alone as proof. A versioned bucket is not an independent backup: confirm the copy can be read without the original account or its KMS key. Never commit data, private configuration or credentials.
+`pm series rebuild` processes both health data and shared items. It exits 1 if any object fails. Check each `failed` key against the original inventory. For a missing or unreadable object, check the copy and permissions. For malformed input, inspect the retained upload privately and check which format the importer expects. Keep the original intact. A previously rejected upload can fail on every rebuild until the importer can read it. Retry in a fresh working copy after addressing the cause.
+
+An exit of 0 means no object failures were reported. Compare skipped records, fact status counts and sample dates against an independent baseline. A versioned bucket is not an independent backup. Confirm the copy can be read without the original account or its KMS key. Never commit data, private configuration or credentials.

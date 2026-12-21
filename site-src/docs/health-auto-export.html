@@ -1,5 +1,5 @@
 <!--
-{"title": "Send Apple Health data with Health Auto Export", "pageTitle": "Send Apple Health data to Personal Memory with Health Auto Export", "description": "Use Health Auto Export’s REST API automation to post Apple Health metrics and workouts to the HealthIngestUrl, including big backfills in batches.", "group": "Bring data in", "order": 2, "updated": "2026-12-20"}
+{"title": "Send Apple Health data with Health Auto Export", "pageTitle": "Send Apple Health data to Personal Memory with Health Auto Export", "description": "Use Health Auto Export’s REST API automation to post Apple Health metrics and workouts to the HealthIngestUrl, including big backfills in batches.", "group": "Bring data in", "order": 2, "updated": "2026-12-21"}
 -->
 <p>Health Auto Export is a paid iPhone app that exports Apple Health on a schedule. It’s the alternative to the <a href="/docs/apple-health-shortcut.html">free Shortcut</a>, and it’s the route that brings in workouts from Apple Health, including ones Hevy and Strava write there. Background sync needs Health Auto Export Premium.</p>
 
@@ -12,7 +12,10 @@
   <li>Add a header <code>Authorization</code> with the value <code>Bearer &lt;ingest key&gt;</code>.</li>
   <li>For big backfills, turn on <strong>Batch Requests</strong>. Each request must stay under about 5 MB, because the whole request is capped at 6 MB and quotes in JSON count double.</li>
 </ol>
-<p>Overlapping date ranges are fine: when the same sample arrives twice, readers keep the newest copy.</p>
+<h2 id="preview">Preview an export before saving it</h2>
+<p>Append <code>?dryRun=1</code> or <code>?dryRun=true</code> to <code>HealthIngestUrl</code>. <strong>Older deployments ignore this flag and store the upload.</strong> Test with made-up data first. Check that the reply shows <code>dryRun: true</code>, an empty <code>rawKey</code> and an empty <code>seriesKeys</code> list before sending personal data.</p>
+<p>A dry run returns metric, workout and skipped counts and previews up to three metric samples. It saves nothing, even if the JSON is invalid. Remove the flag when you want to start saving exports. From then on, the store keeps the raw upload even if it can’t read it.</p>
+<p>Overlapping date ranges are fine. When the same sample arrives twice, readers keep the newest copy.</p>
 
 <h2 id="tested">What’s been tested</h2>
 <p>The route reads Health Auto Export’s version 2 format, and the tests round-trip a sample export from raw data to the daily summaries apps read. A push from the real app hasn’t been tried yet, so check the first one by asking an app for a recent day’s figures.</p>
