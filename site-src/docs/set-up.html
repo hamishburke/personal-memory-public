@@ -1,5 +1,5 @@
 <!--
-{"title": "Set up Personal Memory in your AWS account", "pageTitle": "Set up Personal Memory in your own AWS account", "description": "Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.", "group": "Get started", "order": 1, "updated": "2026-12-20"}
+{"title": "Set up Personal Memory in your AWS account", "pageTitle": "Set up Personal Memory in your own AWS account", "description": "Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.", "group": "Get started", "order": 1, "updated": "2026-12-21"}
 -->
 <p>You host the store and pay AWS for usage. Follow the steps below yourself or use the <a href="/setup.html">setup worksheet</a> with a coding assistant. You’ll still need to sign in, review the plan and approve any changes to your account.</p>
 
@@ -44,6 +44,7 @@ npm run pm -- tokens new phone --scope owner --save</code></pre>
 <pre><code>npx cdk bootstrap aws://&lt;account-id&gt;/us-east-1</code></pre>
 
 <h2 id="deploy">5. Deploy and check it works</h2>
+<p>Check the account with <code>aws sts get-caller-identity</code> and review <code>npx cdk diff</code>. The public checkout refuses to update stacks owned by another deployment. If you have an older unmarked stack, check the <a href="https://github.com/hamishburke/personal-memory-public/blob/main/docs/deployment.md">deployment ownership guide</a> before continuing.</p>
 <pre><code>npm run deploy
 npm run pm -- outputs</code></pre>
 <p>This creates the main <code>PersonalMemory</code> stack. With email alerts and a positive budget, it also creates <code>PersonalMemoryBudget</code>. Keep the output addresses handy. Look for <code>McpUrl</code>, <code>ReviewUrl</code> and <code>ShortcutsIngestUrl</code>.</p>

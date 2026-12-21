@@ -199,7 +199,9 @@ npx cdk bootstrap aws://<account-id>/<region>
 npx cdk bootstrap aws://<account-id>/us-east-1
 ```
 
-5. **Deploy**, then print the URLs and check that it works:
+5. **Check the target and deploy.** Confirm the account with `aws sts get-caller-identity` and preview with `npx cdk diff`. Existing stacks must belong to this public source. If the stack is unmarked, follow [the deployment ownership guide](docs/deployment.md) before proceeding. Run `npm run synth` for an offline, non-deployable preview.
+
+Deploy, then print the URLs and check that it works.
 
 ```bash
 npm run deploy
