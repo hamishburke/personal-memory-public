@@ -1,5 +1,6 @@
 import { tempDir } from './helpers.ts';
 import { daily, discovery } from '../scripts/discovery.ts';
+import { mergeGithub } from '../scripts/site-extras.ts';
 import { expect, test } from 'vitest';
 import { day, ingest, report } from '../scripts/site-metrics.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -84,4 +85,37 @@ test('keeps missing days distinct from zero and calculates CTR from totals', () 
   expect(html).not.toContain('<private>');
   for (const input of ['2026-02-30,1', '2026-01-01,-2', '2026-01-01,0\n2026-01-01,4'])
     expect(() => daily('Date,Clicks\n' + input, ['Clicks'])).toThrow();
+});
+
+test('counts people whose browser loaded the page, not bots posing as browsers, and never shows an address', () => {
+  const days = new Map([['2026-01-01', day()], ['2026-01-02', day()]]);
+  const fields = '#Fields: date cs-method cs-uri-stem sc-status cs(User-Agent) cs(Referer) cs-uri-query c-ip x-edge-location';
+  ingest(days, [fields, ...[
+    '2026-01-02 GET / 200 Mozilla%20iPhone - - 192.0.2.1 AKL50-P1', '2026-01-02 GET /site.js 200 Mozilla%20iPhone - - 192.0.2.1 AKL50-P1',
+    '2026-01-02 GET /setup.html 200 Mozilla%20iPhone https://memory.hamishburke.com/ - 192.0.2.1 AKL50-P1',
+    '2026-01-02 GET / 200 Mozilla%20Mac https://www.google.com/ - 192.0.2.2 FRA60-P2', '2026-01-02 GET /site.js 304 Mozilla%20Mac - - 192.0.2.2 FRA60-P2',
+    '2026-01-02 GET / 200 Mozilla%20Mac - - 192.0.2.3 SIN2-P1',
+    '2026-01-02 GET / 200 Mozilla%20Mac - - 192.0.2.4 SIN2-P1', '2026-01-02 GET /site.js 200 Mozilla%20Mac - - 192.0.2.4 SIN2-P1',
+    '2026-01-02 GET /action.txt 200 Mozilla%20Mac - event=interest 192.0.2.2 FRA60-P2',
+  ].map(line => line.replaceAll(' ', '\t'))].join('\n'), new Set(['192.0.2.4']));
+  const html = report(days, '', false, { people: [{ email: 'someone@example.com', asked: '2026-01-02T00:00:00.000Z' }] });
+  expect(html).toContain('About 2 people visited');
+  expect(html).toContain('3 page views, 50% of people on a phone');
+  expect(html).toContain('Another 1 visitor called themselves browsers');
+  expect(html).toContain('New Zealand');
+  expect(html).not.toContain('Singapore');
+  expect(html).toContain('1 on the list');
+  expect(html).toContain('Asked about hosted accounts</th><td>0</td><td>1</td>');
+  expect(html).not.toMatch(/192\.0\.2|someone@/);
+});
+
+test('keeps GitHub days that GitHub has since forgotten', () => {
+  const seen = (timestamp: string) => ({
+    repo: { stargazers_count: 3, forks_count: 1 }, views: { views: [{ timestamp, count: 5, uniques: 2 }] }, clones: { clones: [] },
+    releases: [{ tag_name: 'v1', assets: [{ name: 'a.zip', download_count: 4 }] }],
+  });
+  const first = mergeGithub({ views: {}, clones: {}, downloads: {}, stars: {}, forks: {} }, '2026-01-02', seen('2026-01-01T00:00:00Z'));
+  const later = mergeGithub(first, '2026-02-02', seen('2026-02-01T00:00:00Z'));
+  expect(Object.keys(later.views)).toEqual(['2026-01-01', '2026-02-01']);
+  expect(later.downloads['2026-02-02']).toEqual({ 'v1/a.zip': 4 });
 });

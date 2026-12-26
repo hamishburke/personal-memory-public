@@ -2,14 +2,19 @@
   import { app, showFacts } from '../lib/store.svelte';
   import { ago } from '../lib/operations';
   import { from } from '../../../src/core/words';
+  import { recall, remember } from '../lib/shape';
+  import Bones from '../components/Bones.svelte';
+  import Hold from '../components/Hold.svelte';
   import Dot from '../components/Dot.svelte';
   import Inputs from '../components/Inputs.svelte';
   const approved = $derived(app.facts.filter(f => f.status === 'active').sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
+  $effect(() => { if (app.revision) remember('newest', Math.min(approved.length, 8)); });
 </script>
 <Inputs />
-<div class="sectionhead"><h2>Newly approved</h2>{#if approved.length}<button class="textlink" onclick={() => showFacts('active')}>See all {approved.length} approved facts</button>{/if}</div>
+<div class="sectionhead"><h2>Newly approved</h2>{#if !app.revision}<span class="textlink" aria-hidden="true"><span class="bone">See all 59 approved facts</span></span>{:else if approved.length}<button class="textlink" onclick={() => showFacts('active')}>See all {approved.length} approved facts</button>{/if}</div>
+<Hold name="newest" loading={!app.revision}>{#snippet shape()}<div class="card"><Bones kind="pairs" rows={recall('newest', 8)} /></div>{/snippet}
 {#if !approved.length}
-  <p class="card muted">{!app.revision ? 'Loading your facts…' : app.factsError ? 'Facts unavailable. Refresh to try again.' : 'Nothing approved yet. Facts you approve show up here.'}</p>
+  <p class="card muted">{app.factsError ? 'Facts unavailable. Refresh to try again.' : 'Nothing approved yet. Facts you approve show up here.'}</p>
 {:else}
   <section class="card">
     <ul class="feed pairs">
@@ -22,3 +27,4 @@
     </ul>
   </section>
 {/if}
+</Hold>

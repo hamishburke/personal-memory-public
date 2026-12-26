@@ -2,20 +2,17 @@
   import { app } from '../lib/store.svelte';
   import { github } from '../lib/links';
   import { githubRepo } from '../lib/settings';
-  import { security } from '../lib/api';
+  import { security } from '../lib/store.svelte';
+  import Bones from '../components/Bones.svelte';
+  import Hold from '../components/Hold.svelte';
   import { fmt } from '../lib/format';
   import Figure from '../components/Figure.svelte';
   import Icon from '../components/Icon.svelte';
   import FilterChips from '../components/FilterChips.svelte';
   import Table from '../components/Table.svelte';
   import StateChip from '../components/StateChip.svelte';
-  import Skeleton from '../components/Skeleton.svelte';
-  let retry = $state(0);
-  const data = $derived.by(() => {
-    const revision = app.revision;
-    const attempts = retry;
-    return security(revision > 1 || attempts > 0);
-  });
+  const again = () => security.load(app.revision, true);
+  $effect(() => { void security.load(Math.max(1, app.revision)); });
   let source = $state('');
   let severity = $state('');
   const urgent = 'critical / high';
@@ -25,9 +22,9 @@
     severity = level;
   }
 </script>
-{#await data}
-  <Skeleton />
-{:then result}
+<Hold name="security" loading={!security.value && (security.busy || !security.error)}>{#snippet shape()}<div class="figures"><Bones kind="card" rows={2} /><Bones kind="card" rows={2} /><Bones kind="card" rows={2} /></div>{/snippet}
+{#if security.value}
+  {@const result = security.value}
   {@const db = result.dependabot}
   {@const npm = result.npm}
   {@const alerts = [
@@ -55,7 +52,7 @@
   </div>{/if}
   {#if !db.enabled}<p class="warn" role="alert">Dependabot unavailable. {db.error ?? 'Check GitHub access.'}</p>{/if}
   {#if !npm.summary}<p class="warn" role="alert">npm audit unavailable. Check network access.</p>{/if}
-  {#if !db.enabled || !npm.summary}<button onclick={() => retry++}>Retry checks</button>{/if}
+  {#if !db.enabled || !npm.summary}<button onclick={again}>Retry checks</button>{/if}
   <FilterChips filters={[
     ['source', source, () => source = ''], ['severity', severity, () => severity = '']
   ]} />
@@ -83,8 +80,9 @@
       <tr><td class="num"><a data-row href={pr.url} target="_blank" rel="noreferrer">#{pr.number}</a></td><td>{pr.title}</td></tr>
     {/each}
   </Table>{/if}
-{:catch e}
-  <p role="alert" class="bad">{e instanceof Error ? e.message : 'Security checks unavailable.'}</p>
+{:else}
+  <p role="alert" class="bad">{security.error || 'Security checks unavailable.'}</p>
   {#if githubRepo}<a href={github('security/dependabot')} target="_blank" rel="noreferrer">Open Dependabot on GitHub</a>{/if}
-  <button onclick={() => retry++}>Retry checks</button>
-{/await}
+  <button onclick={again}>Retry checks</button>
+{/if}
+</Hold>

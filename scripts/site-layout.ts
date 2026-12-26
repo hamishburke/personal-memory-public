@@ -26,7 +26,7 @@ function masthead(path: string) {
   return `<a class="skip" href="#main">Skip to content</a>
 <header class="masthead" id="top"><div class="inner">
   <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="2" y="4" width="28" height="14" rx="5"/><circle cx="6.5" cy="25" r="3.6"/><circle cx="16" cy="25" r="3.6"/><circle cx="25.5" cy="25" r="3.6"/></svg>Personal Memory</a>
-  <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" hidden>Menu<span aria-hidden="true"></span></button>
+  <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false">Menu<span aria-hidden="true"></span></button>
   <nav id="navigation" aria-label="Main">
     ${links.join('\n    ')}
     <a class="github" href="${REPO}"><img src="/logos/github.svg" width="18" height="18" alt="">GitHub ${icon('external')}</a>

@@ -2,9 +2,14 @@
   import { app, checkSources, colourOf, showFacts } from '../lib/store.svelte';
   import { ago, appActivity, late, lastSeen } from '../lib/operations';
   import { sourceName } from '../../../src/core/words';
+  import { recall, remember } from '../lib/shape';
+  import Bones from './Bones.svelte';
+  import Hold from './Hold.svelte';
   import Dot from './Dot.svelte';
   import Icon from './Icon.svelte';
   const apps = $derived(appActivity(app.summary?.tokens ?? [], app.facts));
+  const finding = $derived(!app.sources && (!app.settled || app.checking));
+  $effect(() => { if (app.sources) remember('sources', app.sources.results.length); if (app.revision) remember('apps', apps.length); });
   const about: Record<string, string> = {
     'shortcuts-push': 'Daily push from your iPhone', steps: 'Counted by your phone and watch', sleep: 'Tracked by your watch',
     transcripts: 'Saved when a session ends', 'health-connect-push': 'Pushed from your Android phone',
@@ -15,6 +20,7 @@
   <section class="card">
     <h3>Data sources</h3>
     <p class="muted">Send records in on their own. They can’t read anything.</p>
+    <Hold name="sources" loading={finding}>{#snippet shape()}<Bones kind="feed" status rows={recall('sources', 3)} />{/snippet}
     {#if app.sources?.results.length}
       <ul class="feed">
         {#each app.sources.results as row (row.name)}
@@ -26,13 +32,14 @@
           </a></li>
         {/each}
       </ul>
-    {:else if app.checking || !app.revision}<p role="status">Checking what’s arrived…</p>
     {:else if app.sources}<p>No sources are being checked. <a href="#connections">Add one</a></p>
     {:else}<p>Couldn’t check your sources. <button class="textlink" onclick={checkSources}>Try again</button></p>{/if}
+    </Hold>
   </section>
   <section class="card">
     <h3>AI apps</h3>
     <p class="muted">Read approved facts and suggest new ones for you to check.</p>
+    <Hold name="apps" loading={!app.revision}>{#snippet shape()}<Bones kind="feed" status rows={recall('apps', 3)} />{/snippet}
     {#if apps.length}
       <ul class="feed">
         {#each apps as a (a.name)}
@@ -43,8 +50,8 @@
           </button></li>
         {/each}
       </ul>
-    {:else if !app.revision}<p role="status">Loading your apps…</p>
     {:else if app.factsError}<p>Couldn’t load your apps. Refresh to try again.</p>
     {:else}<p>No apps connected yet. <a href="#connections">Connect one</a></p>{/if}
+    </Hold>
   </section>
 </div>

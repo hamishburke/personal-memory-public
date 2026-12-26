@@ -32,6 +32,7 @@
 #suggestions { margin-top: 20px; }
 #suggestions article + article { margin-top: 28px; }
 #suggestions article[hidden] + article { margin-top: 0; }
+@media (scripting: enabled) { #suggestions:not([data-ready]) article + article { display: none; } }
 .byline { gap: 12px; }
 .byline .dot { width: 40px; height: 40px; }
 .byline .dot.logo { background: #fff; }
@@ -107,6 +108,19 @@ circle { fill: var(--dot); }
 .ways .card { display: flex; flex-direction: column; align-items: flex-start; }
 .ways h3 { font-size: clamp(24px, 2.4vw, 30px); letter-spacing: -.022em; }
 .ways .buttons { margin-top: auto; padding-top: 24px; }
+.ways .state + p + .ticks { margin-bottom: 24px; }
+.interest { width: 100%; margin-top: auto; }
+.interest label { font-weight: 600; }
+.join { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.join input { flex: 1 1 220px; min-width: 0; min-height: 48px; padding: 0 20px; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--bg); }
+.join input[aria-invalid="true"] { border-color: var(--fg); box-shadow: 0 0 0 4px var(--pink); }
+.interest .hint { margin-top: 12px; }
+.interest .link { padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
+.interest .answer { min-height: 1.55em; margin-top: 8px; font-weight: 600; }
+.trap { position: absolute; left: -9999px; }
+#hosted > .card:has(.interest) { margin-bottom: 16px; }
+/* These need the script. Keep their place until it runs, so nothing moves. */
+.pager[hidden], .demo-actions[hidden] { display: flex !important; visibility: hidden; }
 .state { padding: 3px 12px; border-radius: 999px; background: var(--surface-2); font-size: 15px; font-weight: 600; }
 .state.open { background: #c3ee62; color: #172500; }
 .ticks { display: grid; gap: 8px; }

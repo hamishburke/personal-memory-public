@@ -1,4 +1,10 @@
-import { type App, Stack } from 'aws-cdk-lib';
+import { join } from 'node:path';
+import { type App, CfnOutput, Duration, RemovalPolicy, Stack } from 'aws-cdk-lib';
+import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
+import { FunctionUrlOrigin } from 'aws-cdk-lib/aws-cloudfront-origins';
+import * as dynamodb from 'aws-cdk-lib/aws-dynamodb';
+import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as logs from 'aws-cdk-lib/aws-logs';
 import { CloudFrontCertificateStack, HOME_REGION, StaticSite } from 'hosting-infra';
 
 /**
@@ -33,10 +39,10 @@ export function defineStacks(app: App, account: string, domain: string | null = 
   const stack = new Stack(app, 'PersonalMemoryWebsite', {
     env: { account, region: HOME_REGION },
     crossRegionReferences: true,
-    description: 'Personal Memory public website: S3 + CloudFront. Holds no personal data.',
+    description: 'Personal Memory public website: S3 + CloudFront, and the list of people who asked about hosted accounts.',
   });
 
-  new StaticSite(stack, 'Site', {
+  const site = new StaticSite(stack, 'Site', {
     siteName: 'personal-memory-site',
     routing: 'file',
     redirects: {
@@ -54,5 +60,39 @@ export function defineStacks(app: App, account: string, domain: string | null = 
     tags: { client: 'Hamish', project: 'personal-memory-site' },
   });
 
+  addInterestList(stack, site.distribution);
   return { stack, cert };
+}
+
+/** Where people ask to hear about hosted accounts: POST /interest, on the site's own address. */
+function addInterestList(stack: Stack, distribution: cloudfront.Distribution) {
+  const table = new dynamodb.Table(stack, 'Interest', {
+    partitionKey: { name: 'id', type: dynamodb.AttributeType.STRING },
+    billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+    timeToLiveAttribute: 'expires',
+    removalPolicy: RemovalPolicy.RETAIN,
+  });
+  const fn = new lambda.Function(stack, 'InterestFunction', {
+    runtime: lambda.Runtime.NODEJS_24_X,
+    architecture: lambda.Architecture.ARM_64,
+    handler: 'index.handler',
+    code: lambda.Code.fromAsset(join(__dirname, '../interest')),
+    environment: { TABLE: table.tableName },
+    timeout: Duration.seconds(5),
+    memorySize: 256,
+    reservedConcurrentExecutions: 5,
+    logGroup: new logs.LogGroup(stack, 'InterestLogs', { retention: logs.RetentionDays.ONE_MONTH, removalPolicy: RemovalPolicy.DESTROY }),
+  });
+  // It adds and removes addresses. It can't read them back.
+  table.grant(fn, 'dynamodb:PutItem', 'dynamodb:UpdateItem', 'dynamodb:DeleteItem');
+  // Only this distribution can call the function, with a signature CloudFront adds.
+  const url = fn.addFunctionUrl({ authType: lambda.FunctionUrlAuthType.AWS_IAM });
+  distribution.addBehavior('/interest', FunctionUrlOrigin.withOriginAccessControl(url), {
+    allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
+    cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
+    originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+    responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
+    viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.HTTPS_ONLY,
+  });
+  new CfnOutput(stack, 'InterestTable', { value: table.tableName });
 }

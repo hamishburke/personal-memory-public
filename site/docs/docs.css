@@ -77,9 +77,9 @@
 @media (max-width: 900px) {
   .doc-layout, .doc-index { grid-template-columns: minmax(0, 1fr); }
   .doc-nav { position: static; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; max-height: none; }
-  .guide-toggle:not([hidden]) { display: flex; min-height: 44px; }
+  .guide-toggle { display: flex; min-height: 44px; }
   .guide-toggle[aria-expanded="true"] .icon { transform: rotate(180deg); }
-  .guide-toggle:not([hidden])[aria-expanded="false"] + #guide-list { display: none; }
+  .guide-toggle[aria-expanded="false"] + #guide-list { display: none; }
   #guide-list { width: 100%; }
 }
 @media (max-width: 540px) { .doc { font-size: 16.5px; } }

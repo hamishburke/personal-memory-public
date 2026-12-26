@@ -5,7 +5,6 @@ function disclosure(button) {
   const target = targetOf(button);
   const setOpen = (open) => button.setAttribute('aria-expanded', String(open));
   const isOpen = () => button.getAttribute('aria-expanded') === 'true';
-  button.hidden = false;
   button.addEventListener('click', () => setOpen(!isOpen()));
   document.addEventListener('click', (event) => {
     if (!button.contains(event.target) && (!target.contains(event.target) || event.target.closest('a'))) setOpen(false);
@@ -113,6 +112,7 @@ function enableDemo(demo) {
   function decide(accepted, correction) {
     const row = rows[current];
     if (row.dataset.decision) return;
+    countOnce('demo');
     row.dataset.decision = correction ? 'Edited and approved' : accepted ? 'Approved' : 'Rejected';
     if (accepted) {
       const item = document.createElement('li');
@@ -141,9 +141,8 @@ function enableDemo(demo) {
     show(0).focus();
     status.textContent = 'Example reset. ' + byId('waiting').textContent + '.';
   });
-  demo.querySelector('.pager').hidden = false;
-  demo.querySelector('.demo-actions').hidden = false;
   show(0);
+  byId('suggestions').dataset.ready = '';
   return (target) => {
     const index = rows.indexOf(target.closest('article'));
     if (index !== -1) show(index);
@@ -161,7 +160,6 @@ function copyControl(button) {
     clearTimeout(timeout);
     label.textContent = initial;
   };
-  button.hidden = false;
   button.addEventListener('click', async () => {
     restore();
     const request = version;
@@ -277,6 +275,7 @@ for (const table of document.querySelectorAll('.doc .scroll table')) {
 
 // Plays while it's on screen. The controls always work, and it never starts by itself for anyone who prefers less motion.
 const reel = document.querySelector('.reel');
+reel?.addEventListener('playing', () => countOnce('film'));
 if (reel && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   let ours = false;
   new IntersectionObserver(([entry]) => {
@@ -284,6 +283,48 @@ if (reel && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     else if (entry.isIntersecting && ours) reel.play().catch(() => {});
     else if (!entry.isIntersecting) { ours = !reel.paused; reel.pause(); }
   }, { threshold: .4 }).observe(reel);
+}
+
+// Asks to hear about hosted accounts. CloudFront signs the request for the function, which needs a hash of the body.
+for (const form of document.querySelectorAll('[data-interest]')) {
+  const input = form.querySelector('[name="email"]');
+  const answer = form.querySelector('.answer');
+  async function send(remove) {
+    input.removeAttribute('aria-invalid');
+    if (!input.value.trim() || !input.checkValidity()) {
+      input.setAttribute('aria-invalid', 'true');
+      answer.textContent = 'Enter your email address first.';
+      return input.focus();
+    }
+    const buttons = form.querySelectorAll('button');
+    for (const button of buttons) button.disabled = true;
+    answer.textContent = 'Sending…';
+    try {
+      const body = JSON.stringify({ email: input.value, website: form.querySelector('[name="website"]').value, ...(remove ? { remove } : {}) });
+      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
+      const response = await fetch('/interest', {
+        method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', body,
+        headers: { 'content-type': 'application/json', 'x-amz-content-sha256': [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('') },
+      });
+      const result = await response.json();
+      if (!response.ok) throw Error(result.error);
+      input.value = '';
+      answer.textContent = remove ? 'If that address was on the list, it’s gone.' : 'Thanks. You’ll hear when it opens.';
+      if (!remove) countOnce('interest');
+    } catch (error) {
+      answer.textContent = error instanceof SyntaxError || error instanceof TypeError || !error.message ? 'That didn’t work. Try again in a minute.' : error.message;
+    }
+    for (const button of buttons) button.disabled = false;
+  }
+  form.addEventListener('submit', (event) => { event.preventDefault(); send(false); });
+  form.querySelector('[data-remove]').addEventListener('click', () => send(true));
+}
+
+const counted = new Set();
+function countOnce(action) {
+  if (counted.has(action)) return;
+  counted.add(action);
+  countAction(action);
 }
 
 // Fixed event names only. Omit cookies, the page URL and any clipboard content.

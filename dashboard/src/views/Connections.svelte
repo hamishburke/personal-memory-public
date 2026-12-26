@@ -5,6 +5,9 @@
   import { age, late, localStamp, lastSeen } from '../lib/operations';
   import type { Summary } from '../lib/types';
   import { appName, sourceName } from '../../../src/core/words';
+  import { recall, remember } from '../lib/shape';
+  import Bones from '../components/Bones.svelte';
+  import Hold from '../components/Hold.svelte';
   import Dot from '../components/Dot.svelte';
   import Icon from '../components/Icon.svelte';
   import Table from '../components/Table.svelte';
@@ -13,10 +16,14 @@
   // With Google sign-in, Claude and ChatGPT use the hosted address. Every other app uses the key address.
   const keyAddress = $derived(summary?.outputs.HostedMcpUrl ? summary?.outputs.McpUrl : undefined);
   const keys = $derived((summary?.tokens ?? []).filter(t => t.scope !== 'owner'));
+  const loading = $derived(!app.revision);
+  const finding = $derived(!app.sources && (!app.settled || app.checking));
+  $effect(() => { if (summary) remember('keys', keys.length); if (app.sources) remember('sources', app.sources.results.length); });
   const copy = (value: string, label: string) => copyText(value, label).then(message => app.notice = message);
   const ADD = 'Use the add-source skill in my Personal Memory repo (.claude/skills/add-source/SKILL.md). Ask me what I want to keep, and show me a dry run before you save or deploy anything.';
 </script>
 <div class="sectionhead"><h2>Connect an app</h2></div>
+<Hold name="connect" {loading}>{#snippet shape()}<div class="inputs"><Bones kind="card" rows={4} /><Bones kind="card" rows={4} /></div>{/snippet}
 {#if address}
   <div class="inputs">
     <section class="card reach">
@@ -34,6 +41,8 @@
       </section>
     {/if}
   </div>
+{:else}<p class="card">Address unavailable. Check your AWS sign-in and refresh.</p>{/if}
+</Hold>
   <p class="muted">Every app can suggest facts. None can approve them.</p>
   <div class="sectionhead"><h2>Tell it how to use your memory</h2></div>
   <div class="card rows prompts">
@@ -42,12 +51,12 @@
     <div><span><strong>Import prompt</strong><p>Asks an app for everything it knows about you, including sensitive history. Check its preview first, because even rejected suggestions stay in the history.</p></span>
       <button onclick={() => copy(importPrompt, 'Import prompt')}>Copy import prompt</button></div>
   </div>
-{:else}<p class="card">{app.busy ? 'Loading…' : 'Address unavailable. Check your AWS sign-in and refresh.'}</p>{/if}
 <div class="sectionhead"><h2>Sources</h2>
-  {#if app.sources && !app.checking}<span class="muted small">Checked {age(app.now - app.sources.checked).toLowerCase()}. <button class="textlink" onclick={checkSources}>Check again</button> or <button class="textlink" onclick={() => copy(app.sources?.report ?? '', 'Report')}>copy the report</button></span>{/if}
+  {#if finding}<span class="muted small" aria-hidden="true"><span class="bone">Checked just now. Check again or copy the report</span></span>
+  {:else if app.sources}<span class="muted small">Checked {age(app.now - app.sources.checked).toLowerCase()}. <button class="textlink" disabled={app.checking} onclick={checkSources}>Check again</button> or <button class="textlink" onclick={() => copy(app.sources?.report ?? '', 'Report')}>copy the report</button></span>{/if}
 </div>
-{#if app.checking}<p class="skeleton" role="status">Checking what’s arrived…</p>
-{:else if !app.sources?.results.length}<p>Couldn’t check your sources. On this machine, sign in with <code>aws login</code>.</p><button onclick={checkSources}>Try again</button>
+<Hold name="sourcetable" loading={finding}>{#snippet shape()}<Table headers={['Source','Last arrived','Expected within']} optional={[2]} loading rows={recall('sources', 3) || 1}>{''}</Table>{/snippet}
+{#if !app.sources?.results.length}<p>Couldn’t check your sources. On this machine, sign in with <code>aws login</code>.</p><button onclick={checkSources}>Try again</button>
 {:else}
   <Table headers={['Source','Last arrived','Expected within']} optional={[2]}>
     {#each app.sources.results as row (row.name)}
@@ -60,13 +69,15 @@
     {/each}
   </Table>
 {/if}
+</Hold>
 <div class="card" style="margin-top:12px">
   <div class="named"><span class="dot"><Icon name="plug" /></span><span><strong>Want something that isn’t here?</strong><br /><span class="muted">Paste this prompt to your coding assistant. A skill in the code shows it how to build, test and deploy the source.</span></span></div>
   <div class="controls"><button class="primary" onclick={() => copy(ADD, 'Prompt')}>Copy prompt</button></div>
 </div>
 <h2>Keys</h2>
+<Hold name="keys" {loading}>{#snippet shape()}<Table headers={['Name','What it can do']} loading rows={recall('keys', 3) || 1}>{''}</Table>{/snippet}
 <Table headers={['Name','What it can do']} empty={keys.length ? '' : summary ? 'No keys returned.' : 'Keys unavailable.'}>
   {#each keys as key}
     <tr><td><span class="named"><Dot name={appName(key.label)} small />{appName(key.label)}</span></td><td class="muted">{key.scope === 'mcp' ? 'Read facts, and suggest new ones' : key.scope === 'ingest' ? 'Send records in' : key.scope}</td></tr>
   {/each}
-</Table>
+</Table></Hold>
