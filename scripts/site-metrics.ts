@@ -29,7 +29,7 @@ function source(referrer: string) {
 }
 
 export function day() {
-  return { visits: new Map<string, number>(), loaded: new Set<string>(), from: new Map<string, Set<string>>(), phones: new Set<string>(), places: new Map<string, Set<string>>(), film: 0, demo: 0, interest: 0, requests: 0, views: 0, home: 0, docs: 0, setupViews: 0, search: 0, ai: 0, setup: 0, copy: 0, github: 0,
+  return { visits: new Map<string, number>(), seen: new Map<string, Set<string>>(), download: 0, loaded: new Set<string>(), from: new Map<string, Set<string>>(), phones: new Set<string>(), places: new Map<string, Set<string>>(), film: 0, demo: 0, interest: 0, requests: 0, views: 0, home: 0, docs: 0, setupViews: 0, search: 0, ai: 0, setup: 0, copy: 0, github: 0,
     aiBots: 0, searchBots: 0, referrals: new Map<string, number>(), pages: new Map<string, PageCounts>() };
 }
 export type Day = ReturnType<typeof day>;
@@ -84,6 +84,7 @@ export function ingest(days: Days, log: string, ignore: ReadonlySet<string> = ne
       else if (browser) {
         d.views++;
         const who = person(get('c-ip'), ua), place = PLACES[get('x-edge-location').slice(0, 3)] ?? 'Somewhere else';
+        d.seen.set(who, (d.seen.get(who) ?? new Set()).add(home ? '/' : path.replace(/\.html$/, '')));
         d.visits.set(who, (d.visits.get(who) ?? 0) + 1);
         if (/Mobi|Android|iPhone/i.test(ua)) d.phones.add(who);
         d.places.set(place, (d.places.get(place) ?? new Set()).add(who));
@@ -110,7 +111,7 @@ export function ingest(days: Days, log: string, ignore: ReadonlySet<string> = ne
       d.loaded.add(person(get('c-ip'), ua));
     } else if (path === '/action.txt' && browser) {
       const event = new URLSearchParams(get('cs-uri-query')).get('event');
-      if (event === 'setup' || event === 'copy' || event === 'github' || event === 'film' || event === 'demo' || event === 'interest') d[event]++;
+      if (event === 'setup' || event === 'copy' || event === 'github' || event === 'film' || event === 'demo' || event === 'interest' || event === 'download') d[event]++;
     }
   }
 }
@@ -148,16 +149,21 @@ export function report(days: Days, visibility = '', exportsOnly = false, { githu
   const ranked = [...pages].map(path => ({ path, views: total(current, d => d.pages.get(path)?.views ?? 0) }))
     .sort((a, b) => b.views - a.views || a.path.localeCompare(b.path));
   const labels = { views: 'Page requests, with hidden bots', home: 'Homepage requests', docs: 'Guide requests', setupViews: 'Setup page requests', search: 'Search referrals', ai: 'AI referrals',
-    film: 'Film played', demo: 'Example tried', setup: 'Set up clicks', copy: 'Prompt copies', github: 'GitHub clicks', interest: 'Asked about hosted accounts',
+    film: 'Film played', demo: 'Example tried', setup: 'Set up clicks', copy: 'Prompt copies', github: 'GitHub clicks', download: 'Desktop bundle downloads', interest: 'Asked about hosted accounts',
     searchBots: 'Search crawler requests', aiBots: 'AI crawler / fetch requests' } as const;
   const metrics = Object.keys(labels) as (keyof typeof labels)[];
   const missing = dates.filter(date => !days.get(date)!.requests).length;
   const visitors = distinct(current, d => d.visits.keys()), before = distinct(previous, d => d.visits.keys());
   const peak = Math.max(1, ...dates.map(date => peopleOn(days.get(date)!)));
+  const seen = new Map<string, Set<string>>();
+  for (const date of current) for (const [who, paths] of days.get(date)!.seen) if (real.has(who)) seen.set(who, new Set([...seen.get(who) ?? [], ...paths]));
+  const looked = (test: (paths: Set<string>) => boolean) => [...seen.values()].filter(test).length;
+  const further = looked(paths => paths.size > 1);
   const steps: [string, number, string][] = [
-    ['Visited', visitors, 'people'], ['Played the film', total(current, d => d.film), 'times'], ['Tried the example', total(current, d => d.demo), 'times'],
+    ['Visited', visitors, 'people'], ['Looked at a second page', further, 'people'],
+    ['Opened a setup guide', looked(paths => ['/setup', '/docs/set-up', '/docs/try-it-locally'].some(path => paths.has(path))), 'people'], ['Played the film', total(current, d => d.film), 'times'], ['Tried the example', total(current, d => d.demo), 'times'],
     ['Clicked Set up', total(current, d => d.setup), 'times'], ['Copied the setup prompt', total(current, d => d.copy), 'times'],
-    ['Went to GitHub', total(current, d => d.github), 'times'], ['Asked about hosted', total(current, d => d.interest), 'times'],
+    ['Went to GitHub', total(current, d => d.github), 'times'], ['Downloaded the desktop bundle', total(current, d => d.download), 'times'], ['Asked about hosted', total(current, d => d.interest), 'times'],
   ];
   const most = Math.max(1, ...steps.map(([, value]) => value));
   const bars = (rows: [string, number][]) => {
@@ -192,7 +198,7 @@ th,td{padding:10px 16px;border-bottom:1px solid var(--line);text-align:right;fon
 </style>`;
   if (exportsOnly) return `${header}<header><div><h1>Search visibility</h1><p>${range(previous)}, then ${range(current)}</p></div></header><main>${visibility}</main></html>`;
   return `${header}<header><div><h1>About ${n(visitors)} ${visitors === 1 ? 'person' : 'people'} visited</h1>
-<p><strong>${range(current)}</strong>. ${n(total(current, realViews))} page views, ${phone}% of people on a phone.${covered ? ` The ${current.length} days before had ${n(before)} ${before === 1 ? 'person' : 'people'}.` : ''}</p>
+<p><strong>${range(current)}</strong>. ${n(further)} looked at a second page. ${n(total(current, realViews))} page views, ${phone}% of people on a phone.${covered ? ` The ${current.length} days before had ${n(before)} ${before === 1 ? 'person' : 'people'}.` : ''}</p>
 <figure>${dates.map(date => {
     const d = days.get(date)!;
     return `<i class="${current.includes(date) ? 'now' : ''}" title="${shortDate(date)}: ${d.requests ? peopleOn(d) + ' people, ' + realViews(d) + ' views' : 'no logs'}" style="height:${100 * peopleOn(d) / peak}%"></i>`;
@@ -201,7 +207,7 @@ ${missing ? `<p class="warn">${missing} days have no logged requests, so totals 
 <p>Another ${n(bots)} ${bots === 1 ? 'visitor' : 'visitors'} called themselves browsers but never loaded the whole page. They’re almost certainly bots, so they aren’t counted as people. Your own visits are counted unless you list your address in <code>.data/my-addresses.txt</code>.</p>
 <h2>How far people get</h2>
 <div class="card">${bars(steps.map(([label, value]) => [label, value]))}</div>
-<p>Only the first line counts people. The rest count clicks from browsers that allow it, so they run low. The film starts by itself when someone scrolls to it.</p>
+<p>The first three lines count people. The rest count clicks from browsers that allow it, so they run low. The film starts by itself when someone scrolls to it.</p>
 <h2>Interested in a hosted account</h2>
 <div class="card"><h3>${people ? `${n(people.length)} on the list` : 'Couldn’t read the list'}</h3><p>${people?.length ? `The newest asked on ${shortDate(people.at(-1)!.asked.slice(0, 10))}. ` : ''}See the addresses with <code>npm run site:interest</code>, or add <code>-- --csv</code> to save them.</p></div>
 <h2>Where people come from</h2>

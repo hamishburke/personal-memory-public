@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/docs/docs.css">
 <script src="/site.js" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Send Android health data with Health Connect","description":"Use the free Health Connect Webhook app to send steps, sleep, heart rate, body measurements and workouts from Samsung Health, Fitbit and other Android apps.","dateModified":"2026-12-21","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/health-connect.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Bring data in","mainEntityOfPage":"https://memory.hamishburke.com/docs/health-connect.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Send Android health data with Health Connect","description":"Use the free Health Connect Webhook app to send steps, sleep, heart rate, body measurements and workouts from Samsung Health, Fitbit and other Android apps.","dateModified":"2026-12-27","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/health-connect.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Bring data in","mainEntityOfPage":"https://memory.hamishburke.com/docs/health-connect.html"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Send Android health data with Health Connect","item":"https://memory.hamishburke.com/docs/health-connect.html"}]}</script>
 </head>
 <body>
@@ -85,6 +85,7 @@
 </nav>
 <main id="main" tabindex="-1" class="doc">
   <article>
+<p class="aside">Personal Memory is a free, open-source store that you run yourself. It lets AI apps such as Claude read daily summaries of your health data. This guide sends it your Android health data, and needs a store that’s already running. New here? <a href="/docs/try-it-locally.html">Try it on your computer</a> or <a href="/setup.html">see what setup involves</a>.</p>
 <p>On Android, Health Connect gathers data from Samsung Health, Fitbit, Google Fit and many other health apps. <a href="https://github.com/mcnaveen/health-connect-webhook">Health Connect Webhook</a>, a free and open-source app, reads it and posts it to your store, so this one route covers all of them.</p>
 <p>To see what your assistant will receive, <a href="/docs/health-data-mcp.html#sample">run a sample query with synthetic Health Connect data</a>.</p>
 
@@ -121,7 +122,7 @@ npm run deploy</code></pre></li>
 <h2 id="tested">What’s been tested</h2>
 <p>The route reads the app’s documented format, and the tests cover a sample sync from raw data to what apps read. It hasn’t been tried with a real phone yet, so check the dry-run reply carefully the first time.</p>
   </article>
-  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
+  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-27">27 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
   <a class="next-guide" href="/docs/readings-and-workouts.html"><span>Next guide<strong>Send readings and workouts from anything</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
 <nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#steps">Set it up</a></li>

@@ -100,7 +100,7 @@ test('counts people whose browser loaded the page, not bots posing as browsers, 
   ].map(line => line.replaceAll(' ', '\t'))].join('\n'), new Set(['192.0.2.4']));
   const html = report(days, '', false, { people: [{ email: 'someone@example.com', asked: '2026-01-02T00:00:00.000Z' }] });
   expect(html).toContain('About 2 people visited');
-  expect(html).toContain('3 page views, 50% of people on a phone');
+  expect(html).toContain('1 looked at a second page. 3 page views, 50% of people on a phone');
   expect(html).toContain('Another 1 visitor called themselves browsers');
   expect(html).toContain('New Zealand');
   expect(html).not.toContain('Singapore');
