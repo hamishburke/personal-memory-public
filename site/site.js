@@ -336,5 +336,5 @@ function countAction(action) {
 }
 
 for (const link of document.querySelectorAll('a[href="/setup.html"], a[href^="https://github.com/"]')) {
-  link.addEventListener('click', () => countAction(link.pathname === "/setup.html" ? 'setup' : 'github'));
+  link.addEventListener('click', () => countAction(link.pathname === '/setup.html' ? 'setup' : link.pathname.includes('/releases/') ? 'download' : 'github'));
 }

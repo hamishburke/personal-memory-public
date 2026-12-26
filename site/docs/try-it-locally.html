@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Run a local MCP memory server with Node.js and Claude Code</title>
-<meta name="description" content="Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.">
+<meta name="description" content="Add Personal Memory to a desktop app with one download, or run it from source with Node.js. Your records live in a folder on your computer. No AWS account needed.">
 <meta name="theme-color" content="#143b31">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Personal Memory">
 <meta property="og:title" content="Run a local MCP memory server with Node.js and Claude Code">
-<meta property="og:description" content="Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.">
+<meta property="og:description" content="Add Personal Memory to a desktop app with one download, or run it from source with Node.js. Your records live in a folder on your computer. No AWS account needed.">
 <meta property="og:image" content="https://memory.hamishburke.com/social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/docs/docs.css">
 <script src="/site.js" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Try it on your own computer","description":"Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.","dateModified":"2026-12-21","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/try-it-locally.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Get started","mainEntityOfPage":"https://memory.hamishburke.com/docs/try-it-locally.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Try it on your own computer","description":"Add Personal Memory to a desktop app with one download, or run it from source with Node.js. Your records live in a folder on your computer. No AWS account needed.","dateModified":"2026-12-27","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/try-it-locally.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Get started","mainEntityOfPage":"https://memory.hamishburke.com/docs/try-it-locally.html"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Try it on your own computer","item":"https://memory.hamishburke.com/docs/try-it-locally.html"}]}</script>
 </head>
 <body>
@@ -43,7 +43,7 @@
 <div class="hero"><div class="inner">
     <p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> Get started</p>
     <h1>Try it on your own computer</h1>
-    <p class="lede">Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.</p>
+    <p class="lede">Add Personal Memory to a desktop app with one download, or run it from source with Node.js. Your records live in a folder on your computer. No AWS account needed.</p>
 </div></div>
 <div class="wrap doc-layout">
 <nav class="doc-nav" aria-label="Guides">
@@ -85,13 +85,23 @@
 </nav>
 <main id="main" tabindex="-1" class="doc">
   <article>
-<p>Try the tools against a folder on your computer with made-up records. You can do this without AWS. Use a fresh checkout to keep test keys separate from any you plan to <a href="/docs/set-up.html">deploy</a>.</p>
+<p>Start with made-up records. They’re stored in a folder on your computer, but an app can send what it reads to its provider.</p>
+<h2 id="desktop">Quickest: add it to a desktop app</h2>
+<p>If your app opens MCPB bundles, as Claude Desktop does, you can connect it without a terminal.</p>
+<ol>
+  <li><a href="https://github.com/hamishburke/personal-memory-public/releases/download/mcp-v0.1.0/personal-memory-0.1.0.mcpb">Download the desktop bundle</a> and open it in your app.</li>
+  <li>Choose a new, empty folder for its records.</li>
+  <li>Say “Suggest remembering that I prefer aisle seats”. The suggestion waits for you, and no app can use it yet.</li>
+</ol>
+<p>This is a preview. The bundle isn’t signed, and we’ve tested its tools but not its installation in each app. Its <a href="https://github.com/hamishburke/personal-memory-public/releases/tag/mcp-v0.1.0">release page</a> has the checksum. To approve a suggestion you still need the source and <a href="#owner">one command</a>, pointed at the folder you chose.</p>
+
+<h2 id="demo">See a correction, start to finish</h2>
 <p>To see what happens when an assistant gets a preference wrong, run the short demo below. It uses two MCP clients, a scripted owner and a disposable folder. You don’t need an AI subscription or an AWS account.</p>
 
 <p>The local server finds facts by keyword. To compare it with <a href="/docs/hybrid-search.html">AWS hybrid search</a> without deploying anything, run the <a href="/docs/recall-benchmark.html#repeat">offline benchmark</a> in a source checkout.</p>
 
 <h2 id="install">1. Install and check</h2>
-<p>You need Node 22 or newer.</p>
+<p>You need Node 22 or newer. Use a fresh checkout to keep test keys separate from any you plan to <a href="/docs/set-up.html">deploy</a>.</p>
 <pre><code>git clone https://github.com/hamishburke/personal-memory-public
 cd personal-memory-public
 npm ci
@@ -126,10 +136,12 @@ npm run pm -- tokens new local-source --scope ingest --save</code></pre>
 npm run pm -- facts approve &lt;id&gt;</code></pre>
 <p>The local server can return individual health readings. The default cloud setup groups readings by day or night and can return individual workouts. An app can send the information it reads to its provider, even when the store is local.</p>
   </article>
-  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
+  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-27">27 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
   <a class="next-guide" href="/docs/keys.html"><span>Next guide<strong>Keys: create, replace and revoke</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
-<nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#install">1. Install and check</a></li>
+<nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#desktop">Quickest: add it to a desktop app</a></li>
+<li><a href="#demo">See a correction, start to finish</a></li>
+<li><a href="#install">1. Install and check</a></li>
 <li><a href="#keys">2. Create keys</a></li>
 <li><a href="#start">3. Start the server</a></li>
 <li><a href="#connect">4. Connect Claude Code</a></li>

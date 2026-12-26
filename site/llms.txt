@@ -13,7 +13,7 @@
 - [What is an MCP memory server?](https://memory.hamishburke.com/docs/mcp-memory-server.html): Follow a single preference from a chat to storage and back. Learn how MCP tools differ from built-in memory, a transcript archive and a notes search.
 - [What can an AI app read from self-hosted memory?](https://memory.hamishburke.com/docs/ai-memory-privacy.html): Your AWS account holds the records. Connected apps can send retrieved information to their providers. Only facts go through the approval queue.
 - [Set up Personal Memory in your AWS account](https://memory.hamishburke.com/docs/set-up.html): Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.
-- [Try it on your own computer](https://memory.hamishburke.com/docs/try-it-locally.html): Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.
+- [Try it on your own computer](https://memory.hamishburke.com/docs/try-it-locally.html): Add Personal Memory to a desktop app with one download, or run it from source with Node.js. Your records live in a folder on your computer. No AWS account needed.
 - [Keys: create, replace and revoke](https://memory.hamishburke.com/docs/keys.html): Create separate keys for apps, sources and owner review. Learn what each key allows and how to replace or revoke one without interrupting other connections.
 
 ## Connect your apps

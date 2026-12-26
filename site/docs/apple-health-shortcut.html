@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Send Apple Health data to Personal Memory with a free Shortcut</title>
+<title>Connect Apple Health to Claude with a free iPhone Shortcut</title>
 <meta name="description" content="Build an iPhone Shortcut that reads Apple Health (steps, sleep, heart rate, weight and more) and posts it to your store every morning.">
 <meta name="theme-color" content="#143b31">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Personal Memory">
-<meta property="og:title" content="Send Apple Health data to Personal Memory with a free Shortcut">
+<meta property="og:title" content="Connect Apple Health to Claude with a free iPhone Shortcut">
 <meta property="og:description" content="Build an iPhone Shortcut that reads Apple Health (steps, sleep, heart rate, weight and more) and posts it to your store every morning.">
 <meta property="og:image" content="https://memory.hamishburke.com/social.png">
 <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/docs/docs.css">
 <script src="/site.js" defer></script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Send Apple Health data with a free Shortcut","description":"Build an iPhone Shortcut that reads Apple Health (steps, sleep, heart rate, weight and more) and posts it to your store every morning.","dateModified":"2026-12-21","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/apple-health-shortcut.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Bring data in","mainEntityOfPage":"https://memory.hamishburke.com/docs/apple-health-shortcut.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Send Apple Health data with a free Shortcut","description":"Build an iPhone Shortcut that reads Apple Health (steps, sleep, heart rate, weight and more) and posts it to your store every morning.","dateModified":"2026-12-27","inLanguage":"en-GB","author":{"@type":"Person","name":"Hamish Burke","url":"https://github.com/hamishburke"},"isPartOf":{"@type":"WebSite","@id":"https://memory.hamishburke.com/#site","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"about":{"@id":"https://memory.hamishburke.com/#software","@type":"SoftwareSourceCode","name":"Personal Memory","url":"https://memory.hamishburke.com/"},"url":"https://memory.hamishburke.com/docs/apple-health-shortcut.html","image":"https://memory.hamishburke.com/social.png","articleSection":"Bring data in","mainEntityOfPage":"https://memory.hamishburke.com/docs/apple-health-shortcut.html"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Personal Memory","item":"https://memory.hamishburke.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://memory.hamishburke.com/docs/index.html"},{"@type":"ListItem","position":3,"name":"Send Apple Health data with a free Shortcut","item":"https://memory.hamishburke.com/docs/apple-health-shortcut.html"}]}</script>
 </head>
 <body>
@@ -85,6 +85,7 @@
 </nav>
 <main id="main" tabindex="-1" class="doc">
   <article>
+<p class="aside">Personal Memory is a free, open-source store that you run yourself. It lets AI apps such as Claude read daily summaries of your health data. This guide sends it your Apple Health data, and needs a store that’s already running. New here? <a href="/docs/try-it-locally.html">Try it on your computer</a> or <a href="/setup.html">see what setup involves</a>.</p>
 <p>A Shortcut on your iPhone reads Apple Health samples and posts them to your store, and a daily automation runs it. It costs nothing and needs no other app. Use <strong>dry run</strong> while you build it: with <code>?dryRun=1</code> on the address, the store keeps nothing and replies with what it understood.</p>
 <p>Once you have a few days of readings, <a href="/docs/health-data-mcp.html#prompt">check steps and sleep from a connected assistant</a>.</p>
 
@@ -160,7 +161,7 @@
 <h2 id="tested">What’s been tested</h2>
 <p>The route is tested and live, and real steps and sleep from the Shortcut match the Health app (steps exactly, sleep within two minutes). The upload route is tested, but not yet from a real iPhone Shortcut. Every push is stored raw first, so a better interpreter can read it again later with <code>pm series rebuild</code>.</p>
   </article>
-  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-21">21 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
+  <p class="doc-meta">By <a href="https://github.com/hamishburke">Hamish Burke</a> · Checked against the code on <time datetime="2026-12-27">27 December 2026</time>. <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a></p>
   <a class="next-guide" href="/docs/health-auto-export.html"><span>Next guide<strong>Send Apple Health data with Health Auto Export</strong></span> <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
 </main>
 <nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul><li><a href="#before">What you need</a></li>
