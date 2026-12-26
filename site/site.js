@@ -51,7 +51,20 @@ function enableDemo(demo) {
   const editor = byId('correction');
   const wording = byId('wording');
   const edit = byId('edit-fact');
+  const added = [];
   let current = 0;
+
+  // The suggestion becomes a dot in its topic, in the colour of the app that made it.
+  function keep({ topic, from }) {
+    const column = document.querySelector(`.field [data-topic="${topic}"]`);
+    const stack = column.querySelector('svg');
+    const place = stack.childElementCount;
+    const dot = document.createElementNS(stack.namespaceURI, 'circle');
+    for (const [name, value] of Object.entries({ class: from + ' new', cx: place % 5 * 10 + 5, cy: 45 - Math.floor(place / 5) * 10, r: 4 })) dot.setAttribute(name, value);
+    stack.append(dot);
+    added.push(dot);
+    column.querySelector('strong').textContent = place + 1;
+  }
 
   function show(index) {
     current = (index + rows.length) % rows.length;
@@ -68,7 +81,7 @@ function enableDemo(demo) {
     decision.textContent = row.dataset.decision ?? '';
     decision.classList.toggle('rejected', row.dataset.decision === 'Rejected');
     next.hidden = remaining === 0;
-    reset.disabled = remaining === rows.length;
+    reset.hidden = remaining === rows.length;
     return row.querySelector('.fact');
   }
 
@@ -107,6 +120,7 @@ function enableDemo(demo) {
       attribution.textContent = correction ? 'Edited by you' : 'From ' + row.querySelector('.byline strong').textContent;
       item.append(correction ?? row.querySelector('.fact').textContent, attribution);
       approved.append(item);
+      keep(row.dataset);
     }
     show(current);
     decision.focus({ preventScroll: true });
@@ -119,12 +133,16 @@ function enableDemo(demo) {
   reset.addEventListener('click', () => {
     for (const row of rows) delete row.dataset.decision;
     approved.replaceChildren(approved.firstElementChild);
+    for (const dot of added.splice(0)) {
+      const stack = dot.parentElement;
+      dot.remove();
+      stack.parentElement.querySelector('strong').textContent = stack.childElementCount;
+    }
     show(0).focus();
     status.textContent = 'Example reset. ' + byId('waiting').textContent + '.';
   });
   demo.querySelector('.pager').hidden = false;
   demo.querySelector('.demo-actions').hidden = false;
-  reset.hidden = false;
   show(0);
   return (target) => {
     const index = rows.indexOf(target.closest('article'));
@@ -192,57 +210,27 @@ for (const button of document.querySelectorAll('[data-copy]')) {
   }
 }
 
-function enableFile(nav) {
-  const links = [...nav.querySelectorAll('a')];
-  const file = nav.parentElement;
-  const panels = links.map((link) => byId(link.hash.slice(1)));
-  const controls = [...file.querySelectorAll('button[aria-pressed]')];
-
-  function openPage(target) {
-    const active = target?.closest('.paper') ?? panels[0];
-    for (const [index, panel] of panels.entries()) {
-      panel.hidden = panel !== active;
-      if (panel === active) links[index].setAttribute('aria-current', 'location');
-      else links[index].removeAttribute('aria-current');
-    }
-    if (!target || target === active) return;
-    controls.find((button) => targetOf(button).contains(target))?.click();
-    selectFact?.(target);
-    const detail = target.closest('details');
-    if (detail) detail.open = true;
-  }
-  function restorePage() {
-    const target = byId(location.hash.slice(1));
-    if (target && !file.contains(target)) {
-      if (!nav.querySelector('[aria-current]')) openPage();
-      return;
-    }
-    openPage(target);
-    if (target) (panels.includes(target) ? nav : target).scrollIntoView({ block: 'nearest' });
-  }
-  file.addEventListener('click', (event) => {
-    const link = event.target.closest('a[href^="#"]');
-    if (!link || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || event.defaultPrevented) return;
-    const target = byId(link.hash.slice(1));
-    if (!target) return;
-    event.preventDefault();
-    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-    openPage(target);
-    if (!nav.contains(link)) nav.querySelector('[aria-current]').focus({ preventScroll: true });
-    if (!panels.includes(target)) target.scrollIntoView();
-    else if (nav.getBoundingClientRect().top < 0 || matchMedia('(max-width: 800px)').matches) nav.scrollIntoView();
-  });
-  window.addEventListener('hashchange', restorePage);
-  restorePage();
+// A link can point inside something that's put away: another phone's guide, a later example or a closed question.
+function reveal() {
+  const target = byId(location.hash.slice(1));
+  if (!target) return;
+  const control = [...document.querySelectorAll('button[aria-pressed]')].find((button) => targetOf(button).contains(target));
+  control?.click();
+  selectFact?.(target);
+  const detail = target.closest('details');
+  if (detail) detail.open = true;
+  target.scrollIntoView();
 }
-const dividers = document.querySelector('.dividers');
-if (dividers) enableFile(dividers);
+if (byId('works')) {
+  window.addEventListener('hashchange', reveal);
+  reveal();
+}
 
 function filterDocs(input) {
   const normalise = (text) => text.trim().toLowerCase().replaceAll('’', "'");
   const groups = [...document.querySelectorAll('.doc-group')].map((group) => ({
     group,
-    category: document.querySelector(`.doc-nav a[href="#${group.querySelector('h2').id}"]`).parentElement,
+    category: document.querySelector(`.jump a[href="#${group.querySelector('h2').id}"]`).parentElement,
     guides: [...group.querySelectorAll('li')].map((li) => ({ li, text: normalise(group.querySelector('h2').textContent + ' ' + li.textContent) })),
   }));
   const empty = document.querySelector('.no-results');
@@ -285,6 +273,17 @@ for (const table of document.querySelectorAll('.doc .scroll table')) {
   }
   table.classList.add('reflow');
   table.parentElement.removeAttribute('tabindex');
+}
+
+// Plays while it's on screen. The controls always work, and it never starts by itself for anyone who prefers less motion.
+const reel = document.querySelector('.reel');
+if (reel && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let ours = false;
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && !reel.dataset.seen) { reel.dataset.seen = 'yes'; ours = true; reel.play().catch(() => {}); }
+    else if (entry.isIntersecting && ours) reel.play().catch(() => {});
+    else if (!entry.isIntersecting) { ours = !reel.paused; reel.pause(); }
+  }, { threshold: .4 }).observe(reel);
 }
 
 // Fixed event names only. Omit cookies, the page URL and any clipboard content.

@@ -2,7 +2,7 @@
   import { clientGuidance } from '../../../src/mcp/guidance';
   import { importPrompt } from '../../../src/mcp/import';
   import { app, checkSources, copyText } from '../lib/store.svelte';
-  import { age, late, localStamp, sinceHours } from '../lib/operations';
+  import { age, late, localStamp, lastSeen } from '../lib/operations';
   import type { Summary } from '../lib/types';
   import { appName, sourceName } from '../../../src/core/words';
   import Dot from '../components/Dot.svelte';
@@ -16,24 +16,33 @@
   const copy = (value: string, label: string) => copyText(value, label).then(message => app.notice = message);
   const ADD = 'Use the add-source skill in my Personal Memory repo (.claude/skills/add-source/SKILL.md). Ask me what I want to keep, and show me a dry run before you save or deploy anything.';
 </script>
-<h2>Apps</h2>
-<div class="card">
-  {#if address}
-    <p class="mono">{address}</p>
-    <p>{summary?.outputs.HostedMcpUrl ? 'Add this address to Claude, ChatGPT or an app on your computer that signs in to MCP servers, such as Claude Code, Codex or Cursor. They sign in with your Google account.' : 'Add this address to any app that supports MCP, with an app key. Claude and ChatGPT on the web need Google sign-in.'} The app can suggest facts, not approve them.</p>
-    <div class="controls">
+<div class="sectionhead"><h2>Connect an app</h2></div>
+{#if address}
+  <div class="inputs">
+    <section class="card reach">
+      <h3>{keyAddress || summary?.outputs.HostedMcpUrl ? 'Apps that sign in' : 'Apps with a key'}</h3>
+      <p class="muted">{summary?.outputs.HostedMcpUrl ? 'Claude, ChatGPT, Claude Code, Codex, Cursor. They sign in with your Google account.' : 'Any app that supports MCP, with an app key. Claude and ChatGPT on the web need Google sign-in.'}</p>
+      <p class="mono address">{address}</p>
       <button class="primary" onclick={() => copy(address!, 'Address')}>Copy address</button>
-      <button onclick={() => copy(clientGuidance, 'Personal instructions')}>Copy personal instructions</button>
-      <button onclick={() => copy(importPrompt, 'Import prompt')}>Copy import prompt</button>
-    </div>
+    </section>
     {#if keyAddress}
-      <p class="mono">{keyAddress}</p>
-      <p>Any other app that supports MCP uses this address with an app key of its own. Make one with <code>npm run pm -- tokens new &lt;app&gt; --scope mcp --save</code>, then deploy.</p>
-      <div class="controls"><button onclick={() => copy(keyAddress!, 'Address')}>Copy key address</button></div>
+      <section class="card reach">
+        <h3>Apps that use a key</h3>
+        <p class="muted">Anything else that supports MCP. Make it a key with <code>npm run pm -- tokens new &lt;app&gt; --scope mcp --save</code>, then deploy.</p>
+        <p class="mono address">{keyAddress}</p>
+        <button onclick={() => copy(keyAddress!, 'Address')}>Copy key address</button>
+      </section>
     {/if}
-    <p class="muted small">Paste the personal instructions into the app’s settings, so that it uses your facts without being asked. The import prompt asks an app for everything it knows about you. That includes sensitive history, so check its preview first. Even rejected suggestions stay in the history.</p>
-  {:else}<p>{app.busy ? 'Loading…' : 'Address unavailable. Check your AWS sign-in and refresh.'}</p>{/if}
-</div>
+  </div>
+  <p class="muted">Every app can suggest facts. None can approve them.</p>
+  <div class="sectionhead"><h2>Tell it how to use your memory</h2></div>
+  <div class="card rows prompts">
+    <div><span><strong>Personal instructions</strong><p>Paste into the app’s settings, so it uses your facts without being asked.</p></span>
+      <button onclick={() => copy(clientGuidance, 'Personal instructions')}>Copy personal instructions</button></div>
+    <div><span><strong>Import prompt</strong><p>Asks an app for everything it knows about you, including sensitive history. Check its preview first, because even rejected suggestions stay in the history.</p></span>
+      <button onclick={() => copy(importPrompt, 'Import prompt')}>Copy import prompt</button></div>
+  </div>
+{:else}<p class="card">{app.busy ? 'Loading…' : 'Address unavailable. Check your AWS sign-in and refresh.'}</p>{/if}
 <div class="sectionhead"><h2>Sources</h2>
   {#if app.sources && !app.checking}<span class="muted small">Checked {age(app.now - app.sources.checked).toLowerCase()}. <button class="textlink" onclick={checkSources}>Check again</button> or <button class="textlink" onclick={() => copy(app.sources?.report ?? '', 'Report')}>copy the report</button></span>{/if}
 </div>
@@ -44,8 +53,8 @@
     {#each app.sources.results as row (row.name)}
       {@const overdue = late(row, app.now)}
       <tr>
-        <td><span class="named"><Dot name={sourceName(row.name)} small /><span>{sourceName(row.name)}{#if overdue}<br /><span class="muted small">{row.hint}</span>{/if}</span></span></td>
-        <td><span class="date" class:warn={overdue}>{overdue ? 'Overdue, ' : ''}{sinceHours(row, app.now)}</span>{#if row.newestMs !== null}<br /><span class="muted small">{localStamp(row.newestMs)}</span>{/if}</td>
+        <td><span class="named"><Dot name={sourceName(row.name)} late={overdue} small /><span>{sourceName(row.name)}{#if overdue}<br /><span class="muted small">{row.hint}</span>{/if}</span></span></td>
+        <td><span class="date" class:warn={overdue}>{#if !overdue}<Icon name="check" /> {/if}{overdue ? 'Overdue, ' : ''}{lastSeen(row, app.now)}</span>{#if row.newestMs !== null}<br /><span class="muted small">{localStamp(row.newestMs)}</span>{/if}</td>
         <td class="muted optional">{row.maxAgeHours} hours</td>
       </tr>
     {/each}

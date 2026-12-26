@@ -1,23 +1,30 @@
 import * as api from './api';
+import { from } from '../../../src/core/words';
+import { appColours } from './colours';
+import { appActivity } from './operations';
+import type { Tab } from './routes';
 import type { Bucket, Fact, Summary } from './types';
 
-export const tabs = ['Overview', 'Lambdas', 'Storage & uploads', 'Facts & graph', 'Athena', 'Security', 'Connections'] as const;
 export const app = $state({
-  tab: 'Overview' as typeof tabs[number],
+  tab: 'Home' as Tab,
   summary: null as Summary | null,
   facts: [] as Fact[], bucket: null as Bucket | null,
   loadingBucket: false, busy: false, error: '', saving: false, factsError: '', notice: '',
-  filters: { state: 'active', category: '', search: '' },
-  expanded: '', prefix: '', lambdaState: '', errorsOnly: false,
+  filters: { state: 'active', category: '', from: '', search: '' },
+  expanded: '', lit: '', prefix: '', lambdaState: '', errorsOnly: false,
   sources: null as import('./operations').Sources | null,
   backup: null as import('./operations').Backup | null,
   checking: false, checkingBackup: false, lastRead: 0, now: Date.now(), revision: 0
 });
 
-export function showFacts(state = '', category = '', id = '') {
-  app.filters = { state, category, search: '' };
+const colours = $derived(appColours([...appActivity(app.summary?.tokens ?? [], app.facts).map(a => a.name), ...app.facts.map(f => from(f.assertedBy))]));
+/** An app's colour, the same everywhere it appears. */
+export const colourOf = (name: string) => colours.get(name);
+
+export function showFacts(state = '', category = '', id = '', from = '') {
+  app.filters = { state, category, from, search: '' };
   app.expanded = id;
-  app.tab = 'Facts & graph';
+  app.tab = 'Facts';
 }
 export async function refresh() {
   if (app.busy) return;

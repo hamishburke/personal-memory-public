@@ -11,6 +11,11 @@ const SITE = join(ROOT, 'site');
 /** Sidebar and index order. Every article names one of these. */
 export const GROUPS = ['Get started', 'Connect your apps', 'Bring data in', 'Look after your store', 'Compare and evaluate', 'About'] as const;
 
+const LOOK: Record<(typeof GROUPS)[number], [colour: string, icon: string]> = {
+  'Get started': ['', 'arrow'], 'Connect your apps': ['violet', 'terminal'], 'Bring data in': ['lime', 'heart'],
+  'Look after your store': ['teal', 'shield'], 'Compare and evaluate': ['yellow', 'search'], About: ['blue', 'person'],
+};
+
 export interface Article {
   slug: string;
   title: string;
@@ -104,14 +109,14 @@ export function renderArticle(a: Article, all: Article[]) {
   const sections = links.length > 1
     ? `<nav class="contents" aria-labelledby="on-page"><h2 id="on-page">On this page</h2><ul>${links.join('\n')}</ul></nav>` : '';
   return layout({ title: a.pageTitle ?? `${a.title} · Personal Memory`, description: a.description, path, article: true, jsonLd },
-    `<div class="wrap doc-layout">
-${directory(all, a)}
-<main id="main" tabindex="-1" class="doc">
-  <header class="doc-title">
+    `<div class="hero"><div class="inner">
     <p class="crumbs"><a href="/docs/index.html">Docs</a> <span aria-hidden="true">/</span> ${esc(a.group)}</p>
     <h1>${esc(a.title)}</h1>
     <p class="lede">${esc(a.description)}</p>
-  </header>
+</div></div>
+<div class="wrap doc-layout">
+${directory(all, a)}
+<main id="main" tabindex="-1" class="doc">
   <article>
 ${a.body}
   </article>
@@ -133,10 +138,10 @@ export function renderIndex(all: Article[]) {
   const path = '/docs/index.html';
   const groups = GROUPS.map((group) => {
     const items = all.filter((a) => a.group === group)
-      .map((a) => `<li><a href="${pagePath(a.slug)}"><span><strong>${esc(a.title)}</strong>${esc(a.description)}</span>${icon('arrow')}</a></li>`)
+      .map((a) => `<li><a href="${pagePath(a.slug)}"><span><strong>${esc(a.title)}</strong>${esc(a.description)}</span></a></li>`)
       .join('\n');
     const id = groupId(group);
-    return `<section class="doc-group" aria-labelledby="${id}"><h2 id="${id}">${esc(group)}</h2><ul>\n${items}\n</ul></section>`;
+    return `<section class="doc-group card" aria-labelledby="${id}"><div class="doc-group-head"><span class="dot ${LOOK[group][0]}">${icon(LOOK[group][1])}</span><h2 id="${id}">${esc(group)}</h2></div><ul>\n${items}\n</ul></section>`;
   }).join('\n');
   const jsonLd = [
     {
@@ -150,18 +155,18 @@ export function renderIndex(all: Article[]) {
     },
     breadcrumbs([['Personal Memory', '/'], ['Docs', path]]),
   ];
-  const nav = GROUPS.map(group => `<li><a href="#${groupId(group)}">${esc(group)}</a></li>`).join('\n');
-  return layout({ ...INDEX, path, jsonLd }, `<main id="main" tabindex="-1" class="wrap guides">
-  <header class="guides-title">
+  const nav = GROUPS.map(group => `<li><a class="button" href="#${groupId(group)}">${esc(group)}</a></li>`).join('\n');
+  return layout({ ...INDEX, path, jsonLd }, `<main id="main" tabindex="-1">
+  <div class="hero"><div class="inner guides-title">
     <h1>Documentation</h1>
     <div class="doc-filter" hidden>
       <label for="guide-filter">${icon('search')}<span class="sr-only">Filter guides by title or description</span></label>
       <input id="guide-filter" type="search" placeholder="Filter guides…" autocomplete="off">
       <p role="status" id="guide-count"></p>
     </div>
-  </header>
-  <div class="guide-layout">
-    <nav class="doc-nav" aria-label="Guide categories"><ul>${nav}</ul></nav>
+    <nav class="jump" aria-label="Guide categories"><ul>${nav}</ul></nav>
+  </div></div>
+  <div class="wrap">
     <div class="doc-index">${groups}
       <p class="no-results" hidden>No matching guides. <button type="button" class="text-button">Clear the filter</button></p>
     </div>

@@ -14,6 +14,7 @@ export const summary = () => request<Summary>('summary');
 export const bucket = () => request<Bucket | null>('bucket');
 export const facts = () => request<Fact[]>('facts');
 export const schema = () => request<Schema>('schema');
+export const health = () => request<import('../../../src/core/health-days').Health>('health');
 export const security = (force = false) => request<Security>(force ? 'security?force=1' : 'security');
 export const backup = () => request<import('./operations').Backup>('backup');
 export const freshness = () => request<import('./operations').Sources>('freshness', {});

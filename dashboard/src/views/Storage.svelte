@@ -4,6 +4,7 @@
   import { aws } from '../lib/links';
   import { fmt, costs, bytes } from '../lib/format';
   import { localStamp } from '../lib/operations';
+  import { partColour } from '../lib/colours';
   import FilterChips from '../components/FilterChips.svelte';
   import Table from '../components/Table.svelte';
   let { summary }: { summary: Summary | null } = $props();
@@ -13,20 +14,25 @@
     !app.prefix || ((o.key.includes('/') && o.key.split('/')[0]) || '(root)') === app.prefix));
 </script>
 {#if app.loadingBucket}
-  <p>Loading storage…</p>
+  <p class="skeleton" role="status">Listing your files…</p>
 {:else if !app.bucket}
   <p>Bucket unavailable. Check your AWS session.</p><button onclick={loadBucket}>Retry storage</button>
 {:else}
-  <h2>Bucket by prefix</h2>
   <p class="muted">Select a prefix to filter recent objects. Estimates cover current objects only, not previous versions or requests.</p>
   {#if app.bucket.partial}<p class="warn">Listing capped at 50,000 objects. Prefix totals, newest objects, and storage cost estimates are partial.</p>{/if}
   {#if estimate.scale !== 1}<p class="muted">Estimated monthly storage in {estimate.unit}. US$1 = {fmt(estimate.scale)} {estimate.unit}.</p>{/if}
+  {#if app.bucket.bytes}
+    <div class="share" role="group" aria-label="Size by prefix">
+      {#each prefixes as [key, entry], i (key)}<button aria-pressed={app.prefix === key} title={`${key}, ${bytes(entry.bytes)}`} aria-label={`${key}, ${bytes(entry.bytes)}`}
+        class:dim={app.prefix && app.prefix !== key} style:flex-grow={entry.bytes / app.bucket.bytes} style:background={partColour(i)} onclick={() => app.prefix = app.prefix === key ? '' : key}></button>{/each}
+    </div>
+  {/if}
   <Table headers={['Prefix','Objects','Size',`Est. ${estimate.unit}/month`]} numeric={[1,2,3]}
     empty={prefixes.length ? '' : 'No bucket prefixes returned.'}>
     {#each prefixes as [key, entry], i}
       <tr>
         <td><button data-row class="plain mono" aria-pressed={app.prefix === key}
-          onclick={() => app.prefix = app.prefix === key ? '' : key}>{key === '(root)' ? key : key + '/'}</button></td>
+          onclick={() => app.prefix = app.prefix === key ? '' : key}><span class="who-dot" style:--who={partColour(i)}></span>{key === '(root)' ? key : key + '/'}</button></td>
         <td class="num">{fmt(entry.count)}</td><td class="num"><span title={`${fmt(entry.bytes)} bytes`}>{bytes(entry.bytes)}</span></td>
         <td class="num">{estimate.rows[i]}</td>
       </tr>
@@ -37,7 +43,7 @@
       <td class="num">{estimate.total}</td>
     </tr>
   </Table>
-  <h2>{app.bucket.partial ? 'Newest in this listing' : 'Newest objects'}</h2>
+  <h3 class="sub">{app.bucket.partial ? 'Newest in this listing' : 'Newest files'}</h3>
   {#if app.bucket.total > app.bucket.newest.length}<p class="muted">Filters apply to the {app.bucket.newest.length} newest objects in this listing.</p>{/if}
   <FilterChips filters={[['prefix', app.prefix, () => app.prefix = '']]} />
   <Table headers={['Key','Size','Modified']} numeric={[1,2]} empty={rows.length ? '' : 'No matching recent objects.'}>

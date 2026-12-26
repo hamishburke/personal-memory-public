@@ -1,46 +1,43 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { app, loadBucket, refresh, tabs } from './lib/store.svelte';
-  import { localStamp } from './lib/operations';
+  import { onMount, tick } from 'svelte';
+  import { app, refresh } from './lib/store.svelte';
+  import { resolve, routes, tabs } from './lib/routes';
+  import { homeHeading, localStamp, problems } from './lib/operations';
   import FactSearch from './components/FactSearch.svelte';
+  import Memory from './components/Memory.svelte';
+  import Problems from './components/Problems.svelte';
   import Skeleton from './components/Skeleton.svelte';
+  import Vitals from './components/Vitals.svelte';
   import Waiting from './components/Waiting.svelte';
   import Welcome from './components/Welcome.svelte';
   import Overview from './views/Overview.svelte';
   import Connections from './views/Connections.svelte';
-  import Lambdas from './views/Lambdas.svelte';
-  import Storage from './views/Storage.svelte';
+  import Health from './views/Health.svelte';
   import Facts from './views/Facts.svelte';
   import Athena from './views/Athena.svelte';
-  import Security from './views/Security.svelte';
+  import System from './views/System.svelte';
 
   const summary = $derived(app.summary);
+  const approved = $derived(app.facts.filter(f => f.status === 'active'));
   const waiting = $derived(app.facts.filter(f => f.status === 'proposed').length);
   const errors = $derived(summary?.lambdas.map(f => f.errors) ?? []);
-  // In the same order as `tabs`. Emails link to #overview, so these never change.
-  const routes = ['overview','lambda','storage','facts','query','security','connections'] as const;
-  const current = $derived(tabs.indexOf(app.tab));
-  const system = [[1,'Functions'],[2,'Stored files'],[4,'Query'],[5,'Security']] as const;
-  const inSystem = $derived(system.some(([i]) => i === current));
-  const main = [['overview','Home',0],['facts','Facts',3],['connections','Connections',6],['lambda','System',1]] as const;
+  const broken = $derived(problems({ sources: app.sources?.results ?? [], backup: app.backup, errors, now: app.now }));
+  const checked = $derived(!!app.sources && errors.length > 0 && !errors.includes(null));
   const loaded = $derived(app.revision > 0);
   const empty = $derived(loaded && !app.factsError && !app.facts.length);
   const heading = $derived.by(() => {
-    if (current === 3) return 'Facts';
-    if (current === 6) return 'Connections';
-    if (current === 1) return errors.some(e => e) ? 'Something went wrong' : errors.length && !errors.includes(null) ? 'Running normally' : 'Functions';
-    if (inSystem) return system.find(([i]) => i === current)![1];
+    if (app.tab === 'System') return errors.some(e => e) ? 'Something went wrong' : errors.length && !errors.includes(null) ? 'Running normally' : 'System';
+    if (app.tab !== 'Home') return app.tab;
     if (!loaded) return 'Checking…';
     if (app.factsError) return 'Couldn’t load your facts';
     if (empty) return 'It’s running. Now give it something to keep.';
-    return waiting ? `${waiting} ${waiting === 1 ? 'fact' : 'facts'} waiting for you` : 'Nothing waiting for you';
+    if (!waiting && !broken.length && app.checking && !app.sources) return 'Checking…';
+    return homeHeading(waiting, broken.length, checked);
   });
-  const detail: Record<number, string> = {
-    1: 'What each part does in AWS, over the last 24 hours.',
-    2: 'Everything in your bucket, including the originals.',
-    4: 'Ask questions of your health records with Athena.',
-    5: 'Known problems in the code this runs on.',
-    6: 'Apps read your facts and suggest new ones. Sources send records in, and can’t read anything.',
+  const detail: Partial<Record<typeof app.tab, string>> = {
+    Health: 'What your phone and watch recorded over the last two weeks.',
+    Connections: 'Apps read your facts and suggest new ones. Sources send records in, and can’t read anything.',
+    System: 'The parts this runs on, in your own AWS account.',
   };
   const stale = $derived(app.now - app.lastRead > 900000);
 
@@ -55,11 +52,25 @@
     clearTimeout(noticeTimer);
     if (app.notice) noticeTimer = setTimeout(() => app.notice = '', 8000);
   });
-  $effect(() => { if (app.tab === 'Athena') visited = true; });
+  $effect(() => { if (app.tab === 'Health') visited = true; });
+  // Sections above the one you asked for fill in later, so hold it in place until they have, or until you move.
+  let release = () => {};
+  function settle(section?: string) {
+    release();
+    if (!section) return;
+    const hold = () => document.getElementById(section)?.scrollIntoView();
+    const watch = new ResizeObserver(hold), moves = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    const timer = setTimeout(() => release(), 15000);
+    release = () => { watch.disconnect(); clearTimeout(timer); for (const m of moves) window.removeEventListener(m, release); release = () => {}; };
+    for (const m of moves) window.addEventListener(m, release, { passive: true });
+    void tick().then(() => { hold(); watch.observe(document.getElementById('content')!); });
+  }
   function readLocation() {
-    const index = routes.findIndex(x => '#' + x === location.hash);
-    app.tab = tabs[index] ?? 'Overview';
+    const { tab, section } = resolve(location.hash);
+    app.tab = tab;
+    if (section) history.replaceState(null, '', '#' + routes[tab]);
     window.scrollTo(0,0);
+    settle(section);
   }
   onMount(() => {
     readLocation(); ready = true;
@@ -68,23 +79,22 @@
     document.addEventListener('visibilitychange',wake);
     const timer = setInterval(() => app.now = Date.now(), 30000);
     void refresh();
-    return () => { clearInterval(timer); clearTimeout(noticeTimer); document.removeEventListener('visibilitychange',wake); window.removeEventListener('hashchange',readLocation); };
+    return () => { release(); clearInterval(timer); clearTimeout(noticeTimer); document.removeEventListener('visibilitychange',wake); window.removeEventListener('hashchange',readLocation); };
   });
   $effect(() => {
     if (!ready) return;
-    const hash = '#' + routes[current];
+    const hash = '#' + routes[app.tab];
     if (location.hash !== hash) { history.pushState(null, '', hash); window.scrollTo(0,0); }
   });
-  $effect(() => { if (app.tab === 'Storage & uploads' && !app.bucket && !app.busy) void loadBucket(); });
 </script>
-<svelte:head><title>{current === 0 && waiting ? `(${waiting}) ` : ''}{main.find(([,, i]) => i === current)?.[1] ?? heading} · Personal Memory</title></svelte:head>
+<svelte:head><title>{app.tab === 'Home' && waiting ? `(${waiting}) ` : ''}{app.tab} · Personal Memory</title></svelte:head>
 <a class="skip" href="#content" onclick={(event) => {event.preventDefault(); document.getElementById('content')?.focus();}}>Skip to content</a>
 <header class="slab"><div class="inner">
   <div class="top">
-    <a class="brand" href="#overview"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="28" height="14" rx="5" fill="#fff"/><circle cx="6.5" cy="25" r="3.6" fill="#fff"/><circle cx="16" cy="25" r="3.6" fill="#fff"/><circle cx="25.5" cy="25" r="3.6" fill={waiting || !loaded ? '#ffc2d4' : '#fff'}/></svg>Personal Memory</a>
+    <a class="brand" href="#overview"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="28" height="14" rx="5" fill="#fff"/><circle cx="6.5" cy="25" r="3.6" fill="#fff"/><circle cx="16" cy="25" r="3.6" fill="#fff"/><circle cx="25.5" cy="25" r="3.6" fill={waiting || broken.length || !loaded ? '#ffdcd4' : '#fff'}/></svg>Personal Memory</a>
     <nav class="tabs" aria-label="Main">
-      {#each main as [route, label, index]}
-        <a href={'#'+route} aria-current={current === index || (index === 1 && inSystem) ? 'page' : undefined}>{label}</a>
+      {#each tabs as tab}
+        <a href={'#'+routes[tab]} aria-current={app.tab === tab ? 'page' : undefined}>{tab}{#if tab === 'Home' && waiting}<span class="count" aria-label={`${waiting} waiting`}>{waiting}</span>{/if}</a>
       {/each}
     </nav>
     <button class="quiet" onclick={() => refresh()} disabled={app.busy || app.saving || app.checking || app.checkingBackup}
@@ -94,31 +104,24 @@
     {#if location.protocol === 'https:'}<form action="/logout" method="post"><button class="quiet">Sign out</button></form>{/if}
   </div>
   <div class="lead">
-    <h1 id="page-heading" tabindex="-1" role={current === 0 ? 'status' : undefined}>{heading}</h1>
-    {#if detail[current]}<p>{detail[current]}</p>{/if}
+    <h1 id="page-heading" tabindex="-1" role={app.tab === 'Home' ? 'status' : undefined}>{heading}</h1>
+    {#if detail[app.tab]}<p>{detail[app.tab]}</p>{/if}
+    {#if app.tab === 'Home' && loaded && !empty}<Vitals {errors} />{/if}
   </div>
-  {#if inSystem}
-    <nav class="tabs sub" aria-label="System">
-      {#each system as [index, label]}<a href={'#'+routes[index]} aria-current={current === index ? 'page' : undefined}>{label}</a>{/each}
-    </nav>
-  {/if}
-  {#if current === 0}
-    {#if empty}<Welcome />{:else}<Waiting />{/if}
-  {:else if current === 3 && !app.factsError}<FactSearch />{/if}
+  {#if app.tab === 'Home'}
+    {#if empty}<Welcome />{:else}<Waiting /><Problems list={broken} />{#if approved.length}<Memory facts={approved} />{/if}{/if}
+  {:else if app.tab === 'Facts' && !app.factsError}<FactSearch />{/if}
 </div></header>
 <main id="content" tabindex="-1" class="wrap">
   {#if app.error}<p class="bad alert" role="alert">{app.error}</p>{/if}
   <div class="notice" role="status">{app.saving ? 'Saving…' : app.notice}</div>
-  {#if app.tab === 'Security'}<Security />
-  {:else if app.tab === 'Athena'}<!-- Keep drafts mounted. -->
-  {:else if app.tab === 'Overview'}<Overview />
+  {#if app.tab === 'Home'}<Overview />
   {:else if app.tab === 'Connections'}<Connections {summary} />
+  {:else if app.tab === 'System'}<System {summary} />
   {:else if app.busy && !app.revision}<Skeleton />
-  {:else if app.tab === 'Facts & graph'}
+  {:else if app.tab === 'Facts'}
     {#if !app.factsError}<Facts />{:else}<button onclick={() => refresh()}>Try again</button>{/if}
-  {:else if app.tab === 'Storage & uploads'}<Storage {summary} />
-  {:else if !summary}<p>Stack data unavailable. Refresh or choose another section.</p>
-  {:else if app.tab === 'Lambdas'}<Lambdas {summary} />
-  {/if}
-  {#if visited}<div hidden={app.tab !== 'Athena'}><Athena /></div>{/if}
+  {:else}<Health />{/if}
+  <!-- Stays mounted, so a query you're writing survives a look at another page. -->
+  {#if visited}<div id="ask" hidden={app.tab !== 'Health'}><h2>Ask something else</h2><Athena /></div>{/if}
 </main>

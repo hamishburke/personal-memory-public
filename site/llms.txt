@@ -42,7 +42,7 @@
 ## Look after your store
 
 - [Approve, edit or reject facts](https://memory.hamishburke.com/docs/review-facts.html): Approve, edit or reject suggested facts on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.
-- [The dashboard](https://memory.hamishburke.com/docs/dashboard.html): Use the dashboard to check facts, connections, sources, stored files and cost estimates. Run read-only queries and review the status of your backups.
+- [The dashboard](https://memory.hamishburke.com/docs/dashboard.html): Use the dashboard to review facts, see what stopped arriving, and check steps, sleep and workouts. Look after connections, functions, stored files and backups.
 - [Alerts and freshness checks](https://memory.hamishburke.com/docs/alerts.html): Get an email when a source goes quiet, facts are waiting, something fails or spending passes your limit. Choose which daily checks run with freshnessChecks.
 - [Backups and a second copy](https://memory.hamishburke.com/docs/backups.html): How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.
 - [Troubleshooting](https://memory.hamishburke.com/docs/troubleshooting.html): Fixes for common problems: 401 and 413 errors, skipped samples, Google sign-in, apps that ignore your memory, missing health data and unwanted alerts.

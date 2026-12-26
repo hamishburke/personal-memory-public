@@ -24,14 +24,14 @@ function masthead(path: string) {
     return `<a href="${href}"${current ? ` aria-current="${current}"` : ''}>${label}</a>`;
   });
   return `<a class="skip" href="#main">Skip to content</a>
-<header class="masthead wrap" id="top">
-  <a class="brand" href="/"><img src="/mark.svg" width="30" height="30" alt="">Personal Memory</a>
+<header class="masthead" id="top"><div class="inner">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="2" y="4" width="28" height="14" rx="5"/><circle cx="6.5" cy="25" r="3.6"/><circle cx="16" cy="25" r="3.6"/><circle cx="25.5" cy="25" r="3.6"/></svg>Personal Memory</a>
   <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" hidden>Menu<span aria-hidden="true"></span></button>
   <nav id="navigation" aria-label="Main">
     ${links.join('\n    ')}
     <a class="github" href="${REPO}"><img src="/logos/github.svg" width="18" height="18" alt="">GitHub ${icon('external')}</a>
   </nav>
-</header>`;
+</div></header>`;
 }
 
 const footer = `<footer class="site-footer wrap">
@@ -41,7 +41,7 @@ const footer = `<footer class="site-footer wrap">
     <a href="${REPO}/blob/main/LICENSE">AGPL 3.0 licence</a>
     <a href="${REPO}/issues">Report an issue</a>
   </nav>
-  <img src="/logos/powered-by-aws.png" width="80" height="29" alt="Powered by AWS">
+  <picture><source srcset="/logos/powered-by-aws-white.png" media="(prefers-color-scheme: dark)"><img src="/logos/powered-by-aws.png" width="80" height="29" alt="Powered by AWS"></picture>
   <small>Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</small>
 </footer>`;
 
@@ -57,7 +57,7 @@ export function layout({ title, description, path, article, jsonLd = [] }: Page,
 <meta property="og:image" content="${ORIGIN}/social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Personal Memory. One memory for the AI apps you use. A green file box holds index cards and photographs.">
+<meta property="og:image:alt" content="Personal Memory. One memory for the AI apps you use. Coloured dots, one for each approved fact, are stacked by topic on dark green.">
 <meta property="og:url" content="${url}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${url}">`;
@@ -70,11 +70,11 @@ export function layout({ title, description, path, article, jsonLd = [] }: Page,
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#F2EFE6">
+<meta name="theme-color" content="#143b31">
 ${sharing}
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@36,450&amp;family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css">
 ${styles}
 <script src="/site.js" defer></script>${data.length ? '\n' + data.join('\n') : ''}

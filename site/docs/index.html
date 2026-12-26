@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Personal Memory docs · MCP setup, integrations and privacy</title>
 <meta name="description" content="Try Personal Memory locally, set up your AWS account, connect your AI apps, add notes and health data, and learn how to review facts and look after your store.">
-<meta name="theme-color" content="#F2EFE6">
+<meta name="theme-color" content="#143b31">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Personal Memory">
@@ -14,13 +14,13 @@
 <meta property="og:image" content="https://memory.hamishburke.com/social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Personal Memory. One memory for the AI apps you use. A green file box holds index cards and photographs.">
+<meta property="og:image:alt" content="Personal Memory. One memory for the AI apps you use. Coloured dots, one for each approved fact, are stacked by topic on dark green.">
 <meta property="og:url" content="https://memory.hamishburke.com/docs/index.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://memory.hamishburke.com/docs/index.html">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@36,450&amp;family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/docs/docs.css">
 <script src="/site.js" defer></script>
@@ -29,8 +29,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="masthead wrap" id="top">
-  <a class="brand" href="/"><img src="/mark.svg" width="30" height="30" alt="">Personal Memory</a>
+<header class="masthead" id="top"><div class="inner">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="2" y="4" width="28" height="14" rx="5"/><circle cx="6.5" cy="25" r="3.6"/><circle cx="16" cy="25" r="3.6"/><circle cx="25.5" cy="25" r="3.6"/></svg>Personal Memory</a>
   <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" hidden>Menu<span aria-hidden="true"></span></button>
   <nav id="navigation" aria-label="Main">
     <a href="/">Overview</a>
@@ -39,67 +39,67 @@
     <a href="/docs/index.html" aria-current="page">Docs</a>
     <a class="github" href="https://github.com/hamishburke/personal-memory-public"><img src="/logos/github.svg" width="18" height="18" alt="">GitHub <svg class="icon" aria-hidden="true"><use href="/icons.svg#external"/></svg></a>
   </nav>
-</header>
-<main id="main" tabindex="-1" class="wrap guides">
-  <header class="guides-title">
+</div></header>
+<main id="main" tabindex="-1">
+  <div class="hero"><div class="inner guides-title">
     <h1>Documentation</h1>
     <div class="doc-filter" hidden>
       <label for="guide-filter"><svg class="icon" aria-hidden="true"><use href="/icons.svg#search"/></svg><span class="sr-only">Filter guides by title or description</span></label>
       <input id="guide-filter" type="search" placeholder="Filter guides…" autocomplete="off">
       <p role="status" id="guide-count"></p>
     </div>
-  </header>
-  <div class="guide-layout">
-    <nav class="doc-nav" aria-label="Guide categories"><ul><li><a href="#get-started">Get started</a></li>
-<li><a href="#connect-your-apps">Connect your apps</a></li>
-<li><a href="#bring-data-in">Bring data in</a></li>
-<li><a href="#look-after-your-store">Look after your store</a></li>
-<li><a href="#compare-and-evaluate">Compare and evaluate</a></li>
-<li><a href="#about">About</a></li></ul></nav>
-    <div class="doc-index"><section class="doc-group" aria-labelledby="get-started"><h2 id="get-started">Get started</h2><ul>
-<li><a href="/docs/shared-ai-memory.html"><span><strong>How can Claude and ChatGPT share memory?</strong>Connect both apps to one Personal Memory server. Each can look up facts you approve, while its built-in memory and chat history stay separate.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/mcp-memory-server.html"><span><strong>What is an MCP memory server?</strong>Follow a single preference from a chat to storage and back. Learn how MCP tools differ from built-in memory, a transcript archive and a notes search.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/ai-memory-privacy.html"><span><strong>What can an AI app read from self-hosted memory?</strong>Your AWS account holds the records. Connected apps can send retrieved information to their providers. Only facts go through the approval queue.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/set-up.html"><span><strong>Set up Personal Memory in your AWS account</strong>Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/try-it-locally.html"><span><strong>Try it on your own computer</strong>Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/keys.html"><span><strong>Keys: create, replace and revoke</strong>Create separate keys for apps, sources and owner review. Learn what each key allows and how to replace or revoke one without interrupting other connections.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
+    <nav class="jump" aria-label="Guide categories"><ul><li><a class="button" href="#get-started">Get started</a></li>
+<li><a class="button" href="#connect-your-apps">Connect your apps</a></li>
+<li><a class="button" href="#bring-data-in">Bring data in</a></li>
+<li><a class="button" href="#look-after-your-store">Look after your store</a></li>
+<li><a class="button" href="#compare-and-evaluate">Compare and evaluate</a></li>
+<li><a class="button" href="#about">About</a></li></ul></nav>
+  </div></div>
+  <div class="wrap">
+    <div class="doc-index"><section class="doc-group card" aria-labelledby="get-started"><div class="doc-group-head"><span class="dot "><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></span><h2 id="get-started">Get started</h2></div><ul>
+<li><a href="/docs/shared-ai-memory.html"><span><strong>How can Claude and ChatGPT share memory?</strong>Connect both apps to one Personal Memory server. Each can look up facts you approve, while its built-in memory and chat history stay separate.</span></a></li>
+<li><a href="/docs/mcp-memory-server.html"><span><strong>What is an MCP memory server?</strong>Follow a single preference from a chat to storage and back. Learn how MCP tools differ from built-in memory, a transcript archive and a notes search.</span></a></li>
+<li><a href="/docs/ai-memory-privacy.html"><span><strong>What can an AI app read from self-hosted memory?</strong>Your AWS account holds the records. Connected apps can send retrieved information to their providers. Only facts go through the approval queue.</span></a></li>
+<li><a href="/docs/set-up.html"><span><strong>Set up Personal Memory in your AWS account</strong>Deploy Personal Memory from source with Node, the AWS CLI and CDK: pick a region, create your keys, deploy, check it works and connect your first app.</span></a></li>
+<li><a href="/docs/try-it-locally.html"><span><strong>Try it on your own computer</strong>Run Personal Memory against a local folder with Node.js. Connect over HTTP or stdio, try sample facts and review them with the owner commands.</span></a></li>
+<li><a href="/docs/keys.html"><span><strong>Keys: create, replace and revoke</strong>Create separate keys for apps, sources and owner review. Learn what each key allows and how to replace or revoke one without interrupting other connections.</span></a></li>
 </ul></section>
-<section class="doc-group" aria-labelledby="connect-your-apps"><h2 id="connect-your-apps">Connect your apps</h2><ul>
-<li><a href="/docs/connect-claude-and-chatgpt.html"><span><strong>Connect Claude, ChatGPT and other apps with Google sign-in</strong>Set up Google sign-in in your AWS account and connect an app through OAuth. Check your plan, the return address and a read-only tool call.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/persistent-memory-claude.html"><span><strong>How to give Claude persistent memory with MCP</strong>Choose between a local Claude Code connection and a remote Claude connector. Test a preference in a fresh conversation and inspect the tool result.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/self-hosted-memory-chatgpt.html"><span><strong>Can I self-host memory for ChatGPT?</strong>Host a separate memory server in your AWS account and let ChatGPT query it over MCP. Check connector access, data boundaries and approval before importing.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/connect-with-a-key.html"><span><strong>Connect an MCP app with a key</strong>Create an app key and test a remote MCP connection using an Authorization header. Try a Claude Code example and prompt your app to look things up.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/import-memories.html"><span><strong>Bring over what an AI app already remembers</strong>Use the import_memories prompt to move what Claude, ChatGPT or another app already knows about you into Personal Memory as suggestions you approve one by one.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/mcp-tools.html"><span><strong>What connected apps can do</strong>See which facts, notes, workouts and health summaries an app can read through MCP, what it can write, and which decisions need your approval.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/hybrid-search.html"><span><strong>How does Personal Memory find a fact?</strong>AWS combines sparse keyword search with dense English embeddings. See how it finds paraphrases, when it uses keywords alone and how to check a match.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
+<section class="doc-group card" aria-labelledby="connect-your-apps"><div class="doc-group-head"><span class="dot violet"><svg class="icon" aria-hidden="true"><use href="/icons.svg#terminal"/></svg></span><h2 id="connect-your-apps">Connect your apps</h2></div><ul>
+<li><a href="/docs/connect-claude-and-chatgpt.html"><span><strong>Connect Claude, ChatGPT and other apps with Google sign-in</strong>Set up Google sign-in in your AWS account and connect an app through OAuth. Check your plan, the return address and a read-only tool call.</span></a></li>
+<li><a href="/docs/persistent-memory-claude.html"><span><strong>How to give Claude persistent memory with MCP</strong>Choose between a local Claude Code connection and a remote Claude connector. Test a preference in a fresh conversation and inspect the tool result.</span></a></li>
+<li><a href="/docs/self-hosted-memory-chatgpt.html"><span><strong>Can I self-host memory for ChatGPT?</strong>Host a separate memory server in your AWS account and let ChatGPT query it over MCP. Check connector access, data boundaries and approval before importing.</span></a></li>
+<li><a href="/docs/connect-with-a-key.html"><span><strong>Connect an MCP app with a key</strong>Create an app key and test a remote MCP connection using an Authorization header. Try a Claude Code example and prompt your app to look things up.</span></a></li>
+<li><a href="/docs/import-memories.html"><span><strong>Bring over what an AI app already remembers</strong>Use the import_memories prompt to move what Claude, ChatGPT or another app already knows about you into Personal Memory as suggestions you approve one by one.</span></a></li>
+<li><a href="/docs/mcp-tools.html"><span><strong>What connected apps can do</strong>See which facts, notes, workouts and health summaries an app can read through MCP, what it can write, and which decisions need your approval.</span></a></li>
+<li><a href="/docs/hybrid-search.html"><span><strong>How does Personal Memory find a fact?</strong>AWS combines sparse keyword search with dense English embeddings. See how it finds paraphrases, when it uses keywords alone and how to check a match.</span></a></li>
 </ul></section>
-<section class="doc-group" aria-labelledby="bring-data-in"><h2 id="bring-data-in">Bring data in</h2><ul>
-<li><a href="/docs/health-data-mcp.html"><span><strong>How do I ask an AI app about my steps and sleep?</strong>Send readings from your phone to Personal Memory, then use MCP to check daily steps, sleep by night and individual workouts in a connected AI app.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/apple-health-shortcut.html"><span><strong>Send Apple Health data with a free Shortcut</strong>Build an iPhone Shortcut that reads Apple Health (steps, sleep, heart rate, weight and more) and posts it to your store every morning.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/health-auto-export.html"><span><strong>Send Apple Health data with Health Auto Export</strong>Use Health Auto Export’s REST API automation to post Apple Health metrics and workouts to the HealthIngestUrl, including big backfills in batches.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/health-connect.html"><span><strong>Send Android health data with Health Connect</strong>Use the free Health Connect Webhook app to send steps, sleep, heart rate, body measurements and workouts from Samsung Health, Fitbit and other Android apps.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/readings-and-workouts.html"><span><strong>Send readings and workouts from anything</strong>Any device, app or script that can make a web request can post health readings and workouts to Personal Memory in one simple JSON shape, with a dry run first.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/personal-knowledge-base.html"><span><strong>Build a personal AI knowledge base from your own notes</strong>Start with a few Markdown files, test a lookup and decide which details should become lasting preferences. Keep private folders outside the import.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/notes-folder.html"><span><strong>Sync an Obsidian vault, journal or notes folder</strong>Send new and changed Markdown or text notes from an Obsidian vault, journal export or any folder to your store with push-folder.mjs, on a schedule.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/share-sheet.html"><span><strong>Save notes and links from your phone</strong>Set up an iPhone share-sheet Shortcut or an Android app such as HTTP Shortcuts to send notes, links, pages and journal entries to your store’s capture route.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/coding-sessions.html"><span><strong>Save conversations from coding assistants</strong>Keep every Claude Code session with a SessionEnd hook, skip work folders, and send other coding assistants’ sessions with push-transcript.mjs.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/add-a-source.html"><span><strong>Add your own data source</strong>Bring in reading highlights, bank exports, home sensors or anything else. A skill shows your coding assistant how to build, test and deploy the importer.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
+<section class="doc-group card" aria-labelledby="bring-data-in"><div class="doc-group-head"><span class="dot lime"><svg class="icon" aria-hidden="true"><use href="/icons.svg#heart"/></svg></span><h2 id="bring-data-in">Bring data in</h2></div><ul>
+<li><a href="/docs/health-data-mcp.html"><span><strong>How do I ask an AI app about my steps and sleep?</strong>Send readings from your phone to Personal Memory, then use MCP to check daily steps, sleep by night and individual workouts in a connected AI app.</span></a></li>
+<li><a href="/docs/apple-health-shortcut.html"><span><strong>Send Apple Health data with a free Shortcut</strong>Build an iPhone Shortcut that reads Apple Health (steps, sleep, heart rate, weight and more) and posts it to your store every morning.</span></a></li>
+<li><a href="/docs/health-auto-export.html"><span><strong>Send Apple Health data with Health Auto Export</strong>Use Health Auto Export’s REST API automation to post Apple Health metrics and workouts to the HealthIngestUrl, including big backfills in batches.</span></a></li>
+<li><a href="/docs/health-connect.html"><span><strong>Send Android health data with Health Connect</strong>Use the free Health Connect Webhook app to send steps, sleep, heart rate, body measurements and workouts from Samsung Health, Fitbit and other Android apps.</span></a></li>
+<li><a href="/docs/readings-and-workouts.html"><span><strong>Send readings and workouts from anything</strong>Any device, app or script that can make a web request can post health readings and workouts to Personal Memory in one simple JSON shape, with a dry run first.</span></a></li>
+<li><a href="/docs/personal-knowledge-base.html"><span><strong>Build a personal AI knowledge base from your own notes</strong>Start with a few Markdown files, test a lookup and decide which details should become lasting preferences. Keep private folders outside the import.</span></a></li>
+<li><a href="/docs/notes-folder.html"><span><strong>Sync an Obsidian vault, journal or notes folder</strong>Send new and changed Markdown or text notes from an Obsidian vault, journal export or any folder to your store with push-folder.mjs, on a schedule.</span></a></li>
+<li><a href="/docs/share-sheet.html"><span><strong>Save notes and links from your phone</strong>Set up an iPhone share-sheet Shortcut or an Android app such as HTTP Shortcuts to send notes, links, pages and journal entries to your store’s capture route.</span></a></li>
+<li><a href="/docs/coding-sessions.html"><span><strong>Save conversations from coding assistants</strong>Keep every Claude Code session with a SessionEnd hook, skip work folders, and send other coding assistants’ sessions with push-transcript.mjs.</span></a></li>
+<li><a href="/docs/add-a-source.html"><span><strong>Add your own data source</strong>Bring in reading highlights, bank exports, home sensors or anything else. A skill shows your coding assistant how to build, test and deploy the importer.</span></a></li>
 </ul></section>
-<section class="doc-group" aria-labelledby="look-after-your-store"><h2 id="look-after-your-store">Look after your store</h2><ul>
-<li><a href="/docs/review-facts.html"><span><strong>Approve, edit or reject facts</strong>Approve, edit or reject suggested facts on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/dashboard.html"><span><strong>The dashboard</strong>Use the dashboard to check facts, connections, sources, stored files and cost estimates. Run read-only queries and review the status of your backups.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/alerts.html"><span><strong>Alerts and freshness checks</strong>Get an email when a source goes quiet, facts are waiting, something fails or spending passes your limit. Choose which daily checks run with freshnessChecks.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/backups.html"><span><strong>Backups and a second copy</strong>How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/troubleshooting.html"><span><strong>Troubleshooting</strong>Fixes for common problems: 401 and 413 errors, skipped samples, Google sign-in, apps that ignore your memory, missing health data and unwanted alerts.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
+<section class="doc-group card" aria-labelledby="look-after-your-store"><div class="doc-group-head"><span class="dot teal"><svg class="icon" aria-hidden="true"><use href="/icons.svg#shield"/></svg></span><h2 id="look-after-your-store">Look after your store</h2></div><ul>
+<li><a href="/docs/review-facts.html"><span><strong>Approve, edit or reject facts</strong>Approve, edit or reject suggested facts on the dashboard, the token review page or the command line, or sort a big backlog with Claude or ChatGPT.</span></a></li>
+<li><a href="/docs/dashboard.html"><span><strong>The dashboard</strong>Use the dashboard to review facts, see what stopped arriving, and check steps, sleep and workouts. Look after connections, functions, stored files and backups.</span></a></li>
+<li><a href="/docs/alerts.html"><span><strong>Alerts and freshness checks</strong>Get an email when a source goes quiet, facts are waiting, something fails or spending passes your limit. Choose which daily checks run with freshnessChecks.</span></a></li>
+<li><a href="/docs/backups.html"><span><strong>Backups and a second copy</strong>How your data is protected: write-once raw storage, a second copy in another AWS account, and GnuPG-encrypted archives you can restore without AWS.</span></a></li>
+<li><a href="/docs/troubleshooting.html"><span><strong>Troubleshooting</strong>Fixes for common problems: 401 and 413 errors, skipped samples, Google sign-in, apps that ignore your memory, missing health data and unwanted alerts.</span></a></li>
 </ul></section>
-<section class="doc-group" aria-labelledby="compare-and-evaluate"><h2 id="compare-and-evaluate">Compare and evaluate</h2><ul>
-<li><a href="/docs/open-source-ai-memory.html"><span><strong>Which open-source AI memory tool fits your project?</strong>Compare a local knowledge graph, a library for your own app and a shared MCP server. Choose by who writes a memory and how you correct it.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/mem0-zep.html"><span><strong>Personal Memory vs Mem0 vs Zep and Graphiti</strong>Choose between a personal MCP store, a memory library and a temporal graph. See who runs each system and what you would need to build yourself.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/recall-benchmark.html"><span><strong>How often does Personal Memory find the right fact?</strong>Compare the AWS hybrid ranker with keyword search on synthetic personal facts. See the questions it missed and repeat both tests offline.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
-<li><a href="/docs/aws-cost.html"><span><strong>How much does self-hosted AI memory cost on AWS?</strong>Separate the encryption key, storage, requests and optional backups. Estimate a month of Personal Memory usage and check the result against your bill.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
+<section class="doc-group card" aria-labelledby="compare-and-evaluate"><div class="doc-group-head"><span class="dot yellow"><svg class="icon" aria-hidden="true"><use href="/icons.svg#search"/></svg></span><h2 id="compare-and-evaluate">Compare and evaluate</h2></div><ul>
+<li><a href="/docs/open-source-ai-memory.html"><span><strong>Which open-source AI memory tool fits your project?</strong>Compare a local knowledge graph, a library for your own app and a shared MCP server. Choose by who writes a memory and how you correct it.</span></a></li>
+<li><a href="/docs/mem0-zep.html"><span><strong>Personal Memory vs Mem0 vs Zep and Graphiti</strong>Choose between a personal MCP store, a memory library and a temporal graph. See who runs each system and what you would need to build yourself.</span></a></li>
+<li><a href="/docs/recall-benchmark.html"><span><strong>How often does Personal Memory find the right fact?</strong>Compare the AWS hybrid ranker with keyword search on synthetic personal facts. See the questions it missed and repeat both tests offline.</span></a></li>
+<li><a href="/docs/aws-cost.html"><span><strong>How much does self-hosted AI memory cost on AWS?</strong>Separate the encryption key, storage, requests and optional backups. Estimate a month of Personal Memory usage and check the result against your bill.</span></a></li>
 </ul></section>
-<section class="doc-group" aria-labelledby="about"><h2 id="about">About</h2><ul>
-<li><a href="/docs/why-i-built-this.html"><span><strong>Why I built this</strong>I wanted to switch assistants without starting from scratch. Here’s why I kept the original records, made suggestions reviewable and put the store in my own account.</span><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a></li>
+<section class="doc-group card" aria-labelledby="about"><div class="doc-group-head"><span class="dot blue"><svg class="icon" aria-hidden="true"><use href="/icons.svg#person"/></svg></span><h2 id="about">About</h2></div><ul>
+<li><a href="/docs/why-i-built-this.html"><span><strong>Why I built this</strong>I wanted to switch assistants without starting from scratch. Here’s why I kept the original records, made suggestions reviewable and put the store in my own account.</span></a></li>
 </ul></section>
       <p class="no-results" hidden>No matching guides. <button type="button" class="text-button">Clear the filter</button></p>
     </div>
@@ -112,7 +112,7 @@
     <a href="https://github.com/hamishburke/personal-memory-public/blob/main/LICENSE">AGPL 3.0 licence</a>
     <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a>
   </nav>
-  <img src="/logos/powered-by-aws.png" width="80" height="29" alt="Powered by AWS">
+  <picture><source srcset="/logos/powered-by-aws-white.png" media="(prefers-color-scheme: dark)"><img src="/logos/powered-by-aws.png" width="80" height="29" alt="Powered by AWS"></picture>
   <small>Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</small>
 </footer>
 </body>

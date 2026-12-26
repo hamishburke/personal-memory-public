@@ -1,10 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
 import { appLogo } from '../core/logos.ts';
-import { BRAND_STYLE, MARK } from '../http/brand.ts';
+import { BRAND_STYLE, DOTS, DOTS_STYLE, MARK } from '../http/brand.ts';
 import { html, json, readBody } from '../http/util.ts';
 
-const SIGN_IN_STYLE = `${BRAND_STYLE}
+const SIGN_IN_STYLE = `${BRAND_STYLE}${DOTS_STYLE}
 header p:not(.brand):not(#message) { max-width: 32em; margin: 18px 0 0; color: var(--slab-muted); }
 h1 { display: flex; align-items: center; gap: 20px; }
 .logo { display: flex; align-items: center; justify-content: center; flex: none; width: 72px; height: 72px; overflow: hidden; border-radius: 50%; background: #fff; }
@@ -213,7 +213,7 @@ export function gateway({ base, db, googleId, verify, owner, mcp, apps = new Map
       200,
       `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${app ? title : 'Sign in'} · Personal Memory</title>
 <style>${SIGN_IN_STYLE}</style>
-<header><p class="brand">${MARK}Personal Memory</p><h1>${app && appLogo(app) ? `<span class="logo ${app.toLowerCase()}" aria-hidden="true">${appLogo(app)}</span>` : ''}${escapeHtml(title)}</h1>${app ? '' : '<p>This copy runs in your own AWS account and opens for one Google account: the one chosen when it was set up.</p>'}${app ? '' : consentButton(nonce, 'Continue with Google')}</header>
+<header><p class="brand">${MARK}Personal Memory</p><h1>${app && appLogo(app) ? `<span class="logo ${app.toLowerCase()}" aria-hidden="true">${appLogo(app)}</span>` : ''}${escapeHtml(title)}</h1>${app ? '' : '<p>This copy runs in your own AWS account and opens for one Google account: the one chosen when it was set up.</p>'}${app ? '' : consentButton(nonce, 'Continue with Google') + DOTS}</header>
 <main>${detail}${app ? consentButton(nonce, 'Allow and continue') : ''}${app ? `<small>Takes you back to ${escapeHtml(flow.redirect ?? '')}</small>` : '<small>Google confirms who you are. It doesn’t see what’s kept here.</small>'}<noscript>Enable JavaScript to sign in.</noscript></main>
 <script nonce="${nonce}">
 const button=document.getElementById('consent'), message=document.getElementById('message');
