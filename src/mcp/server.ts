@@ -26,6 +26,8 @@ export interface MemoryDeps {
   timeZone: string;
   /** Per-sample health data over MCP. Off by default in the cloud: daily summaries only. */
   allowRawHealth: boolean;
+  /** Where the owner approves suggestions, in words an app can pass on. Never a link or a key. */
+  reviewAt?: string;
 }
 
 export const SERVER_INFO = { name: 'personal-memory', version: '0.1.0' };
@@ -96,7 +98,7 @@ function visible(f: Fact, caller: string) {
 /** One server per request: the Lambda is stateless and `caller` comes from that request's token. */
 export function buildServer(deps: MemoryDeps, caller: string): McpServer {
   const hosted = deps.review && ['claude-web','chatgpt-web'].includes(caller) ? deps.review : undefined;
-  const server = new McpServer(SERVER_INFO, { instructions: hosted ? instructions+'\n'+reviewInstructions : instructions });
+  const server = new McpServer(SERVER_INFO, { instructions: [instructions, hosted && reviewInstructions, deps.reviewAt].filter(Boolean).join('\n') });
   server.registerPrompt('personal_memory_guidance', {
     title: 'Use Personal Memory in everyday conversations',
     description: 'Optional text for personal instructions in Claude or ChatGPT. Does not import anything.',
@@ -248,7 +250,7 @@ export function buildServer(deps: MemoryDeps, caller: string): McpServer {
           expiresAt: fact.expiresAt ?? null,
           conflicts: fact.status === 'proposed' && fact.assertedBy === `agent:${caller}` && !duplicate
             ? fact.conflicts ?? [] : [],
-          note: duplicate ? 'An identical fact already exists; nothing new was written.' : 'Pending until the user approves it.',
+          note: duplicate ? 'An identical fact already exists; nothing new was written.' : 'Pending until the user approves it.' + (deps.reviewAt ? ' ' + deps.reviewAt : ''),
         });
       } catch (err) {
         return fail((err as Error).message);

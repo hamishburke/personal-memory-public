@@ -2,6 +2,7 @@ import * as api from './api';
 import { from } from '../../../src/core/words';
 import { appColours } from './colours';
 import { appActivity } from './operations';
+import { local } from './settings';
 import { live } from './live.svelte';
 import type { Tab } from './routes';
 import type { Bucket, Fact, Summary } from './types';
@@ -15,7 +16,7 @@ export const app = $state({
   expanded: '', lit: '', prefix: '', lambdaState: '', errorsOnly: false,
   sources: null as import('./operations').Sources | null,
   backup: null as import('./operations').Backup | null,
-  checking: false, checkingBackup: false, settled: false, lastRead: 0, now: Date.now(), revision: 0
+  checking: false, checkingBackup: false, settled: false, editing: 0, lastRead: 0, now: Date.now(), revision: 0
 });
 
 /** Kept here so going to another tab and back shows them straight away. */
@@ -39,12 +40,23 @@ export async function refresh() {
   const [summary, facts] = await Promise.allSettled([api.summary(), api.facts()]);
   app.summary = summary.status === 'fulfilled' ? summary.value : null;
   app.facts = facts.status === 'fulfilled' ? facts.value : [];
-  app.factsError = facts.status === 'rejected' ? 'Facts unavailable. Check your AWS sign-in and permissions, then refresh.' : '';
-  app.error = [summary.status === 'rejected' && 'Stack unavailable. Check dashboard access and refresh.', app.factsError].filter(Boolean).join(' · ');
+  app.factsError = facts.status === 'rejected' ? local ? 'Facts unavailable. Open “Open Personal Memory” in your memory folder again.' : 'Facts unavailable. Check your AWS sign-in and permissions, then refresh.' : '';
+  app.error = [!local && summary.status === 'rejected' && 'Stack unavailable. Check dashboard access and refresh.', app.factsError].filter(Boolean).join(' · ');
   if (!app.facts.some(f => f.id === app.expanded)) app.expanded = '';
   app.now = app.lastRead = Date.now();
   app.revision++;
   app.busy = false;
+}
+const mark = (facts: Fact[]) => facts.map(f => f.id + f.status + f.updatedAt).sort().join();
+/** Shows a new suggestion soon after an app makes it, without disturbing a page you're using. Only for a folder on this computer, where looking is free. */
+export async function lookAgain() {
+  if (app.busy || app.saving || app.editing) return;
+  try {
+    const facts = await api.facts();
+    if (app.busy || app.saving || app.editing) return;
+    if (app.factsError || mark(facts) !== mark(app.facts)) await refresh();
+    else app.lastRead = Date.now();
+  } catch { /* The app may be restarting. The page keeps what it has and looks again. */ }
 }
 export async function loadBucket() {
   const revision = app.revision;
@@ -65,14 +77,14 @@ export async function copyText(value: string, label: string) {
   }
 }
 export async function checkSources() {
-  if (app.checking) return;
+  if (local || app.checking) return;
   app.checking = true;
   try { app.sources = await api.freshness(); }
   catch { app.sources = null; }
   finally { app.now = Date.now(); app.checking = false; }
 }
 export async function checkBackup() {
-  if (app.checkingBackup) return;
+  if (local || app.checkingBackup) return;
   app.checkingBackup = true;
   try { app.backup = await api.backup(); }
   catch { app.backup = null; }

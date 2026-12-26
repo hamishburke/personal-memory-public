@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { app, refresh } from './lib/store.svelte';
+  import { app, lookAgain, refresh } from './lib/store.svelte';
   import { resolve, routes, tabs } from './lib/routes';
+  import { local } from './lib/settings';
   import { recall, recallAll, remember } from './lib/shape';
   import { homeHeading, localStamp, problems } from './lib/operations';
   import FactSearch from './components/FactSearch.svelte';
@@ -24,21 +25,22 @@
   const waiting = $derived(app.facts.filter(f => f.status === 'proposed').length);
   const errors = $derived(summary?.lambdas.map(f => f.errors) ?? []);
   const broken = $derived(problems({ sources: app.sources?.results ?? [], backup: app.backup, errors, now: app.now }));
-  const checked = $derived(!!app.sources && errors.length > 0 && !errors.includes(null));
+  const checked = $derived(local ? !app.factsError : !!app.sources && errors.length > 0 && !errors.includes(null));
   const loaded = $derived(app.revision > 0);
+  const shown = $derived(tabs.filter(t => !local || (t !== 'System' && (t !== 'Health' || summary?.local?.health))));
   const empty = $derived(loaded && !app.factsError && !app.facts.length);
   const heading = $derived.by(() => {
     if (app.tab === 'System') return !loaded ? '' : errors.some(e => e) ? 'Something went wrong' : errors.length && !errors.includes(null) ? 'Running normally' : 'System';
     if (app.tab !== 'Home') return app.tab;
     if (!loaded) return '';
     if (app.factsError) return 'Couldn’t load your facts';
-    if (empty) return 'It’s running. Now give it something to keep.';
+    if (empty) return local ? 'It’s running. Now ask your app to remember something.' : 'It’s running. Now give it something to keep.';
     if (!waiting && !broken.length && !app.settled) return '';
     return homeHeading(waiting, broken.length, checked);
   });
   const detail: Partial<Record<typeof app.tab, string>> = {
     Health: 'What your phone and watch recorded over the last two weeks.',
-    Connections: 'Apps read your facts and suggest new ones. Sources send records in, and can’t read anything.',
+    Connections: local ? 'Apps read your approved facts and suggest new ones. Only you can approve them, here.' : 'Apps read your facts and suggest new ones. Sources send records in, and can’t read anything.',
     System: 'The parts this runs on, in your own AWS account.',
   };
   // The last heading's length, without its words, so the placeholder wraps the way it did.
@@ -58,6 +60,7 @@
   let ready = $state(false);
   function wake() {
     app.now = Date.now();
+    if (local) { if (!document.hidden) void lookAgain(); return; }
     if (!document.hidden && app.now-app.lastRead > 900000 && !app.busy && !app.saving && !app.expanded) void refresh();
   }
   let noticeTimer: ReturnType<typeof setTimeout>;
@@ -80,7 +83,7 @@
   }
   function readLocation() {
     const { tab, section } = resolve(location.hash);
-    app.tab = tab;
+    app.tab = local && tab === 'System' ? 'Home' : tab;
     if (section) history.replaceState(null, '', '#' + routes[tab]);
     window.scrollTo(0,0);
     settle(section);
@@ -90,9 +93,10 @@
     if (!location.hash) history.replaceState(null, '', '#overview');
     window.addEventListener('hashchange', readLocation);
     document.addEventListener('visibilitychange',wake);
-    const timer = setInterval(() => app.now = Date.now(), 30000);
+    if (local) window.addEventListener('focus',wake);
+    const timer = setInterval(() => { if (local) wake(); else app.now = Date.now(); }, local ? 5000 : 30000);
     void refresh();
-    return () => { release(); clearInterval(timer); clearTimeout(noticeTimer); document.removeEventListener('visibilitychange',wake); window.removeEventListener('hashchange',readLocation); };
+    return () => { release(); clearInterval(timer); clearTimeout(noticeTimer); document.removeEventListener('visibilitychange',wake); window.removeEventListener('focus',wake); window.removeEventListener('hashchange',readLocation); };
   });
   $effect(() => {
     if (!ready) return;
@@ -106,7 +110,7 @@
   <div class="top">
     <a class="brand" href="#overview"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="28" height="14" rx="5" fill="#fff"/><circle cx="6.5" cy="25" r="3.6" fill="#fff"/><circle cx="16" cy="25" r="3.6" fill="#fff"/><circle cx="25.5" cy="25" r="3.6" fill={waiting || broken.length || !loaded ? '#ffdcd4' : '#fff'}/></svg>Personal Memory</a>
     <nav class="tabs" aria-label="Main">
-      {#each tabs as tab}
+      {#each shown as tab}
         <a href={'#'+routes[tab]} aria-current={app.tab === tab ? 'page' : undefined}>{tab}{#if tab === 'Home' && waiting}<span class="count" aria-label={`${waiting} waiting`}>{waiting}</span>{/if}</a>
       {/each}
     </nav>
@@ -119,7 +123,7 @@
   <div class="lead">
     <h1 bind:this={h1} id="page-heading" tabindex="-1" role={app.tab === 'Home' ? 'status' : undefined} style:min-height={app.tab === 'Home' && !app.settled ? `${headingHeight}px` : undefined}>{#if heading}{heading}{:else}<span class="sr">Loading</span><span class="bone" aria-hidden="true">{guess}</span>{/if}</h1>
     {#if detail[app.tab]}<p>{detail[app.tab]}</p>{/if}
-    {#if app.tab === 'Home' && !empty}<Vitals {errors} />{/if}
+    {#if app.tab === 'Home' && !empty && !local}<Vitals {errors} />{/if}
   </div>
   {#if app.tab === 'Home'}
     {#if empty || (!loaded && recall('empty', 0))}<Hold name="welcome" loading={!loaded}>{#snippet shape()}<Bones kind="waiting" rows={4} />{/snippet}<Welcome /></Hold>
@@ -140,5 +144,5 @@
     {#if !app.factsError}<Facts />{:else}<button onclick={() => refresh()}>Try again</button>{/if}
   {:else}<Health />{/if}
   <!-- Stays mounted, so a query you're writing survives a look at another page. -->
-  {#if visited}<div id="ask" hidden={app.tab !== 'Health'}><h2>Ask something else</h2><Athena /></div>{/if}
+  {#if visited && !local}<div id="ask" hidden={app.tab !== 'Health'}><h2>Ask something else</h2><Athena /></div>{/if}
 </main>

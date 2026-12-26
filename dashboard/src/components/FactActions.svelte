@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { action } from '../lib/api';
   import { app, refresh } from '../lib/store.svelte';
   import type { Action, Fact } from '../lib/types';
@@ -8,6 +9,7 @@
   let reason = $state('');
   let statement = $state('');
   let value = $state('');
+  $effect(() => { if (pending || problem) { untrack(() => app.editing++); return () => { untrack(() => app.editing--); }; } });
   function startEdit() {
     statement = fact.statement;
     value = fact.value ?? '';

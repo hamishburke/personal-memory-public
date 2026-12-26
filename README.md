@@ -25,7 +25,7 @@ npm run demo:memory
 
 Two MCP clients share a temporary folder. One suggests a window seat. The other sees nothing until a scripted owner corrects it to an aisle seat and approves it. After retraction the search is empty again. No model decides when to call a tool in this test.
 
-For an interactive review of a local store, run `PM_DATA_DIR="/absolute/private/folder" npm run review:memory` in your own terminal. Use the same folder as your stdio client. Only confirm decisions you want to keep. See the [comparison and release priorities](docs/competitive-review.md).
+From version 0.2.0, the desktop bundle and npm package include the dashboard. To approve suggestions, double-click “Open Personal Memory” in the folder you chose. In a source checkout, run `PM_DATA_DIR="/absolute/private/folder" npm run review:memory` in your own terminal. Use the same folder as your stdio client. Only confirm decisions you want to keep. See the [comparison and release priorities](docs/competitive-review.md).
 
 Run `npm run benchmark:memory` to compare keyword search with the AWS hybrid ranker offline. On a set of 20 conversational questions, the AWS ranker found the right fact first 14 times and keyword search did so six times. Both returned nothing for eight additional questions without an answer. See the [test design and misses](https://memory.hamishburke.com/docs/recall-benchmark.html).
 

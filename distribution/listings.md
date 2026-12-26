@@ -8,11 +8,11 @@ The repository contains a local stdio distribution and a separate self-hosted AW
 
 **Links** — [Project](https://github.com/hamishburke/personal-memory-public) · [Setup](https://memory.hamishburke.com/docs/try-it-locally.html) · [Privacy](https://memory.hamishburke.com/docs/ai-memory-privacy.html) · [Benchmark](https://memory.hamishburke.com/docs/recall-benchmark.html)
 
-**Requirements** — Node 22 or newer, a dedicated absolute folder via PM_DATA_DIR, and a compatible stdio client. Version 0.2.0 adds terminal review. For 0.1.0 use the owner CLI from a matching source checkout. Local health queries can return individual samples. This is a single-owner proof of concept.
+**Requirements** — Node 22 or newer, a dedicated absolute folder via PM_DATA_DIR, and a compatible stdio client. Version 0.2.0 adds a dashboard on your computer and terminal review. For 0.1.0 use the owner CLI from a matching source checkout. Local health queries can return individual samples. This is a single-owner proof of concept.
 
 ## Official MCP Registry
 
-1. From a clean source checkout run `npm ci`, `npm run check`, then `npm run build:mcp`. The build creates a tarball under dist, checks an allowlist of five files, runs the correction demo, starts its bundled server and calls a read-only tool. Inspect the tarball and third-party licences before release.
+1. From a clean source checkout run `npm ci`, `npm run check`, then `npm run build:mcp`. The build creates a tarball and a desktop bundle (`.mcpb`) under dist from the same files. It checks them against an allowlist, runs the correction demo, starts the bundled server, calls a read-only tool and signs in to the dashboard. Inspect the tarball and third-party licences before release.
 2. Confirm control of the npm scope and GitHub namespace in [server.json](server.json). Check the [registry requirements](https://modelcontextprotocol.io/registry/about) and bump both version fields together on subsequent releases. Rebuild if the manifest changes.
 3. Only after owner approval, publish the reviewed tarball with public npm access. Check the published package’s mcpName and version against the manifest. With the official publisher installed, run `mcp-publisher login github` and `mcp-publisher publish` from this directory. Verify that the public registry returns the package before announcing it.
 
