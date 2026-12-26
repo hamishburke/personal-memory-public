@@ -1,10 +1,11 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { arrows } from '../lib/arrows';
-  import { app, copyText, showFacts } from '../lib/store.svelte';
+  import { app, colourOf, copyText, showFacts } from '../lib/store.svelte';
   import type { Fact } from '../lib/types';
   import { localStamp } from '../lib/operations';
   import { basisWord, category, from, stateWord } from '../../../src/core/words';
+  import Dot from '../components/Dot.svelte';
   import Table from '../components/Table.svelte';
   import Detail from '../components/Detail.svelte';
   import FactActions from '../components/FactActions.svelte';
@@ -17,7 +18,9 @@
   const filters = $derived(app.filters);
   const rows = $derived(app.facts.filter(f => (!filters.state || filters.state === f.status) &&
     (!filters.category || filters.category === f.category) &&
+    (!filters.from || filters.from === from(f.assertedBy)) &&
     f.statement.toLowerCase().includes(filters.search.trim().toLowerCase())));
+  const origins = $derived([...new Set(rows.map(f => from(f.assertedBy)))]);
   const chosen = $derived(rows.find(f => f.id === app.expanded));
   onMount(() => {
     const resized = () => beside = wide.matches;
@@ -41,9 +44,9 @@
 </script>
 {#snippet about(f: Fact)}
   <div class="fact-detail" class:on-pink={f.status === 'proposed'}>
-    {#if beside}<span class="small ok">{stateWord(f.status)}</span><h2>{f.statement}</h2>{/if}
+    {#if beside}<div class="named"><Dot name={from(f.assertedBy)} small /><span><strong>{f.assertedBy === 'user' ? 'You added this' : `${from(f.assertedBy)} suggested this`}</strong><br /><span class="small muted">{stateWord(f.status)}</span></span></div><h2>{f.statement}</h2>{/if}
     <dl>
-      <dt>From</dt><dd>{from(f.assertedBy)}</dd>
+      {#if !beside}<dt>From</dt><dd>{from(f.assertedBy)}</dd>{/if}
       {#if f.provenance?.evidence}<dt>Because</dt><dd>{f.provenance.evidence}</dd>{/if}
       <dt>Basis</dt><dd>{basisWord(f.provenance?.basis)}{f.provenance?.origin ? `, in ${f.provenance.origin}` : ''}</dd>
       <dt>Category</dt><dd>{category(f.category)}</dd>
@@ -67,9 +70,10 @@
 {/snippet}
 <div class="resultbar">
   <span role="status" class="muted">{rows.length} of {app.facts.length} facts</span>
+  <span class="legend muted small">{#each origins as who (who)}<span><span class="who-dot" style:--who={colourOf(who)}></span>{who}</span>{/each}</span>
   <span class="sr" id="fact-keys">Use the up and down arrows to move, and Enter to open.</span>
   <span class="controls" style="margin:0">
-    {#if filters.search || filters.category || filters.state}<button class="textlink" onclick={() => showFacts()}>Clear filters</button>{/if}
+    {#if filters.search || filters.category || filters.from || filters.state}<button class="textlink" onclick={() => showFacts()}>Clear filters</button>{/if}
     <button class="textlink" aria-pressed={graph} onclick={() => graph = !graph}>{graph ? 'Show as a list' : 'Show as a graph'}</button>
   </span>
 </div>
@@ -78,16 +82,16 @@
 {:else}
 <div class="facts">
   <div use:arrows>
-    <Table headers={['Fact','State','Category']} empty={rows.length ? '' : filters.state === 'proposed' && !filters.category && !filters.search ? 'Nothing waiting.' : 'Nothing matches. Try a different word, or clear the filters.'}>
+    <Table headers={filters.state ? ['Fact','Category'] : ['Fact','State','Category']} empty={rows.length ? '' : filters.state === 'proposed' && !filters.category && !filters.from && !filters.search ? 'Nothing waiting.' : 'Nothing matches. Try a different word, or clear the filters.'}>
       {#each rows as f (f.id)}
         {@const open = app.expanded === f.id}
         <tr class:old={!['active','proposed'].includes(f.status)}>
           <td><button data-row data-step class="plain" aria-describedby="fact-keys" id={'fact-' + f.id} aria-expanded={open}
-            onclick={() => app.expanded = open ? '' : f.id}>{f.statement}</button></td>
-          <td><span class="state" class:warn={f.status === 'proposed'}>{stateWord(f.status)}</span></td>
+            onclick={() => app.expanded = open ? '' : f.id}><span class="who-dot" class:hollow={f.status !== 'active'} style:--who={colourOf(from(f.assertedBy)) ?? 'var(--line-strong)'} title={`From ${from(f.assertedBy)}`}></span>{f.statement}</button></td>
+          {#if !filters.state}<td><span class="state" class:warn={f.status === 'proposed'}>{stateWord(f.status)}</span></td>{/if}
           <td class="muted">{category(f.category)}</td>
         </tr>
-        {#if open && !beside}<Detail columns={3}>{@render about(f)}</Detail>{/if}
+        {#if open && !beside}<Detail columns={filters.state ? 2 : 3}>{@render about(f)}</Detail>{/if}
       {/each}
     </Table>
   </div>

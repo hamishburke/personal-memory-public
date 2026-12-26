@@ -6,6 +6,8 @@
   import { localStamp } from '../lib/operations';
   import { basisWord, category, from } from '../../../src/core/words';
 
+  import Dot from '../components/Dot.svelte';
+
   let { id }: { id:string } = $props();
   let plan = $state<Plan>();
   let rows = $state<Fact[]>([]);
@@ -44,7 +46,7 @@
 </script>
 <svelte:head><title>Owner review · Personal Memory</title></svelte:head>
 <header class="slab"><div class="inner">
-  <div class="top"><a class="brand" href="/#facts"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="28" height="14" rx="5" fill="#fff"/><circle cx="6.5" cy="25" r="3.6" fill="#fff"/><circle cx="16" cy="25" r="3.6" fill="#fff"/><circle cx="25.5" cy="25" r="3.6" fill="#ffc2d4"/></svg>Personal Memory</a></div>
+  <div class="top"><a class="brand" href="/#facts"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="28" height="14" rx="5" fill="#fff"/><circle cx="6.5" cy="25" r="3.6" fill="#fff"/><circle cx="16" cy="25" r="3.6" fill="#fff"/><circle cx="25.5" cy="25" r="3.6" fill="#ffdcd4"/></svg>Personal Memory</a></div>
   <div class="lead">
     {#if error}<h1>Review unavailable</h1>
     {:else if closed}<h1>Sharing stopped</h1>
@@ -59,6 +61,7 @@
         {@const f=rows.find(row=>row.id===key)}
         {@const reject=plan.reject.includes(key)}
         <li class="on-pink">
+          {#if f && f.assertedBy !== 'user'}<Dot name={from(f.assertedBy)} />{/if}
           <div class="item">
             <strong>{plan.type==='share'?'Share':reject?'Reject':'Approve'}</strong>
             {#if f?.status==='proposed'}

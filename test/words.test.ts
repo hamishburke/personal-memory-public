@@ -4,7 +4,7 @@ import { appName, basisWord, category, from, sourceName, stateWord } from '../sr
 
 it('names a fact’s state, source and basis in the words the owner sees', () => {
   expect(['proposed', 'active', 'superseded', 'rejected', 'retracted'].map(stateWord)).toEqual(['Waiting', 'Approved', 'Replaced', 'Rejected', 'Removed']);
-  expect(['user', 'agent:claude', 'agent:claude-web', 'agent:claude-code', 'agent:chatgpt'].map(from)).toEqual(['You', 'Claude', 'Claude', 'Claude Code', 'ChatGPT']);
+  expect(['user', 'agent:claude', 'agent:claude-web', 'agent:claude-code', 'agent:chatgpt', 'agent:chatgpt-web'].map(from)).toEqual(['You', 'Claude', 'Claude', 'Claude Code', 'ChatGPT', 'ChatGPT']);
   expect(basisWord('inferred')).toBe('A guess');
   expect(category('time-and-places')).toBe('Time and places');
 });

@@ -15,19 +15,20 @@ npm run dashboard          # http://127.0.0.1:8791
 
 Needs a fresh AWS session (`aws login`) like every other `--aws` command. If you keep encrypted snapshots as releases in a private GitHub repository, set `backupRepo` in `deploy.config.json` and use `gh auth status` to check access. That repository and its workflow are yours to set up and aren't included here. The dashboard reads GitHub release metadata, workflow state and the backup enable flag, not the encrypted archive. An enabled schedule plus a release no older than eight days means “On schedule”. It is not a restore test. Without GitHub access the AWS views still work.
 
-Bookmark a tab using its hash. Filters and drafts stay in memory, not in the URL or browser storage. Refresh checks live sources, GitHub and AWS; returning to a hidden tab after 15 minutes refreshes it unless a fact is open. Stale facts require a refresh before writes. [Recovery and standalone instructions](../docs/return.md).
+Bookmark a tab using its hash. Older addresses such as `#storage` and `#query` still open the page that now holds them. Filters and drafts stay in memory, not in the URL or browser storage. Refresh checks live sources, GitHub and AWS; returning to a hidden tab after 15 minutes refreshes it unless a fact is open. Stale facts require a refresh before writes. [Recovery and standalone instructions](../docs/return.md).
 
 ## What each tab does
 
 | Tab | What it shows |
 |---|---|
-| **Home** | Facts waiting for you, what's connected, the latest approved facts, overdue sources, the backup and errors. An empty store shows the first steps instead. |
-| **Facts** | All facts, by state, category or text. Approve, edit or reject one that's waiting, or remove an approved one. The graph arranges facts by category in rows, with links between a fact and the one it replaced. |
+| **Home** | The top block lists everything that needs you: facts to review, sources that stopped, a late backup, errors. Under that, every approved fact is a dot, stacked by topic and coloured by who suggested it: point at one to read it, click to open it. Below the block: what feeds your memory (data sources, which only send, and AI apps, which read and suggest), and what you approved most recently. Every row opens what's behind it. An empty store shows the first steps instead. |
+| **Facts** | All facts, by state, category, who suggested them, or text. Approve, edit or reject one that's waiting, or remove an approved one. The graph arranges facts by category in rows, with links between a fact and the one it replaced. |
 | **Connections** | The address for your apps, the prompts that go with it, each source's age and limit, and the labels of your keys. |
+| **Health** | Two weeks of steps and sleep, from the same de-duplicated records apps read, plus workouts. A day with no reading says so instead of showing zero. |
+| **Health → Ask something else** | A Logs-Insights-style console for Athena: a visual **Builder** (dataset, aggregate, measure, group by, filter, order, limit, time range) that writes the SQL for you, a **SQL** mode for raw queries, and results as a table or an interactive chart (bar, line, area, pie, scatter: hover for values, click to pin). **Copy CSV** copies the current result set. Only `SELECT` / `WITH` / `SHOW` / `DESCRIBE` are allowed. |
 | **System → Functions** | Each `PersonalMemory` function: state, runtime, memory, and runs / errors / average duration over the last 24h (CloudWatch). Also the stack's addresses. |
-| **System → Stored files** | Objects, bytes and an **estimated monthly storage cost** per top-level prefix (`raw/`, `facts/`, `series/`), plus the 30 newest objects. Cost uses the S3 Standard list price for ap-southeast-6 ($0.0262/GB-month); listing is capped at 50k keys. |
-| **System → Query** | A Logs-Insights-style console for Athena: a visual **Builder** (dataset, aggregate, measure, group by, filter, order, limit, time range) that writes the SQL for you, a **SQL** mode for raw queries, and results as a table or an interactive chart (bar, line, area, pie, scatter: hover for values, click to pin). **Copy CSV** copies the current result set. Only `SELECT` / `WITH` / `SHOW` / `DESCRIBE` are allowed. |
 | **System → Security** | Dependabot alerts (open count, severity, package, fixed-in version, and a link to the fixing PR where one exists) plus a local `npm audit`. Local audits need the source checkout. |
+| **System → Stored files** | Objects, bytes and an **estimated monthly storage cost** per top-level prefix (`raw/`, `facts/`, `series/`), plus the 30 newest objects. Cost uses the S3 Standard list price for ap-southeast-6 ($0.0262/GB-month); listing is capped at 50k keys. |
 
 It looks like the website and the sign-in page on purpose. Pink always means something needs you. The words for a fact's state come from `src/core/words.ts`.
 

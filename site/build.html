@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Build a custom data importer for Personal Memory · MCP and AWS</title>
 <meta name="description" content="Connect your own notes, highlights, exports or sensors to Personal Memory. Try a capture request or adapt a prompt to build and test an importer.">
-<meta name="theme-color" content="#F2EFE6">
+<meta name="theme-color" content="#143b31">
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Personal Memory">
@@ -14,21 +14,21 @@
 <meta property="og:image" content="https://memory.hamishburke.com/social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Personal Memory. One memory for the AI apps you use. A green file box holds index cards and photographs.">
+<meta property="og:image:alt" content="Personal Memory. One memory for the AI apps you use. Coloured dots, one for each approved fact, are stacked by topic on dark green.">
 <meta property="og:url" content="https://memory.hamishburke.com/build.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://memory.hamishburke.com/build.html">
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@36,450&amp;family=Schibsted+Grotesk:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/pages.css">
 <script src="/site.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="masthead wrap" id="top">
-  <a class="brand" href="/"><img src="/mark.svg" width="30" height="30" alt="">Personal Memory</a>
+<header class="masthead" id="top"><div class="inner">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><rect x="2" y="4" width="28" height="14" rx="5"/><circle cx="6.5" cy="25" r="3.6"/><circle cx="16" cy="25" r="3.6"/><circle cx="25.5" cy="25" r="3.6"/></svg>Personal Memory</a>
   <button type="button" class="menu-toggle" aria-controls="navigation" aria-expanded="false" hidden>Menu<span aria-hidden="true"></span></button>
   <nav id="navigation" aria-label="Main">
     <a href="/">Overview</a>
@@ -37,85 +37,71 @@
     <a href="/docs/index.html">Docs</a>
     <a class="github" href="https://github.com/hamishburke/personal-memory-public"><img src="/logos/github.svg" width="18" height="18" alt="">GitHub <svg class="icon" aria-hidden="true"><use href="/icons.svg#external"/></svg></a>
   </nav>
-</header>
-<main id="main" tabindex="-1" class="wrap desk">
-  <div class="cover">
-    <div class="object"><img src="/pencil.webp" alt="" width="960" height="640"></div>
-    <div class="cover-copy">
-      <h1>Add a source</h1>
-      <p>If you can export a file or send a web request, you have a starting point for an import.</p>
-      <p>Choose an example that’s close to what you need. The <a href="https://github.com/hamishburke/personal-memory-public/blob/main/.claude/skills/add-source/SKILL.md">add-source skill</a> helps your coding assistant find an existing importer or build and test one.</p>
-      <a class="plain" href="/setup.html">Set up a store first <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
-    </div>
+</div></header>
+<main id="main" tabindex="-1">
+<div class="hero"><div class="inner">
+  <h1>Add a source</h1>
+  <p class="lede">If you can export a file or send a web request, you have a starting point for an import. The <a href="https://github.com/hamishburke/personal-memory-public/blob/main/.claude/skills/add-source/SKILL.md">add-source skill</a> helps your coding assistant find an existing importer or build and test one.</p>
+  <nav class="jump" aria-label="Add a source"><a class="button white" href="#examples">Examples</a><a class="button" href="#send">Dry run</a><a class="button" href="#rules">Import rules</a><a class="button" href="#mcp">MCP</a><a class="button" href="/setup.html">Set up a store first</a></nav>
+</div></div>
+<div class="wrap">
+<section id="examples" class="section near" aria-labelledby="examples-h">
+  <div class="head"><h2 id="examples-h">What’s the source?</h2>
+    <p>Choose the closest example and paste the prompt into your coding assistant in the Personal Memory repo. Leave private values out of the chat.</p></div>
+  <div class="options" role="group" aria-label="Examples" hidden>
+    <button type="button" aria-pressed="true" data-example="vault" aria-controls="example-vault">Obsidian vault</button>
+    <button type="button" aria-pressed="false" data-example="journal" aria-controls="example-journal">Journal</button>
+    <button type="button" aria-pressed="false" data-example="reading" aria-controls="example-reading">Reading highlights</button>
+    <button type="button" aria-pressed="false" data-example="bank" aria-controls="example-bank">Bank statements</button>
+    <button type="button" aria-pressed="false" data-example="home" aria-controls="example-home">Home sensors</button>
   </div>
-  <div class="file">
-    <nav class="dividers" aria-label="Add a source">
-      <a href="#examples">Examples</a>
-      <a href="#send">Dry run</a>
-      <a href="#rules">Import rules</a>
-      <a href="#mcp">MCP</a>
-    </nav>
-    <div class="papers">
-      <section id="examples" class="paper" aria-labelledby="examples-h">
-        <h2 id="examples-h">What’s the source?</h2>
-        <p>Choose an example and paste the prompt into your coding assistant in the Personal Memory repo. Leave private values out of the chat.</p>
-        <div class="options" role="group" aria-label="Examples" hidden>
-          <button type="button" aria-pressed="true" data-example="vault" aria-controls="example-vault">Obsidian vault</button>
-          <button type="button" aria-pressed="false" data-example="journal" aria-controls="example-journal">Journal</button>
-          <button type="button" aria-pressed="false" data-example="reading" aria-controls="example-reading">Reading highlights</button>
-          <button type="button" aria-pressed="false" data-example="bank" aria-controls="example-bank">Bank statements</button>
-          <button type="button" aria-pressed="false" data-example="home" aria-controls="example-home">Home sensors</button>
-        </div>
-        <div class="prompt-box">
-          <div class="prompt-title">
-            <h3>Source prompt</h3>
-            <button class="primary" type="button" id="copy-example" data-copy="example-vault" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg><span aria-live="polite">Copy prompt</span></button>
-          </div>
-          <p class="prompt" id="example-vault">Use the add-source skill in my Personal Memory repo. I want to sync my Obsidian vault once a day. Use the folder script to send new and changed Markdown notes with their titles, folders and text. Ask me which folders to exclude. Show a dry run with a few sample notes. Wait for my approval before saving, scheduling or deploying anything.</p>
-          <p class="prompt" id="example-journal">Use the add-source skill in my Personal Memory repo. I write a journal on my phone. Help me keep each entry with its date. Ask me what to exclude and whether connected apps should be able to read it. Show a dry run with a made-up entry. Wait for my approval before saving or deploying anything.</p>
-          <p class="prompt" id="example-reading">Use the add-source skill in my Personal Memory repo. I can export my e-reader highlights as text. I want each passage with its book title and author. Ask what to leave out and handle duplicate exports. Show a dry run with a sample file. Wait for my approval before saving or deploying anything.</p>
-          <p class="prompt" id="example-bank">Use the add-source skill in my Personal Memory repo. Each month I can export a CSV of transactions. Keep only the date, amount and category. Strip all other fields locally before sending anything. Use a synthetic CSV for a dry run and show counts only. Wait for my approval before saving or deploying anything.</p>
-          <p class="prompt" id="example-home">Use the add-source skill in my Personal Memory repo. My home automation system can send a web request. I want hourly readings of temperature and humidity with units and timestamps. Avoid counting repeat deliveries twice. Show a dry run with sample readings. Wait for my approval before saving or deploying anything.</p>
-        </div>
-        <div class="paper-end"><a href="/docs/add-a-source.html">Importer guide</a><a href="#send">Try a dry run</a></div>
-      </section>
-      <section id="send" class="paper" aria-labelledby="send-h">
-        <h2 id="send-h">Try a dry run</h2>
-        <p>Text, links and journal entries can go straight to the <a href="/docs/share-sheet.html#script">capture route</a> from a script, phone Shortcut, Tasker or HTTP Shortcuts.</p>
-        <p>Set <code>CAPTURE_URL</code> to your <code>CaptureUrl</code> output and <code>SOURCE_KEY</code> to an <a href="/docs/keys.html">ingest key</a> in your secure environment. Run this in your terminal.</p>
-        <div class="code-sample">
-          <div class="snippet-label"><span class="snippet-name">Terminal</span><button class="text-button" type="button" data-copy="capture" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg><span aria-live="polite">Copy command</span></button></div>
-          <pre tabindex="0" role="region" aria-label="Capture dry run"><code id="capture">curl "$CAPTURE_URL?dryRun=1" \
+  <div class="card">
+    <div class="prompt-title"><h3>Source prompt</h3><button class="button primary" type="button" id="copy-example" data-copy="example-vault" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg><span aria-live="polite">Copy prompt</span></button></div>
+    <p class="prompt" id="example-vault">Use the add-source skill in my Personal Memory repo. I want to sync my Obsidian vault once a day. Use the folder script to send new and changed Markdown notes with their titles, folders and text. Ask me which folders to exclude. Show a dry run with a few sample notes. Wait for my approval before saving, scheduling or deploying anything.</p>
+    <p class="prompt" id="example-journal">Use the add-source skill in my Personal Memory repo. I write a journal on my phone. Help me keep each entry with its date. Ask me what to exclude and whether connected apps should be able to read it. Show a dry run with a made-up entry. Wait for my approval before saving or deploying anything.</p>
+    <p class="prompt" id="example-reading">Use the add-source skill in my Personal Memory repo. I can export my e-reader highlights as text. I want each passage with its book title and author. Ask what to leave out and handle duplicate exports. Show a dry run with a sample file. Wait for my approval before saving or deploying anything.</p>
+    <p class="prompt" id="example-bank">Use the add-source skill in my Personal Memory repo. Each month I can export a CSV of transactions. Keep only the date, amount and category. Strip all other fields locally before sending anything. Use a synthetic CSV for a dry run and show counts only. Wait for my approval before saving or deploying anything.</p>
+    <p class="prompt" id="example-home">Use the add-source skill in my Personal Memory repo. My home automation system can send a web request. I want hourly readings of temperature and humidity with units and timestamps. Avoid counting repeat deliveries twice. Show a dry run with sample readings. Wait for my approval before saving or deploying anything.</p>
+  </div>
+  <div class="more"><a href="/docs/add-a-source.html">Importer guide</a></div>
+</section>
+
+<section id="send" class="section" aria-labelledby="send-h">
+  <div class="head"><h2 id="send-h">Try a dry run</h2>
+    <p>Text, links and journal entries can go straight to the <a href="/docs/share-sheet.html#script">capture route</a> from a script, phone Shortcut, Tasker or HTTP Shortcuts. Set <code>CAPTURE_URL</code> to your <code>CaptureUrl</code> output and <code>SOURCE_KEY</code> to an <a href="/docs/keys.html">ingest key</a> in your secure environment.</p></div>
+  <div class="code-sample">
+    <div class="snippet-label"><span>Run in your terminal</span><button class="text-button" type="button" data-copy="capture" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg><span aria-live="polite">Copy command</span></button></div>
+    <pre tabindex="0" role="region" aria-label="Capture dry run"><code id="capture">curl "$CAPTURE_URL?dryRun=1" \
   -H "Authorization: Bearer $SOURCE_KEY" \
   -H "Content-Type: application/json" \
   -d '{"title":"Reading list","text":"Books to borrow"}'</code></pre>
-        </div>
-        <p class="hint">The dry run sends the example to your store for validation without saving it. Check the response. Remove <code>?dryRun=1</code> only when you want to keep the record.</p>
-        <div class="paper-end"><a href="/docs/share-sheet.html">Capture guide</a><a href="#rules">Import rules</a></div>
-      </section>
-      <section id="rules" class="paper" aria-labelledby="rules-h">
-        <h2 id="rules-h">Import rules</h2>
-        <ol class="process">
-          <li><strong>Choose what to send.</strong> Filter out private fields before upload. Inspect a dry run first.</li>
-          <li><strong>Keep the original.</strong> On a real import, the system stores the input before interpreting it. The service can’t delete it afterwards.</li>
-          <li><strong>Test the importer.</strong> Check duplicates, errors and whether you can rebuild the results from the originals.</li>
-          <li><strong>Separate records from facts.</strong> A source can send records. Only you can approve a suggested fact.</li>
-        </ol>
-        <div class="paper-end"><a href="/docs/add-a-source.html">Add a source guide</a><a href="/#access">Check permissions</a></div>
-      </section>
-      <section id="mcp" class="paper" aria-labelledby="mcp-h">
-        <h2 id="mcp-h">What depends on MCP?</h2>
-        <p>AI apps use the Model Context Protocol to call tools in your store. If that protocol goes away, apps will need a different connection.</p>
-        <h3>What still works</h3>
-        <dl class="history">
-          <div><dt>Records</dt><dd>Read the originals, JSON Lines exports and Parquet tables.</dd></div>
-          <div><dt>Sources</dt><dd>Keep sending data with ordinary web requests.</dd></div>
-          <div><dt>Approvals</dt><dd>Use the dashboard, review page or command line.</dd></div>
-        </dl>
-        <div class="paper-end"><a href="/docs/mcp-tools.html">MCP tools</a><a href="/docs/why-i-built-this.html">Why I built this</a></div>
-      </section>
-    </div>
   </div>
+  <p>The dry run sends the example to your store for validation without saving it. Check the response. Remove <code>?dryRun=1</code> only when you want to keep the record.</p>
+  <div class="more"><a href="/docs/share-sheet.html">Capture guide</a></div>
+</section>
+
+<section id="rules" class="section" aria-labelledby="rules-h">
+  <h2 id="rules-h">Import rules</h2>
+  <ol class="process card">
+    <li><strong>Choose what to send.</strong> Filter out private fields before upload. Inspect a dry run first.</li>
+    <li><strong>Keep the original.</strong> On a real import, the system stores the input before interpreting it. The service can’t delete it afterwards.</li>
+    <li><strong>Test the importer.</strong> Check duplicates, errors and whether you can rebuild the results from the originals.</li>
+    <li><strong>Separate records from facts.</strong> A source can send records. Only you can approve a suggested fact.</li>
+  </ol>
+  <div class="more"><a href="/#access">Check permissions</a></div>
+</section>
+
+<section id="mcp" class="section" aria-labelledby="mcp-h">
+  <div class="head"><h2 id="mcp-h">What depends on MCP?</h2>
+    <p>AI apps use the Model Context Protocol to call tools in your store. If that protocol goes away, apps will need a different connection. These keep working.</p></div>
+  <div class="thirds">
+    <div class="card"><h3>Records</h3><p>Read the originals, JSON Lines exports and Parquet tables.</p></div>
+    <div class="card"><h3>Sources</h3><p>Keep sending data with ordinary web requests.</p></div>
+    <div class="card"><h3>Approvals</h3><p>Use the dashboard, review page or command line.</p></div>
+  </div>
+  <div class="more"><a href="/docs/mcp-tools.html">MCP tools</a><a href="/docs/why-i-built-this.html">Why I built this</a></div>
+</section>
+</div>
 </main>
 <footer class="site-footer wrap">
   <nav aria-label="Project">
@@ -124,7 +110,7 @@
     <a href="https://github.com/hamishburke/personal-memory-public/blob/main/LICENSE">AGPL 3.0 licence</a>
     <a href="https://github.com/hamishburke/personal-memory-public/issues">Report an issue</a>
   </nav>
-  <img src="/logos/powered-by-aws.png" width="80" height="29" alt="Powered by AWS">
+  <picture><source srcset="/logos/powered-by-aws-white.png" media="(prefers-color-scheme: dark)"><img src="/logos/powered-by-aws.png" width="80" height="29" alt="Powered by AWS"></picture>
   <small>Apple Health and Shortcuts are trademarks of Apple Inc. Other names and logos belong to their owners. Personal Memory isn’t affiliated with any of them.</small>
 </footer>
 </body>

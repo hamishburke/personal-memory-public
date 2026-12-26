@@ -44,7 +44,7 @@ const SECURITY_HEADERS: Record<string, string> = {
 const STYLE = `${BRAND_STYLE}
 .page { max-width: 760px; margin: 0 auto; }
 main { display: grid; gap: 8px; margin-top: 24px; }
-.banner { margin: 20px 0 0; padding: 12px 18px; border-radius: 14px; background: #1b5a46; color: #fff; font-weight: 600; }
+.banner { margin: 20px 0 0; padding: 12px 18px; border-radius: 14px; background: #244f44; color: #fff; font-weight: 600; }
 .error { background: var(--pink); color: #10261d; }
 .proposal { padding: 18px; border-radius: 18px; background: var(--pink); color: #10261d; }
 .statement { margin: 0 0 6px; font-size: 21px; line-height: 1.3; font-weight: 600; letter-spacing: -0.012em; overflow-wrap: anywhere; }

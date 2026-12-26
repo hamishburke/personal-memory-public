@@ -1,5 +1,6 @@
 <script lang="ts">
   import { timeZone } from '../lib/settings';
+  import { buildQuery } from '../lib/sql';
   import type { Schema } from '../lib/types';
   let { schema, edit, run, busy }: {
     schema: Schema; edit: (sql: string) => void; run: (sql: string) => void; busy: boolean;
@@ -17,24 +18,7 @@
   const mixed = $derived(metrics && !metric && aggregate !== 'count' && group !== 'metric');
   const field = $derived(metrics ? 'metric' : 'name');
   const measures = $derived(metrics ? ['qty'] : ['duration_s','active_energy_kcal','distance_km','avg_heart_rate']);
-  const quote = (value: string) => `'${value.replaceAll("'", "''")}'`;
-  function build() {
-    const y = aggregate === 'count' ? 'count(*)' : `${aggregate}(${measure})`;
-    const clauses = [`SELECT ${group === 'none' ? '1 AS x' : group}, ${y} AS y`, `FROM ${dataset}`];
-    const where: string[] = [];
-    if (range) {
-      const today = new Intl.DateTimeFormat('sv-SE', { timeZone }).format(new Date());
-      const anchor = Date.parse(`${today}T00:00:00Z`);
-      const start = new Date(anchor - (range - 1) * 86400000).toISOString().slice(0, 10);
-      where.push(`day BETWEEN '${start}' AND '${today}'`);
-    }
-    if (metric) where.push(`${field} = ${quote(metric)}`);
-    else if (metrics) where.push("substr(metric, 1, 3) <> 'pm_'");
-    if (source) where.push(`source = ${quote(source)}`);
-    if (where.length) clauses.push('WHERE ' + where.join(' AND '));
-    if (group !== 'none') clauses.push(`GROUP BY ${group}`, `ORDER BY ${group} ${order.toUpperCase()}`);
-    return [...clauses, `LIMIT ${limit}`].join('\n');
-  }
+  const build = () => buildQuery({ dataset, aggregate, measure, group, metric, source, order, limit, range }, Date.now(), timeZone);
   function changeDataset(next: string) {
     dataset = next;
     measure = next === 'health_metrics' ? 'qty' : 'duration_s';

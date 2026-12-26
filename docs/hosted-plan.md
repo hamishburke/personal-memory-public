@@ -24,7 +24,7 @@ The feeling to aim for is "someone did this for me", not "free trial, card requi
 
 What already lines up:
 
-- **The site has a slot for it.** `site/index.html` lists "Your AWS, kept updated (planned)" and "Fully hosted (planned)" with cost "Not decided". This plan fills in that column; it doesn't add a new promise.
+- **The site describes it as planned.** The home page offers two ways to have a store, and `setup.html#hosted` says how this one would work, that it isn't open, and that Hamish could see the data. It takes no sign-ups or money. The "kept updated" option is no longer on the site.
 - **Google sign-in already exists.** `docs/web-access.md` covers a dashboard and Claude and ChatGPT connecting over OAuth, with no terminal. A hosted user would live entirely on that path.
 - **Costs are already watched per deployment.** Each stack has a spending alert (`infra/budget-stack.ts`, default US$5 a month), which is the starting point for capping what one hosted user can draw.
 - **Status reports to GitHub already exist** (decision 37), which is a pattern a public fund page could reuse for totals.

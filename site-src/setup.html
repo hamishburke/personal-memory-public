@@ -1,106 +1,116 @@
-<main id="main" tabindex="-1" class="wrap desk">
-  <div class="cover">
-    <div class="object"><img src="/keys.webp" alt="" width="960" height="640"></div>
-    <div class="cover-copy">
-      <h1>Set up your store</h1>
-      <p>You’ll need a computer with Git, Node.js 22 or newer and the AWS CLI signed in as an admin. Never use the root user.</p>
-      <p>Give the prompt to a coding assistant that can run terminal commands or <a href="/docs/set-up.html">follow the steps by hand</a>.</p>
-      <p>The software is free. AWS bills you for usage.</p>
-      <a class="plain" href="/docs/try-it-locally.html">Try it without AWS <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></a>
-    </div>
-  </div>
-  <div class="file">
-    <nav class="dividers" aria-label="Setup">
-      <a href="#prompt">Prompt</a>
-      <a href="#before">Checklist</a>
-      <a href="#finish">Review</a>
-      <a href="#hosting">Hosting</a>
-    </nav>
-    <div class="papers">
-      <section id="prompt" class="paper" aria-labelledby="asks-h">
-        <h2 id="asks-h">What do you use?</h2>
-        <div id="worksheet" hidden>
-          <p>Choose what to include in the prompt. Leave a row blank to discuss it with your assistant.</p>
-          <div class="choices">
-            <label for="device">Phone</label>
-            <select id="device">
-              <option value="">Ask me</option>
-              <option>I use an iPhone</option>
-              <option>I use Android</option>
-              <option>I don’t use a phone</option>
-            </select>
-          </div>
-          <fieldset class="choices">
-            <legend>AI apps</legend>
-            <div>
-              <label><input type="checkbox" value="Claude">Claude</label>
-              <label><input type="checkbox" value="ChatGPT">ChatGPT</label>
-              <label><input type="checkbox" value="Claude Code">Claude Code</label>
-              <label><input type="checkbox" value="Codex">Codex</label>
-              <label><input type="checkbox" value="another MCP app">Other MCP app</label>
-            </div>
-          </fieldset>
-          <fieldset class="choices">
-            <legend>What to keep</legend>
-            <div>
-              <label><input type="checkbox" value="notes and links">Notes and links</label>
-              <label><input type="checkbox" value="an Obsidian vault or journal">Obsidian or journal</label>
-              <label><input type="checkbox" value="health data and workouts">Health and workouts</label>
-              <label><input type="checkbox" value="coding sessions">Coding sessions</label>
-            </div>
-          </fieldset>
+<main id="main" tabindex="-1">
+<div class="hero"><div class="inner">
+  <h1>Set up your store</h1>
+  <p class="lede">You’ll need a computer with Git, Node.js 22 or newer and the AWS CLI signed in as an admin. Never use the root user. The software is free. AWS bills you for usage.</p>
+  <nav class="jump" aria-label="Setup"><a class="button white" href="#prompt">Prompt</a><a class="button" href="#before">Checklist</a><a class="button" href="#finish">First review</a><a class="button" href="#hosting">Who runs it</a><a class="button" href="/docs/try-it-locally.html">Try it without AWS</a></nav>
+</div></div>
+<div class="wrap">
+<section id="prompt" class="section near" aria-labelledby="asks-h">
+  <div class="head"><h2 id="asks-h">What do you use?</h2>
+    <p>Give this prompt to a coding assistant that can run terminal commands, or <a href="/docs/set-up.html">follow the steps by hand</a>.</p></div>
+  <div class="maker">
+    <div class="card"><div id="worksheet" hidden>
+      <p>Choose what to include in the prompt. Leave a row blank to discuss it with your assistant.</p>
+      <div class="choices">
+        <label for="device">Phone</label>
+        <select id="device">
+          <option value="">Ask me</option>
+          <option>I use an iPhone</option>
+          <option>I use Android</option>
+          <option>I don’t use a phone</option>
+        </select>
+      </div>
+      <fieldset class="choices">
+        <legend>AI apps</legend>
+        <div>
+          <label><input type="checkbox" value="Claude">Claude</label>
+          <label><input type="checkbox" value="ChatGPT">ChatGPT</label>
+          <label><input type="checkbox" value="Claude Code">Claude Code</label>
+          <label><input type="checkbox" value="Codex">Codex</label>
+          <label><input type="checkbox" value="another MCP app">Other MCP app</label>
         </div>
-        <div class="prompt-box">
-          <div class="prompt-title">
-            <h3>Setup prompt</h3>
-            <button class="primary" type="button" data-copy="setup-prompt" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg><span aria-live="polite">Copy prompt</span></button>
-          </div>
-          <p class="prompt" id="setup-prompt">Set up Personal Memory in my AWS account. Clone https://github.com/hamishburke/personal-memory-public and follow .claude/skills/setup/SKILL.md.
+      </fieldset>
+      <fieldset class="choices">
+        <legend>What to keep</legend>
+        <div>
+          <label><input type="checkbox" value="notes and links">Notes and links</label>
+          <label><input type="checkbox" value="an Obsidian vault or journal">Obsidian or journal</label>
+          <label><input type="checkbox" value="health data and workouts">Health and workouts</label>
+          <label><input type="checkbox" value="coding sessions">Coding sessions</label>
+        </div>
+      </fieldset>
+    </div>
+    <noscript><p>Tell your assistant which phone, AI apps and data you want to use.</p></noscript></div>
+    <div class="card">
+      <div class="prompt-title"><h3>Setup prompt</h3><button class="button primary" type="button" data-copy="setup-prompt" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg><span aria-live="polite">Copy prompt</span></button></div>
+      <p class="prompt" id="setup-prompt">Set up Personal Memory in my AWS account. Clone https://github.com/hamishburke/personal-memory-public and follow .claude/skills/setup/SKILL.md.
 
 <span id="personalise"></span>Ask about any missing details of my computer, phone, apps, data and alerts. Set up only what I choose.
 
 Check Node 22+ and non-root AWS admin access. Explain the costs and what apps can read. Show me the plan and wait for my approval before creating resources. Use --save for keys and never show them in chat.
 
 Deploy with CDK. Run the read-only live check if configured. Give me the review address and help me connect my apps. Test each source with a dry run before saving anything.</p>
-        </div>
-        <div class="paper-end"><a href="#before">What to check first</a><a href="https://github.com/hamishburke/personal-memory-public/blob/main/.claude/skills/setup/SKILL.md">Read the setup skill</a></div>
-      </section>
-
-      <section class="paper" id="before" aria-labelledby="before-h">
-        <h2 id="before-h">Before you run it</h2>
-        <p>Use a coding assistant such as Claude Code, Codex or Gemini CLI. Check the plan it gives you before approving changes. Keep passwords and keys out of chat.</p>
-        <h3>Your AWS account</h3>
-        <p>The <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html">AWS Free plan</a> ends after six months or when credits run out, whichever comes first. Upgrade before relying on it. Check <a href="/docs/set-up.html#region">which region you can use</a>.</p>
-        <h3>Your apps and phone</h3>
-        <p>Claude and ChatGPT use Google sign-in for this connection. Check whether your plan supports custom connectors. Other apps may use individual keys. <a href="/#works">Check the options for your phone or computer</a>.</p>
-        <h3>What to leave out</h3>
-        <p>Exclude private folders and anything you might need to erase. The service retains original uploads and rejected suggestions. Connected apps can read shared notes, links, health summaries and workouts.</p>
-        <p>Choose <a href="/docs/alerts.html">email alerts</a> for waiting facts, missing data, failures or spending. You can <a href="/build.html">add sources later</a>.</p>
-        <div class="paper-end"><a href="#prompt">Back to your prompt</a><a href="/docs/set-up.html">Manual setup</a></div>
-      </section>
-
-      <section class="paper" id="finish" aria-labelledby="finish-h">
-        <h2 id="finish-h">Your first review</h2>
-        <ol class="process">
-          <li>Open the <code>ReviewUrl</code> from your deployment. With <a href="/docs/connect-claude-and-chatgpt.html#turn-on">Google sign-in</a>, it opens your dashboard. Otherwise, use the review page with your owner key. Never give that key to an app.</li>
-          <li>Connect one app and ask it to suggest a preference you want to keep. Review the wording and the evidence, then approve or reject it.</li>
-          <li>Ask your app to look up the facts you approved. If it needs a reminder, <a href="/docs/connect-with-a-key.html#instructions">add personal instructions</a>.</li>
-          <li>If you enabled email alerts, confirm the subscription in your inbox.</li>
-        </ol>
-        <div class="paper-end"><a href="/docs/review-facts.html">Review guide</a><a href="/docs/import-memories.html">Import existing memories</a></div>
-      </section>
-
-      <section class="paper" id="hosting" aria-labelledby="ways-h">
-        <h2 id="ways-h">Hosting options</h2>
-        <p>Self-hosting is available today. Neither proposal below has a confirmed price or release date.</p>
-        <h3>Run it yourself</h3>
-        <p>You hold the records in your AWS account, pay AWS for usage and redeploy for updates. The maintainer has no access to your account. You already have your files if you leave.</p>
-        <h3>Managed updates (proposed)</h3>
-        <p>Your records would stay in your account. You’d pay AWS plus a fee and control an updater you could switch off. The maintainer wouldn’t have an account role.</p>
-        <h3>Fully hosted (proposed)</h3>
-        <p>A provider would hold your records and install updates. They could access your data and would have to log each access. You’d export your files before the provider deleted its copy.</p>
-        <div class="paper-end"><a href="https://github.com/hamishburke/personal-memory-public/blob/main/docs/hosted-plan.md">Read the proposal</a><a href="/docs/backups.html">Backup guide</a></div>
-      </section>
     </div>
   </div>
+  <div class="more"><a href="https://github.com/hamishburke/personal-memory-public/blob/main/.claude/skills/setup/SKILL.md">Read the setup skill</a></div>
+</section>
+
+<section class="section" id="before" aria-labelledby="before-h">
+  <div class="head"><h2 id="before-h">Before you run it</h2>
+    <p>Use a coding assistant such as Claude Code, Codex or Gemini CLI. Check the plan it gives you before approving changes. Keep passwords and keys out of chat.</p></div>
+  <div class="thirds">
+    <div class="card"><h3>Your AWS account</h3>
+      <p>The <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html">AWS Free plan</a> ends after six months or when credits run out, whichever comes first. Upgrade before relying on it. Check <a href="/docs/set-up.html#region">which region you can use</a>.</p></div>
+    <div class="card"><h3>Your apps and phone</h3>
+      <p>Claude and ChatGPT use Google sign-in for this connection. Check whether your plan supports custom connectors. Other apps may use individual keys. <a href="/#works">Check the options for your phone or computer</a>.</p></div>
+    <div class="card"><h3>What to leave out</h3>
+      <p>Exclude private folders and anything you might need to erase. The service retains original uploads and rejected suggestions. Connected apps can read shared notes, links, health summaries and workouts.</p></div>
+  </div>
+  <p>Choose <a href="/docs/alerts.html">email alerts</a> for waiting facts, missing data, failures or spending. You can <a href="/build.html">add sources later</a>.</p>
+</section>
+
+<section class="section" id="finish" aria-labelledby="finish-h">
+  <h2 id="finish-h">Your first review</h2>
+  <ol class="process card">
+    <li>Open the <code>ReviewUrl</code> from your deployment. With <a href="/docs/connect-claude-and-chatgpt.html#turn-on">Google sign-in</a>, it opens your dashboard. Otherwise, use the review page with your owner key. Never give that key to an app.</li>
+    <li>Connect one app and ask it to suggest a preference you want to keep. Review the wording and the evidence, then approve or reject it.</li>
+    <li>Ask your app to look up the facts you approved. If it needs a reminder, <a href="/docs/connect-with-a-key.html#instructions">add personal instructions</a>.</li>
+    <li>If you enabled email alerts, confirm the subscription in your inbox.</li>
+  </ol>
+  <div class="more"><a href="/docs/review-facts.html">Review guide</a><a href="/docs/import-memories.html">Import existing memories</a></div>
+</section>
+
+<section class="section" id="hosting" aria-labelledby="ways-h">
+  <div class="head"><h2 id="ways-h">Who runs it?</h2>
+    <p>Everything above is for running it yourself. Self-hosting stays free, and gets every feature the hosted one would.</p></div>
+  <table class="permissions ways-table">
+    <caption class="sr-only">Running it yourself compared with a hosted account</caption>
+    <thead><tr><td></td><th scope="col">You run it</th><th scope="col">Hamish runs it (planned)</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Available</th><td>Today</td><td class="no">Not open yet, and no date</td></tr>
+      <tr><th scope="row">Who holds the records</th><td>You</td><td class="no">Hamish, in an AWS account kept only for you</td></tr>
+      <tr><th scope="row">Who could see them</th><td>You, and the apps you connect</td><td class="no">The same, plus Hamish, with each access shown to you</td></tr>
+      <tr><th scope="row">Updates and backups</th><td>You</td><td class="no">Hamish</td></tr>
+      <tr><th scope="row">Cost</th><td>What AWS charges you</td><td class="no">First months from the community fund, then a fee that isn’t set</td></tr>
+      <tr><th scope="row">Leaving</th><td>You already have the files</td><td class="no">Export everything, or take the AWS account over</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="section" id="hosted" aria-labelledby="hosted-h">
+  <div class="head"><h2 id="hosted-h">How a hosted account would work</h2>
+    <p>This is a plan. There’s nothing to sign up for, nothing has been charged, and the fund isn’t taking money.</p></div>
+  <ol class="process card">
+    <li><strong>You ask for a place.</strong> A name, an email address and a line about why. Nothing about your health or your memories.</li>
+    <li><strong>Hamish approves each person.</strong> When there’s room, you get a separate AWS account that holds only your store.</li>
+    <li><strong>The community fund covers your first months.</strong> It would start with US$200 from Hamish. Your share is set aside when you join, so nobody after you can spend it.</li>
+    <li><strong>Then you choose.</strong> Pay the fee, move to running it yourself, or export everything and have the copy deleted. If the service ever closed, you’d get at least six months’ notice.</li>
+  </ol>
+  <div class="card fund">
+    <h3>What the fund would show</h3>
+    <p>A public page with what went in, what AWS cost, what Hamish was paid, what’s set aside and what’s left. Totals only, never anything about one person. Part of any gift would pay Hamish’s fee. Gifts wouldn’t open until that page is live.</p>
+  </div>
+  <div class="more"><a href="https://github.com/hamishburke/personal-memory-public/blob/main/docs/hosted-plan.md">Read the whole plan and what’s undecided</a><a href="/docs/backups.html">Backup guide</a></div>
+</section>
+</div>
 </main>

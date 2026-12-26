@@ -5,6 +5,7 @@
   import { security } from '../lib/api';
   import { fmt } from '../lib/format';
   import Figure from '../components/Figure.svelte';
+  import Icon from '../components/Icon.svelte';
   import FilterChips from '../components/FilterChips.svelte';
   import Table from '../components/Table.svelte';
   import StateChip from '../components/StateChip.svelte';
@@ -41,7 +42,7 @@
   <div class="figures">
     {#if db.enabled}
       <Figure label="Dependabot alerts" value={fmt(db.alerts.length)} onclick={() => filter('Dependabot')} />
-      <Figure label="Critical / high Dependabot alerts" value={fmt(db.alerts.filter(a => high(a.severity)).length)}
+      <Figure label="Critical / high Dependabot alerts" value={fmt(db.alerts.filter(a => high(a.severity)).length)} alert={db.alerts.some(a => high(a.severity))}
         onclick={() => filter('Dependabot', urgent)} />
     {/if}
     <Figure label="npm audit" value={fmt(npm.summary?.total)} onclick={() => filter('npm')} />
@@ -72,11 +73,11 @@
       {/each}
     </Table>
   {:else if db.enabled && npm.summary}
-    <p role="status">No open advisories.</p>
+    <p class="card calm" role="status"><Icon name="check" /> No open advisories.</p>
   {/if}
-  {#if githubRepo}<h2><a href={github('pulls?q=is%3Apr+is%3Aopen+author%3Aapp%2Fdependabot')} target="_blank" rel="noreferrer">
+  {#if githubRepo}<h3 class="sub"><a href={github('pulls?q=is%3Apr+is%3Aopen+author%3Aapp%2Fdependabot')} target="_blank" rel="noreferrer">
     Open Dependabot pull requests
-  </a></h2>
+  </a></h3>
   <Table headers={['PR','Title']} numeric={[0]} empty={!result.prsAvailable ? 'Could not check pull requests. Open GitHub to verify.' : result.prs.length ? '' : 'No open Dependabot pull requests.'}>
     {#each result.prs as pr}
       <tr><td class="num"><a data-row href={pr.url} target="_blank" rel="noreferrer">#{pr.number}</a></td><td>{pr.title}</td></tr>

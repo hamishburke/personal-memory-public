@@ -353,6 +353,7 @@ src/cli/pm.ts  owner CLI
 site/          the public website (static, no build step)
 site-src/      the website's docs articles; npm run build:docs writes them into site/
 site-infra/    hosting for that website; not needed to run a store
+film/          films the real dashboard with made-up data for that website
 hooks/         dependency-free transcript push script
 infra/         CDK stack
 scripts/       live checks against the deployed stack

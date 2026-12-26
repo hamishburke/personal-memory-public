@@ -34,17 +34,19 @@
 <div hidden={editing}>
   {#if draft}<button onclick={() => { sql = draft; editing = true; }}>Resume SQL draft</button>{/if}
   {#if !catalog}
-    <h2>Query health records</h2>
-    <p class="muted">Loading the builder runs two read-only Athena queries to discover metrics and workouts. AWS charges may apply.</p>
+    <div class="card">
+    <h3>Build your own chart</h3>
+    <p class="muted">Pick any metric or workout your phone sends, or write the SQL yourself. Loading the builder runs two read-only Athena queries to discover metrics and workouts. AWS charges may apply.</p>
     <div class="controls">
       <button class="primary" onclick={() => catalog = schema()}>Load query builder</button>
       {#if !draft}<button onclick={() => edit('')}>Write SQL</button>{/if}
+    </div>
     </div>
   {:else}
   {#await catalog}
     <Skeleton />
   {:then data}
-    <Builder schema={data} {busy} {edit} {run} />
+    <div class="card"><Builder schema={data} {busy} {edit} {run} /></div>
   {:catch e}
     <p role="alert" class="bad">{String(e)}</p>
     <button onclick={() => catalog = schema()}>Retry schema</button>

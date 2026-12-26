@@ -17,6 +17,7 @@
     FactsTableName: 'Facts table', BucketName: 'Bucket', AthenaWorkgroup: 'Athena workgroup'
   };
   const outputs = $derived(Object.entries(endpoints).filter(([key]) => summary.outputs[key]));
+  const busiest = $derived(Math.max(1, ...summary.lambdas.map(fn => fn.invocations ?? 0)));
   const rows = $derived(summary.lambdas.filter(fn => (!app.errorsOnly || (fn.errors ?? 0) > 0) &&
     (!app.lambdaState || (fn.state ?? 'Unknown') === app.lambdaState)));
 </script>
@@ -45,8 +46,8 @@
         <Icon name={expanded ? 'down' : 'right'} />{label}
       </button></td>
       <td><StateChip word={state} onclick={() => app.lambdaState = app.lambdaState === state ? '' : state} /></td>
-      {#each [fn.invocations, fn.errors, fn.avgDuration, fn.memory] as value}
-        <td class="num"><a class:muted={value === 0 || value === null} href={url} target="_blank" rel="noreferrer">{#if value === null}<span aria-label="No reading">—</span>{:else}{fmt(value)}{/if}</a></td>
+      {#each [fn.invocations, fn.errors, fn.avgDuration, fn.memory] as value, i}
+        <td class="num"><a class:muted={!value} class:warn={i === 1 && !!value} href={url} target="_blank" rel="noreferrer">{#if value === null}<span aria-label="No reading">—</span>{:else}{fmt(value)}{/if}</a>{#if i === 0 && value !== null}<span class="meter" aria-hidden="true"><span style:width={`${(value ?? 0) / busiest * 100}%`}></span></span>{/if}</td>
       {/each}
     </tr>
     {#if expanded}
@@ -60,7 +61,7 @@
   {/each}
 </Table>
 </div>
-<h2>Addresses</h2>
+<h3 class="sub">Addresses</h3>
 {#if summary.availability && !summary.availability.outputs}<p class="warn">Stack details unavailable. Check AWS sign-in and refresh.</p>{/if}
 <Table headers={['What','Address','AWS console']} empty={outputs.length ? '' : 'No addresses returned.'}>
   {#each outputs as [key, label]}

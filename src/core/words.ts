@@ -6,7 +6,7 @@ const look = (words: Record<string, string>, key: string) => (Object.hasOwn(word
 export const stateWord = (status: string) => look(STATES, status) ?? status;
 
 const APPS: Record<string, string> = {
-  claude: 'Claude', 'claude-web': 'Claude', chatgpt: 'ChatGPT', 'claude-code': 'Claude Code',
+  claude: 'Claude', 'claude-web': 'Claude', chatgpt: 'ChatGPT', 'chatgpt-web': 'ChatGPT', 'claude-code': 'Claude Code',
 };
 export const appName = (label: string) => look(APPS, label) ?? label;
 
@@ -21,6 +21,7 @@ export const basisWord = (basis?: string) => look(BASES, basis ?? '') ?? 'Not gi
 
 const SOURCES: Record<string, string> = {
   'shortcuts-push': 'Apple Health', steps: 'Steps', sleep: 'Sleep', transcripts: 'Claude Code transcripts',
+  'health-connect-push': 'Health Connect',
 };
 export const sourceName = (name: string) => look(SOURCES, name) ?? name;
 export const category = (name: string) => name.charAt(0).toUpperCase() + name.slice(1).replaceAll('-', ' ');

@@ -1,3 +1,6 @@
+import { healthDays } from '../src/core/health-days.js';
+import { SeriesStore } from '../src/storage/series.js';
+import { S3BlobStore } from '../src/aws/s3-blob.js';
 import http from 'node:http';
 import { fromResponse } from '../src/aws/lambda-adapter.js';
 import { readFile } from 'node:fs/promises';
@@ -467,6 +470,13 @@ const server = http.createServer(async (req, res) => {
         bucket: null,
         now: new Date().toISOString(),
       });
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/health') {
+      const out = await stackOutputs();
+      if (!out.BucketName) return json(res, 503, { error: 'Health records unavailable.' });
+      json(res, 200, await healthDays(new SeriesStore(new S3BlobStore(s3, out.BucketName)), { now: Date.now(), zone: config.timeZone, days: 14 }));
       return;
     }
 
