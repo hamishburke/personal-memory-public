@@ -1,9 +1,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Empty from './Empty.svelte';
-  import Skeleton from './Skeleton.svelte';
-  let { headers, numeric = [], optional = [], loading = false, empty, children }: {
-    headers: string[]; numeric?: number[]; optional?: number[]; loading?: boolean; empty?: string; children: Snippet;
+  let { headers, numeric = [], optional = [], loading = false, rows: expected = 4, empty, children }: {
+    headers: string[]; numeric?: number[]; optional?: number[]; loading?: boolean; rows?: number; empty?: string; children: Snippet;
   } = $props();
 
   // Delegate blank cell space to the row's native, keyboard-accessible control.
@@ -23,10 +22,12 @@
       {#each headers as header, i}<th class:num={numeric.includes(i)} class:optional={optional.includes(i)}>{header}</th>{/each}
     </tr></thead>
     <tbody use:rows>
-      {#if loading || empty}
-        <tr><td colspan={headers.length}>
-          {#if loading}<Skeleton />{:else if empty}<Empty text={empty} />{/if}
-        </td></tr>
+      {#if loading}
+        {#each { length: expected } as _, r}
+          <tr aria-hidden="true">{#each headers as _, i}<td class:num={numeric.includes(i)} class:optional={optional.includes(i)}><span class="bone" style:width={i ? '64px' : `${[62, 48, 70, 55][r % 4]}%`}></span></td>{/each}</tr>
+        {/each}
+      {:else if empty}
+        <tr><td colspan={headers.length}><Empty text={empty} /></td></tr>
       {:else}
         {@render children()}
       {/if}

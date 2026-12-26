@@ -13,10 +13,8 @@
   const rows = $derived((app.bucket?.newest ?? []).filter(o =>
     !app.prefix || ((o.key.includes('/') && o.key.split('/')[0]) || '(root)') === app.prefix));
 </script>
-{#if app.loadingBucket}
-  <p class="skeleton" role="status">Listing your files…</p>
-{:else if !app.bucket}
-  <p>Bucket unavailable. Check your AWS session.</p><button onclick={loadBucket}>Retry storage</button>
+{#if !app.bucket}
+  <p>Bucket unavailable. Check your AWS session.</p><button disabled={app.loadingBucket} onclick={loadBucket}>{app.loadingBucket ? 'Trying…' : 'Retry storage'}</button>
 {:else}
   <p class="muted">Select a prefix to filter recent objects. Estimates cover current objects only, not previous versions or requests.</p>
   {#if app.bucket.partial}<p class="warn">Listing capped at 50,000 objects. Prefix totals, newest objects, and storage cost estimates are partial.</p>{/if}

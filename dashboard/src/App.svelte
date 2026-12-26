@@ -2,11 +2,13 @@
   import { onMount, tick } from 'svelte';
   import { app, refresh } from './lib/store.svelte';
   import { resolve, routes, tabs } from './lib/routes';
+  import { recall, recallAll, remember } from './lib/shape';
   import { homeHeading, localStamp, problems } from './lib/operations';
   import FactSearch from './components/FactSearch.svelte';
   import Memory from './components/Memory.svelte';
   import Problems from './components/Problems.svelte';
-  import Skeleton from './components/Skeleton.svelte';
+  import Bones from './components/Bones.svelte';
+  import Hold from './components/Hold.svelte';
   import Vitals from './components/Vitals.svelte';
   import Waiting from './components/Waiting.svelte';
   import Welcome from './components/Welcome.svelte';
@@ -26,12 +28,12 @@
   const loaded = $derived(app.revision > 0);
   const empty = $derived(loaded && !app.factsError && !app.facts.length);
   const heading = $derived.by(() => {
-    if (app.tab === 'System') return errors.some(e => e) ? 'Something went wrong' : errors.length && !errors.includes(null) ? 'Running normally' : 'System';
+    if (app.tab === 'System') return !loaded ? '' : errors.some(e => e) ? 'Something went wrong' : errors.length && !errors.includes(null) ? 'Running normally' : 'System';
     if (app.tab !== 'Home') return app.tab;
-    if (!loaded) return 'Checking…';
+    if (!loaded) return '';
     if (app.factsError) return 'Couldn’t load your facts';
     if (empty) return 'It’s running. Now give it something to keep.';
-    if (!waiting && !broken.length && app.checking && !app.sources) return 'Checking…';
+    if (!waiting && !broken.length && !app.settled) return '';
     return homeHeading(waiting, broken.length, checked);
   });
   const detail: Partial<Record<typeof app.tab, string>> = {
@@ -39,6 +41,17 @@
     Connections: 'Apps read your facts and suggest new ones. Sources send records in, and can’t read anything.',
     System: 'The parts this runs on, in your own AWS account.',
   };
+  // The last heading's length, without its words, so the placeholder wraps the way it did.
+  const guess = $derived(app.tab === 'System' ? 'Running normally' : homeHeading(recall('waiting', 0), recall('problems', 0), true));
+  $effect(() => {
+    if (!loaded || app.factsError) return;
+    remember('waiting', Math.min(waiting, 5)); remember('topics', topicSizes(approved)); remember('empty', empty ? 1 : 0);
+    if (app.settled) remember('problems', broken.length);
+  });
+  const topicSizes = (facts: typeof approved) => Object.values(facts.reduce<Record<string, number>>((n, f) => ({ ...n, [f.category]: (n[f.category] ?? 0) + 1 }), {})).sort((a, b) => b - a);
+  let h1 = $state<HTMLElement>();
+  const headingHeight = recallAll('heading', [0, 0]).at(Math.abs(recallAll('heading', [0, 0])[0]! - innerWidth) < 24 ? 1 : 2) ?? 0;
+  $effect(() => { if (app.settled && loaded && app.tab === 'Home' && heading && h1) remember('heading', [innerWidth, h1.offsetHeight]); });
   const stale = $derived(app.now - app.lastRead > 900000);
 
   let visited = $state(false);
@@ -104,12 +117,17 @@
     {#if location.protocol === 'https:'}<form action="/logout" method="post"><button class="quiet">Sign out</button></form>{/if}
   </div>
   <div class="lead">
-    <h1 id="page-heading" tabindex="-1" role={app.tab === 'Home' ? 'status' : undefined}>{heading}</h1>
+    <h1 bind:this={h1} id="page-heading" tabindex="-1" role={app.tab === 'Home' ? 'status' : undefined} style:min-height={app.tab === 'Home' && !app.settled ? `${headingHeight}px` : undefined}>{#if heading}{heading}{:else}<span class="sr">Loading</span><span class="bone" aria-hidden="true">{guess}</span>{/if}</h1>
     {#if detail[app.tab]}<p>{detail[app.tab]}</p>{/if}
-    {#if app.tab === 'Home' && loaded && !empty}<Vitals {errors} />{/if}
+    {#if app.tab === 'Home' && !empty}<Vitals {errors} />{/if}
   </div>
   {#if app.tab === 'Home'}
-    {#if empty}<Welcome />{:else}<Waiting /><Problems list={broken} />{#if approved.length}<Memory facts={approved} />{/if}{/if}
+    {#if empty || (!loaded && recall('empty', 0))}<Hold name="welcome" loading={!loaded}>{#snippet shape()}<Bones kind="waiting" rows={4} />{/snippet}<Welcome /></Hold>
+    {:else}
+      {#if loaded ? waiting : recall('waiting', 1)}<Hold name="waiting" loading={!loaded}>{#snippet shape()}<Bones kind="waiting" rows={recall('waiting', 1)} />{/snippet}<Waiting /></Hold>{/if}
+      {#if app.settled && loaded ? broken.length : recall('problems', 0) || broken.length}<Hold name="problems" loading={!loaded || !app.settled}>{#snippet shape()}<Bones kind="waiting" rows={recall('problems', 1) || 1} />{/snippet}<Problems list={broken} /></Hold>{/if}
+      {#if approved.length || !loaded}<Memory facts={approved} loading={!loaded} />{/if}
+    {/if}
   {:else if app.tab === 'Facts' && !app.factsError}<FactSearch />{/if}
 </div></header>
 <main id="content" tabindex="-1" class="wrap">
@@ -118,7 +136,6 @@
   {#if app.tab === 'Home'}<Overview />
   {:else if app.tab === 'Connections'}<Connections {summary} />
   {:else if app.tab === 'System'}<System {summary} />
-  {:else if app.busy && !app.revision}<Skeleton />
   {:else if app.tab === 'Facts'}
     {#if !app.factsError}<Facts />{:else}<button onclick={() => refresh()}>Try again</button>{/if}
   {:else}<Health />{/if}

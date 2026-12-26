@@ -5,12 +5,16 @@
   import type { Fact } from '../lib/types';
   import { localStamp } from '../lib/operations';
   import { basisWord, category, from, stateWord } from '../../../src/core/words';
+  import { recall, remember } from '../lib/shape';
+  import Hold from '../components/Hold.svelte';
   import Dot from '../components/Dot.svelte';
   import Table from '../components/Table.svelte';
   import Detail from '../components/Detail.svelte';
   import FactActions from '../components/FactActions.svelte';
   import Graph from './Graph.svelte';
 
+  const loading = $derived(!app.revision);
+  $effect(() => { if (!loading && !graph) remember('facts', rows.length); });
   let graph = $state(false);
   // Beside the list on a wide screen, under the fact on a narrow one.
   const wide = matchMedia('(min-width: 1000px)');
@@ -69,8 +73,8 @@
   </div>
 {/snippet}
 <div class="resultbar">
-  <span role="status" class="muted">{rows.length} of {app.facts.length} facts</span>
-  <span class="legend muted small">{#each origins as who (who)}<span><span class="who-dot" style:--who={colourOf(who)}></span>{who}</span>{/each}</span>
+  <span role="status" class="muted">{#if loading}<span class="sr">Loading your facts</span><span class="bone" aria-hidden="true">59 of 59 facts</span>{:else}{rows.length} of {app.facts.length} facts{/if}</span>
+  <span class="legend muted small">{#if loading}{#each { length: recall('origins', 3) } as _}<span class="bone" aria-hidden="true">Claude Code</span>{/each}{/if}{#each origins as who (who)}<span><span class="who-dot" style:--who={colourOf(who)}></span>{who}</span>{/each}</span>
   <span class="sr" id="fact-keys">Use the up and down arrows to move, and Enter to open.</span>
   <span class="controls" style="margin:0">
     {#if filters.search || filters.category || filters.from || filters.state}<button class="textlink" onclick={() => showFacts()}>Clear filters</button>{/if}
@@ -82,6 +86,7 @@
 {:else}
 <div class="facts">
   <div use:arrows>
+    <Hold name="facts" {loading}>{#snippet shape()}<Table headers={filters.state ? ['Fact','Category'] : ['Fact','State','Category']} loading rows={recall('facts', 10) || 1}>{''}</Table>{/snippet}
     <Table headers={filters.state ? ['Fact','Category'] : ['Fact','State','Category']} empty={rows.length ? '' : filters.state === 'proposed' && !filters.category && !filters.from && !filters.search ? 'Nothing waiting.' : 'Nothing matches. Try a different word, or clear the filters.'}>
       {#each rows as f (f.id)}
         {@const open = app.expanded === f.id}
@@ -93,7 +98,7 @@
         </tr>
         {#if open && !beside}<Detail columns={filters.state ? 2 : 3}>{@render about(f)}</Detail>{/if}
       {/each}
-    </Table>
+    </Table></Hold>
   </div>
   {#if beside}
     <aside aria-label="Chosen fact" class:on-pink={chosen?.status === 'proposed'}>

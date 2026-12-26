@@ -6,6 +6,7 @@
   import { localStamp } from '../lib/operations';
   import { basisWord, category, from } from '../../../src/core/words';
 
+  import Bones from '../components/Bones.svelte';
   import Dot from '../components/Dot.svelte';
 
   let { id }: { id:string } = $props();
@@ -51,10 +52,11 @@
     {#if error}<h1>Review unavailable</h1>
     {:else if closed}<h1>Sharing stopped</h1>
     {:else if result}<h1>{result.verified.length} of {chosen.length} decisions verified</h1>
-    {:else if !plan}<h1 role="status">Loading review…</h1>
+    {:else if !plan}<h1 role="status"><span class="sr">Loading review</span><span class="bone" aria-hidden="true">ChatGPT suggests 5 decisions</span></h1>
     {:else if plan.type==='share'}<h1>{plan.granted ? `${requester} can review this selection` : `Let ${requester} read what ${source} suggested?`}</h1>
     {:else}<h1>{requester} suggests {chosen.length} decisions</h1>{/if}
   </div>
+  {#if !plan && !error}<Bones kind="waiting" rows={3} />{/if}
   {#if plan && !plan.granted && !error && !closed && !result}
     <ul class="waiting">
       {#each chosen as key (key)}

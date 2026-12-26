@@ -3,7 +3,7 @@
   import type { QueryResult } from '../lib/types';
   import Builder from '../components/Builder.svelte';
   import Results from '../components/Results.svelte';
-  import Skeleton from '../components/Skeleton.svelte';
+  import Bones from '../components/Bones.svelte';
   let catalog = $state<ReturnType<typeof schema> | null>(null);
   let sql = $state('');
   let draft = $state('');
@@ -44,7 +44,7 @@
     </div>
   {:else}
   {#await catalog}
-    <Skeleton />
+    <Bones kind="card" rows={5} />
   {:then data}
     <div class="card"><Builder schema={data} {busy} {edit} {run} /></div>
   {:catch e}
@@ -63,4 +63,5 @@
   </div>
 {/if}
 {#if error}<p class="bad" role="alert">{error}</p>{/if}
+{#if busy}<Bones kind="card" rows={6} />{/if}
 {#if result}<Results {result} bind:choice clear={() => result = null} />{/if}
