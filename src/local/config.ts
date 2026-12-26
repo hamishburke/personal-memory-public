@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -81,6 +81,11 @@ export function loadConfig(path = CONFIG_PATH): DeployConfig {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return { ...DEFAULTS };
     throw err;
   }
+}
+
+/** This computer's time zone, unless a config file sets one. For stores kept in a folder. */
+export function localTimeZone(path = CONFIG_PATH): string {
+  return existsSync(path) ? loadConfig(path).timeZone : Intl.DateTimeFormat().resolvedOptions().timeZone || DEFAULTS.timeZone;
 }
 
 export function saveConfig(config: DeployConfig, path = CONFIG_PATH): void {

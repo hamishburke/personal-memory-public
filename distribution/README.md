@@ -26,16 +26,24 @@ In your client's MCP configuration, replace the example path with a dedicated, p
 }
 ```
 
-Ask the app to use `propose_fact` for a fictional preference. In your own terminal, use the same folder to review it.
+Say “Suggest remembering that I prefer aisle seats”. The suggestion waits for you.
+
+## Approve it
+
+Open the folder you chose and double-click **Open Personal Memory**. Your dashboard opens in the browser, where you approve, edit or reject each suggestion. Then ask another connected app to call `search_memory` with a word from the approved statement.
+
+The dashboard runs inside your AI app, on your computer only. If the app is closed, the page waits for it. That file is the key to your dashboard, so keep the folder private.
+
+If you prefer a terminal, review the same folder there.
 
 ```sh
 PM_DATA_DIR="/absolute/private/folder" npx -y @hamishburke/personal-memory-mcp@0.2.0 review
 ```
 
-Check the evidence and any replacement. Choose approve, edit and approve, reject or skip. Type `yes` to confirm a decision. Ask another connected app to call `search_memory` with a word in the approved statement.
+Check the evidence and any replacement. Choose approve, edit and approve, reject or skip. Type `yes` to confirm a decision.
 
 ## Before using real records
 
-Approval applies to facts. Suggestions, summaries and decision history persist even after rejection or correction. Connected apps can also read shared notes and individual local health readings. An app may send results to its provider. Only connect trusted apps. Caller labels and the terminal prompt cannot protect files from software with access to your account.
+Approval applies to facts. Suggestions, summaries and decision history persist even after rejection or correction. Connected apps can also read shared notes and individual local health readings. An app may send results to its provider. Only connect trusted apps. No tool can approve a fact or open the dashboard. But an app or program that can read your files could use the key or change the records itself, so don’t give an AI app file access to this folder.
 
 [Source and licence](https://github.com/hamishburke/personal-memory-public) · [Remote deployment](https://memory.hamishburke.com/setup.html)

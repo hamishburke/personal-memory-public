@@ -2,6 +2,7 @@
   import { app, checkSources, colourOf, showFacts } from '../lib/store.svelte';
   import { ago, appActivity, late, lastSeen } from '../lib/operations';
   import { sourceName } from '../../../src/core/words';
+  import { local } from '../lib/settings';
   import { recall, remember } from '../lib/shape';
   import Bones from './Bones.svelte';
   import Hold from './Hold.svelte';
@@ -16,8 +17,8 @@
   };
 </script>
 <div class="sectionhead"><h2>What feeds your memory</h2><a href="#connections">Manage connections</a></div>
-<div class="inputs">
-  <section class="card">
+<div class:inputs={!local}>
+  {#if !local}<section class="card">
     <h3>Data sources</h3>
     <p class="muted">Send records in on their own. They can’t read anything.</p>
     <Hold name="sources" loading={finding}>{#snippet shape()}<Bones kind="feed" status rows={recall('sources', 3)} />{/snippet}
@@ -35,7 +36,7 @@
     {:else if app.sources}<p>No sources are being checked. <a href="#connections">Add one</a></p>
     {:else}<p>Couldn’t check your sources. <button class="textlink" onclick={checkSources}>Try again</button></p>{/if}
     </Hold>
-  </section>
+  </section>{/if}
   <section class="card">
     <h3>AI apps</h3>
     <p class="muted">Read approved facts and suggest new ones for you to check.</p>

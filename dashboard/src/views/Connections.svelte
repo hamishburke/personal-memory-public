@@ -5,6 +5,8 @@
   import { age, late, localStamp, lastSeen } from '../lib/operations';
   import type { Summary } from '../lib/types';
   import { appName, sourceName } from '../../../src/core/words';
+  import { local } from '../lib/settings';
+  import LocalConnect from '../components/LocalConnect.svelte';
   import { recall, remember } from '../lib/shape';
   import Bones from '../components/Bones.svelte';
   import Hold from '../components/Hold.svelte';
@@ -24,7 +26,8 @@
 </script>
 <div class="sectionhead"><h2>Connect an app</h2></div>
 <Hold name="connect" {loading}>{#snippet shape()}<div class="inputs"><Bones kind="card" rows={4} /><Bones kind="card" rows={4} /></div>{/snippet}
-{#if address}
+{#if local && summary}<LocalConnect />
+{:else if address}
   <div class="inputs">
     <section class="card reach">
       <h3>{keyAddress || summary?.outputs.HostedMcpUrl ? 'Apps that sign in' : 'Apps with a key'}</h3>
@@ -41,7 +44,7 @@
       </section>
     {/if}
   </div>
-{:else}<p class="card">Address unavailable. Check your AWS sign-in and refresh.</p>{/if}
+{:else}<p class="card">{#if local}Couldn’t read your folder. Refresh to try again.{:else}Address unavailable. Check your AWS sign-in and refresh.{/if}</p>{/if}
 </Hold>
   <p class="muted">Every app can suggest facts. None can approve them.</p>
   <div class="sectionhead"><h2>Tell it how to use your memory</h2></div>
@@ -51,6 +54,7 @@
     <div><span><strong>Import prompt</strong><p>Asks an app for everything it knows about you, including sensitive history. Check its preview first, because even rejected suggestions stay in the history.</p></span>
       <button onclick={() => copy(importPrompt, 'Import prompt')}>Copy import prompt</button></div>
   </div>
+{#if !local}
 <div class="sectionhead"><h2>Sources</h2>
   {#if finding}<span class="muted small" aria-hidden="true"><span class="bone">Checked just now. Check again or copy the report</span></span>
   {:else if app.sources}<span class="muted small">Checked {age(app.now - app.sources.checked).toLowerCase()}. <button class="textlink" disabled={app.checking} onclick={checkSources}>Check again</button> or <button class="textlink" onclick={() => copy(app.sources?.report ?? '', 'Report')}>copy the report</button></span>{/if}
@@ -81,3 +85,4 @@
     <tr><td><span class="named"><Dot name={appName(key.label)} small />{appName(key.label)}</span></td><td class="muted">{key.scope === 'mcp' ? 'Read facts, and suggest new ones' : key.scope === 'ingest' ? 'Send records in' : key.scope}</td></tr>
   {/each}
 </Table></Hold>
+{/if}

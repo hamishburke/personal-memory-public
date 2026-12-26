@@ -26,6 +26,7 @@ export interface Summary {
   lambdas: LambdaFn[];
   facts: null | { total: number; byStatus: Record<string, number>; byCategory: Record<string, number> };
   bucket: Pick<Bucket, 'total' | 'bytes'> | null;
+  local?: { folder: string; serverPath?: string; health: boolean };
   availability?: { outputs: boolean; lambdas: boolean; metrics: boolean; facts: boolean };
 }
 export interface Fact {

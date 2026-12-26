@@ -1,13 +1,15 @@
-import { isAbsolute } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { localDeps } from '../src/local/deps.ts';
 import { quote, review } from './review.ts';
 import { demo } from './demo.ts';
 
+declare const PM_PACKAGED: boolean;
+
 const usage = `personal-memory-mcp [demo|review|--help]
   demo     Try two clients and a scripted correction in a disposable folder.
   review   Review pending facts in your terminal. Decisions are permanent.
-  no args  Serve MCP over stdio.
+  no args  Serve MCP over stdio, with your dashboard. Open it from “Open Personal Memory” in the folder.
 Set PM_DATA_DIR to an absolute private folder for review and stdio.`;
 
 const [command, ...extra] = process.argv.slice(2);
@@ -36,5 +38,19 @@ if (extra.length || (command !== undefined && !['demo', 'review', '--help', '-h'
     }
   }
 } else {
-  await import('../src/local/stdio.ts');
+  const { CALLER, serveStdio } = await import('../src/local/serve.ts');
+  const { REPO_ROOT, localTimeZone } = await import('../src/local/config.ts');
+  const { startLocalDashboard } = await import('../src/local/dashboard.ts');
+  let reviewAt: string | undefined;
+  try {
+    await startLocalDashboard({
+      root, deps: localDeps(root), timeZone: localTimeZone(), caller: CALLER, serverPath: process.argv[1],
+      ui: join(REPO_ROOT, typeof PM_PACKAGED !== 'undefined' && PM_PACKAGED ? 'dashboard' : 'dashboard/dist'),
+    });
+    reviewAt = 'To approve suggestions, the user opens the file “Open Personal Memory” in the folder they chose for Personal Memory. Tell them that when something is waiting. Only they can do it: never open, read or change that file or folder yourself.';
+  } catch (error) {
+    // The tools still work without the dashboard. Say why on stderr, because stdout carries the protocol.
+    console.error('Dashboard unavailable: ' + ((error as NodeJS.ErrnoException).code ?? 'unknown'));
+  }
+  await serveStdio(reviewAt);
 }

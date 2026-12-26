@@ -7,6 +7,7 @@ export const stateWord = (status: string) => look(STATES, status) ?? status;
 
 const APPS: Record<string, string> = {
   claude: 'Claude', 'claude-web': 'Claude', chatgpt: 'ChatGPT', 'chatgpt-web': 'ChatGPT', 'claude-code': 'Claude Code',
+  desktop: 'Desktop app', 'local-stdio': 'Desktop app',
 };
 export const appName = (label: string) => look(APPS, label) ?? label;
 
