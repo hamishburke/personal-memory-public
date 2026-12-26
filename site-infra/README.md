@@ -31,8 +31,9 @@ From the **repository root**, use an AWS profile that can list the platform log 
 
 ```bash
 npm run site:analytics
-open .data/site-analytics.html
 ```
+
+The report opens by itself on a Mac. Add `-- --quiet` to only save it to `.data/site-analytics.html`.
 
 Run the command again to refresh. It compares the last 28 complete UTC days with the preceding 28. For a weekly comparison use `npm run site:analytics -- 7`. The report reads the existing CloudFront standard logs in Sydney, processes them in memory and saves only aggregate counts in an ignored local file. Standard S3 read charges apply. No access to a memory store is needed.
 
@@ -40,7 +41,23 @@ Run the command again to refresh. It compares the last 28 complete UTC days with
 
 **Reading the results.** Compare search and AI referrals for each sitemap page alongside prompt copies. The report groups short links with their canonical pages. It counts a chatgpt.com utm_source tag when a browser sends no referrer. Tags are self-reported and can be copied. Views include reloads. Referrer suppression, unrecognised domains, cached pages, bots and delayed or missing logs affect the counts. The crawler rows use self-reported user agents and include automated fetches. A crawler visit tells you nothing about whether an answer cited the site. No visitor IDs link clicks to visits or installs.
 
+**Counting people.** The number at the top is browsers that loaded the page and its script, told apart by address and browser type. Bots that only fetch the page are listed separately. Addresses are hashed in memory with a key that's thrown away after each run. To leave yourself out, put your IP addresses in `.data/my-addresses.txt`, one a line. Places come from the CloudFront location that answered, so they're rough.
+
+**GitHub.** With `gh` signed in, the report adds repository views, stars and release downloads. GitHub only keeps two weeks of traffic, so each run saves what it sees in `.data/github-traffic.json`. Run it at least every two weeks to avoid gaps.
+
 For impressions, queries, click-through rates and average position, verify the canonical site in [Google Search Console](https://search.google.com/search-console/) and submit `/sitemap.xml`. Compare the same dates there. For AI citations without clicks, periodically check a fixed set of questions such as “How can I share self-hosted memory between Claude and ChatGPT?” and record which answers link to the site.
+
+## People interested in a hosted account
+
+The form on the website stores an email address, when it was sent and a deletion date two years later. The table is kept if the stack is deleted.
+
+```bash
+npm run site:interest                                  # list everyone
+npm run site:interest -- --csv                         # also save .data/interested.csv
+npm run site:interest -- --delete someone@example.com  # when someone asks to be removed
+```
+
+Only use the addresses to tell people about hosted accounts, which is what the form promises. The form accepts 500 requests a day in total. After that it asks people to come back tomorrow.
 
 ## Measure discovery
 

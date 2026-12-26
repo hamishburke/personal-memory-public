@@ -60,7 +60,7 @@ function directory(all: Article[], current: Article) {
   }).join('\n');
   return `<nav class="doc-nav" aria-label="Guides">
 <a class="doc-home" href="/docs/index.html">${icon('book')} All guides</a>
-<button class="guide-toggle" aria-controls="guide-list" aria-expanded="false" hidden>Browse guides ${icon('down')}</button>
+<button class="guide-toggle" aria-controls="guide-list" aria-expanded="false">Browse guides ${icon('down')}</button>
 <div id="guide-list">${groups}</div>
 </nav>`;
 }
@@ -159,7 +159,7 @@ export function renderIndex(all: Article[]) {
   return layout({ ...INDEX, path, jsonLd }, `<main id="main" tabindex="-1">
   <div class="hero"><div class="inner guides-title">
     <h1>Documentation</h1>
-    <div class="doc-filter" hidden>
+    <div class="doc-filter" data-scripted>
       <label for="guide-filter">${icon('search')}<span class="sr-only">Filter guides by title or description</span></label>
       <input id="guide-filter" type="search" placeholder="Filter guides…" autocomplete="off">
       <p role="status" id="guide-count"></p>

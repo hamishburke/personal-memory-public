@@ -8,7 +8,7 @@
 <section id="examples" class="section near" aria-labelledby="examples-h">
   <div class="head"><h2 id="examples-h">What’s the source?</h2>
     <p>Choose the closest example and paste the prompt into your coding assistant in the Personal Memory repo. Leave private values out of the chat.</p></div>
-  <div class="options" role="group" aria-label="Examples" hidden>
+  <div class="options" role="group" aria-label="Examples" data-scripted>
     <button type="button" aria-pressed="true" data-example="vault" aria-controls="example-vault">Obsidian vault</button>
     <button type="button" aria-pressed="false" data-example="journal" aria-controls="example-journal">Journal</button>
     <button type="button" aria-pressed="false" data-example="reading" aria-controls="example-reading">Reading highlights</button>
@@ -16,7 +16,7 @@
     <button type="button" aria-pressed="false" data-example="home" aria-controls="example-home">Home sensors</button>
   </div>
   <div class="card">
-    <div class="prompt-title"><h3>Source prompt</h3><button class="button primary" type="button" id="copy-example" data-copy="example-vault" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg><span aria-live="polite">Copy prompt</span></button></div>
+    <div class="prompt-title"><h3>Source prompt</h3><button class="button primary" type="button" id="copy-example" data-copy="example-vault" data-scripted><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg><span aria-live="polite">Copy prompt</span></button></div>
     <p class="prompt" id="example-vault">Use the add-source skill in my Personal Memory repo. I want to sync my Obsidian vault once a day. Use the folder script to send new and changed Markdown notes with their titles, folders and text. Ask me which folders to exclude. Show a dry run with a few sample notes. Wait for my approval before saving, scheduling or deploying anything.</p>
     <p class="prompt" id="example-journal">Use the add-source skill in my Personal Memory repo. I write a journal on my phone. Help me keep each entry with its date. Ask me what to exclude and whether connected apps should be able to read it. Show a dry run with a made-up entry. Wait for my approval before saving or deploying anything.</p>
     <p class="prompt" id="example-reading">Use the add-source skill in my Personal Memory repo. I can export my e-reader highlights as text. I want each passage with its book title and author. Ask what to leave out and handle duplicate exports. Show a dry run with a sample file. Wait for my approval before saving or deploying anything.</p>
@@ -30,7 +30,7 @@
   <div class="head"><h2 id="send-h">Try a dry run</h2>
     <p>Text, links and journal entries can go straight to the <a href="/docs/share-sheet.html#script">capture route</a> from a script, phone Shortcut, Tasker or HTTP Shortcuts. Set <code>CAPTURE_URL</code> to your <code>CaptureUrl</code> output and <code>SOURCE_KEY</code> to an <a href="/docs/keys.html">ingest key</a> in your secure environment.</p></div>
   <div class="code-sample">
-    <div class="snippet-label"><span>Run in your terminal</span><button class="text-button" type="button" data-copy="capture" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg><span aria-live="polite">Copy command</span></button></div>
+    <div class="snippet-label"><span>Run in your terminal</span><button class="text-button" type="button" data-copy="capture" data-scripted><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg><span aria-live="polite">Copy command</span></button></div>
     <pre tabindex="0" role="region" aria-label="Capture dry run"><code id="capture">curl "$CAPTURE_URL?dryRun=1" \
   -H "Authorization: Bearer $SOURCE_KEY" \
   -H "Content-Type: application/json" \

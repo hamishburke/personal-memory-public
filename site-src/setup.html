@@ -9,7 +9,7 @@
   <div class="head"><h2 id="asks-h">What do you use?</h2>
     <p>Give this prompt to a coding assistant that can run terminal commands, or <a href="/docs/set-up.html">follow the steps by hand</a>.</p></div>
   <div class="maker">
-    <div class="card"><div id="worksheet" hidden>
+    <div class="card"><div id="worksheet" data-scripted>
       <p>Choose what to include in the prompt. Leave a row blank to discuss it with your assistant.</p>
       <div class="choices">
         <label for="device">Phone</label>
@@ -42,7 +42,7 @@
     </div>
     <noscript><p>Tell your assistant which phone, AI apps and data you want to use.</p></noscript></div>
     <div class="card">
-      <div class="prompt-title"><h3>Setup prompt</h3><button class="button primary" type="button" data-copy="setup-prompt" hidden><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg><span aria-live="polite">Copy prompt</span></button></div>
+      <div class="prompt-title"><h3>Setup prompt</h3><button class="button primary" type="button" data-copy="setup-prompt" data-scripted><svg class="icon" aria-hidden="true"><use href="/icons.svg#copy"/></svg><span aria-live="polite">Copy prompt</span></button></div>
       <p class="prompt" id="setup-prompt">Set up Personal Memory in my AWS account. Clone https://github.com/hamishburke/personal-memory-public and follow .claude/skills/setup/SKILL.md.
 
 <span id="personalise"></span>Ask about any missing details of my computer, phone, apps, data and alerts. Set up only what I choose.
@@ -99,7 +99,16 @@ Deploy with CDK. Run the read-only live check if configured. Give me the review 
 
 <section class="section" id="hosted" aria-labelledby="hosted-h">
   <div class="head"><h2 id="hosted-h">How a hosted account would work</h2>
-    <p>This is a plan. There’s nothing to sign up for, nothing has been charged, and the fund isn’t taking money.</p></div>
+    <p>This is a plan. There are no accounts yet, nothing has been charged, and the fund isn’t taking money. You can ask to hear when it opens.</p></div>
+  <div class="card">
+      <form class="interest" data-interest novalidate>
+        <label for="hosted-email">Tell me when it opens</label>
+        <div class="join"><input id="hosted-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required aria-describedby="hosted-email-note"><button class="button primary" type="submit">I’m interested</button></div>
+        <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="hint" id="hosted-email-note">Only Hamish sees your address, and only uses it to tell you about hosted accounts. It’s deleted after two years. <button type="button" class="link" data-remove>Take my address off the list</button></p>
+        <p class="answer" role="status"></p>
+      </form>
+  </div>
   <ol class="process card">
     <li><strong>You ask for a place.</strong> A name, an email address and a line about why. Nothing about your health or your memories.</li>
     <li><strong>Hamish approves each person.</strong> When there’s room, you get a separate AWS account that holds only your store.</li>
